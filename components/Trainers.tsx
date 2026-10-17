@@ -5,7 +5,7 @@ import { useState } from "react";
 
 type Trainer = {
   name: string;
-  badge: "Founder" | "Mentor" | "Teacher";
+  badge: "Founder" | "Mentor" | "Teacher" | "Senior Faculty";
   role: string;
   skills: string[];
   experience: string;
@@ -73,18 +73,61 @@ const team: Trainer[] = [
     initial: "S",
     quote: "Design sirf visuals nahi, ek communication hai. Practical practice se hi creativity nikhar kar aati hai.",
   },
+  {
+  name: "Kapil Sir",
+  badge: "Senior Faculty",
+  role: "Relationship Manager & Senior Faculty",
+  skills: [
+    "Student Relationship Management",
+    "Career Counseling",
+    "Student Guidance",
+    "Communication Skills",
+    "Academic Mentoring"
+  ],
+  experience: "10+ Years Experience",
+  students: "Student Mentoring & Guidance",
+  avatar: "/trainers/kapil.webp",
+  initial: "K",
+  quote: "Students ki growth, right guidance aur practical learning hi ek successful career ki foundation hai."
+}
 ];
 
 const badgeCfg = {
-  Founder: { bg: "#fffbeb", color: "#b45309", border: "#fde68a", label: "🏆 Founder",  dot: "#f59e0b" },
-  Mentor:  { bg: "#eff6ff", color: "#1d4ed8", border: "#bfdbfe", label: "🎯 Mentor",   dot: "#3b82f6" },
-  Teacher: { bg: "#f0fdf4", color: "#15803d", border: "#bbf7d0", label: "📚 Teacher",  dot: "#22c55e" },
-} as const;
+  Founder: {
+    bg: "#fffbeb",
+    color: "#b45309",
+    border: "#fde68a",
+    label: "🏆 Founder",
+    dot: "#f59e0b"
+  },
+  Mentor: {
+    bg: "#eff6ff",
+    color: "#1d4ed8",
+    border: "#bfdbfe",
+    label: "🎯 Mentor",
+    dot: "#3b82f6"
+  },
+  Teacher: {
+    bg: "#f0fdf4",
+    color: "#15803d",
+    border: "#bbf7d0",
+    label: "📚 Teacher",
+    dot: "#22c55e"
+  },
+  "Senior Faculty": {
+    bg: "#f5f3ff",
+    color: "#6d28d9",
+    border: "#ddd6fe",
+    label: "🎓 Senior Faculty",
+    dot: "#8b5cf6"
+  }
+}as const;
 
 const stripes = {
   Founder: "linear-gradient(90deg,#f59e0b,#d97706)",
   Mentor:  "linear-gradient(90deg,#38bdf8,#2563eb)",
   Teacher: "linear-gradient(90deg,#34d399,#0d9488)",
+  "Senior Faculty": "linear-gradient(90deg,#a78bfa,#6d28d9)",
 };
 
 export default function Trainers() {

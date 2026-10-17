@@ -3,11 +3,7 @@ import { NextResponse } from "next/server";
 export async function POST(req) {
   try {
     const { username, password } = await req.json();
-    // 👇 YAHAN SE DEBUG CODE SHURU 👇
-    console.log("--- DEBUG INFO ---");
-    console.log("Aapne form me dala: ->", username, "<- Password: ->", password, "<-");
-    console.log("ENV (System) me hai: ->", process.env.ADMIN_USER, "<- Password: ->", process.env.ADMIN_PASS, "<-");
-    console.log("------------------");
+   
     // 👆 YAHAN TAK 👆
 
     // .env file se ID Password match karna

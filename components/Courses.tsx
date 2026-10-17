@@ -31,7 +31,7 @@ const pillColors: Record<string, { bg: string; text: string; border: string }> =
 const courses: Course[] = [
   { icon: "🌐", name: "Web Design", desc: "HTML, CSS, JavaScript, responsive modern UI design", pill: "Beginner", pillColor: pillColors["Beginner"], duration: "3 Months", level: 1 },
   { icon: "💻", name: "Web Development", desc: "HTML, CSS, JavaScript, PHP, Wordpress, Bootstrap & live projects", pill: "Intermediate", pillColor: pillColors["Intermediate"], duration: "5-6 Months", level: 2 },
-  { icon: "📊", name: "Data Analyst", desc: "Advanced Excel,Python, SQL, Power BI, visualization & reporting", pill: "Career", pillColor: pillColors["Career"], duration: "5-6 Months", level: 2 },
+  { icon: "📊", name: "Data Analyst", desc: "Advanced Excel,Python, SQL, Power BI, visualization & reporting", pill: "Career", pillColor: pillColors["Career"], duration: "6-12 Months", level: 2 },
   { icon: "🧾", name: "Tally / ERP with GST", desc: "Accounting, Excel GST filing, billing & inventory", pill: "Job Ready", pillColor: pillColors["Job Ready"], duration: "2-3 Months", level: 1 },
   { icon: "🏗️", name: "Full Stack Dev", desc: "Frontend & Backend JavaScript, React & APIs, deployment & DevOps", pill: "Advanced", pillColor: pillColors["Advanced"], duration: "7-8 Months", level: 3 },
   { icon: "🎨", name: "UI / UX Design", desc: "Photoshop, Illustrator, Figma, Adobe XD, Sketch, Projects ", pill: "Creative", pillColor: pillColors["Creative"], duration: "6-12 Months", level: 2 },
