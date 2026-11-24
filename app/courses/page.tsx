@@ -1,0 +1,88 @@
+import type { Metadata } from "next";
+import CoursesSection from "@/components/CoursesSection";
+import Link from "next/link";
+import { ChevronRight, Award, Monitor, Users } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "All Computer & IT Courses in Sikar | Data Analytics, Web Dev, Python, Tally",
+  description:
+    "Explore all 18+ job-oriented computer training courses at SRS Computer Institute on Piprali Road, Sikar. Practical labs, certified faculty, and industry recognized certificates.",
+  alternates: {
+    canonical: "https://srscomputerinstitute.in/courses",
+  },
+};
+
+export default function CoursesPage() {
+  return (
+    <main className="flex-grow bg-[#faf9f6]">
+      {/* Page Hero & Breadcrumb */}
+      <section className="bg-gradient-to-b from-[#ffffff] to-[#faf9f6] py-12 border-b border-[#e2e8f0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Breadcrumbs */}
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#64748b] mb-4">
+            <Link href="/" className="hover:text-[#c59b27] transition-colors">
+              Home
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8]" />
+            <span className="text-[#0a1128] font-bold">Courses</span>
+          </nav>
+
+          <div className="max-w-3xl">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#0a1128] tracking-tight mb-4">
+              Explore All 18+ Computer & IT Courses
+            </h1>
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+              From beginner computer fundamentals to advanced Data Science, Full Stack Web Development, and Cyber Security. Every course includes 100% practical lab practice on modern machines and verifiable certifications.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Filterable Courses Catalog */}
+      <CoursesSection isFullPage={true} />
+
+      {/* Curriculum Highlights Bar */}
+      <section className="py-14 bg-white border-t border-[#e2e8f0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="p-6 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0]">
+              <div className="w-10 h-10 rounded-xl bg-[#c59b27]/15 text-[#c59b27] flex items-center justify-center mb-4">
+                <Monitor className="w-5 h-5" />
+              </div>
+              <h3 className="font-heading font-extrabold text-base text-[#0a1128] mb-2">
+                Individual PC for Every Student
+              </h3>
+              <p className="text-xs text-[#64748b] leading-relaxed">
+                We maintain a strict 1:1 computer ratio in our air-conditioned labs on Piprali Road so you spend maximum time coding and designing.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0]">
+              <div className="w-10 h-10 rounded-xl bg-[#c59b27]/15 text-[#c59b27] flex items-center justify-center mb-4">
+                <Award className="w-5 h-5" />
+              </div>
+              <h3 className="font-heading font-extrabold text-base text-[#0a1128] mb-2">
+                Verifiable Institute Certificate
+              </h3>
+              <p className="text-xs text-[#64748b] leading-relaxed">
+                Receive an authentic certificate with online verification code, recognized by private employers and IT companies across India.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0]">
+              <div className="w-10 h-10 rounded-xl bg-[#c59b27]/15 text-[#c59b27] flex items-center justify-center mb-4">
+                <Users className="w-5 h-5" />
+              </div>
+              <h3 className="font-heading font-extrabold text-base text-[#0a1128] mb-2">
+                2-Day Free Demo Sessions
+              </h3>
+              <p className="text-xs text-[#64748b] leading-relaxed">
+                Attend 2 days of real classes before paying any fees. Test the faculty teaching style, lab atmosphere, and curriculum depth.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
