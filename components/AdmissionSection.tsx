@@ -191,6 +191,9 @@ export default function AdmissionSection({
                   type="tel"
                   name="phone"
                   required
+                  minLength={10}
+                  pattern="[\+]?[0-9\s\-]{10,15}"
+                  title="Please enter a valid 10-digit mobile number"
                   value={formData.phone}
                   onChange={handleChange}
                   placeholder="+91 98765 43210"

@@ -15,9 +15,18 @@ export async function GET(request: Request) {
 
     const id = rawId.trim().toUpperCase();
 
-    const certificate = await prisma.certificate.findUnique({
+    let certificate = await prisma.certificate.findUnique({
       where: { certId: id },
     });
+
+    if (!certificate) {
+      const strippedId = id.replace(/[^A-Z0-9]/g, "");
+      if (strippedId && strippedId !== id) {
+        certificate = await prisma.certificate.findUnique({
+          where: { certId: strippedId },
+        });
+      }
+    }
 
     if (certificate) {
       return NextResponse.json({

@@ -23,7 +23,7 @@ export default function ReviewsSection() {
         <div className="max-w-4xl mx-auto mb-14 p-6 sm:p-8 rounded-3xl bg-[#faf9f6] border border-[#e2e8f0] flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-5">
             <div className="w-16 h-16 rounded-2xl bg-[#c59b27] text-white flex flex-col items-center justify-center shadow-lg shadow-[#c59b27]/30 flex-shrink-0">
-              <span className="text-2xl font-black leading-none">5.0</span>
+              <span className="text-2xl font-black leading-none">4.9</span>
               <div className="flex text-white text-[10px] mt-1">
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} className="w-2.5 h-2.5 fill-white text-white" />

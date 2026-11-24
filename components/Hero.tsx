@@ -123,6 +123,7 @@ export default function Hero() {
                     fill
                     sizes="48px"
                     className="object-cover"
+                    priority
                   />
                 </div>
                 <div>

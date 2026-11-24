@@ -128,7 +128,7 @@ export default function CertificateSection({
                   type="text"
                   value={certId}
                   onChange={(e) => setCertId(e.target.value.toUpperCase())}
-                  placeholder="e.g. SRS2024001 or SRS2026..."
+                  placeholder="e.g. SRS2026001 or SRS20252601"
                   className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-[#cbd5e1] focus:border-[#c59b27] focus:ring-4 focus:ring-[#c59b27]/15 outline-none font-mono text-base font-semibold tracking-wider text-[#0f172a] transition-all"
                   disabled={loading}
                 />
@@ -148,11 +148,11 @@ export default function CertificateSection({
               <button
                 type="button"
                 onClick={() => {
-                  setCertId("SRS2024001");
+                  setCertId("SRS2026001");
                 }}
                 className="text-[#c59b27] hover:underline font-semibold mt-1 sm:mt-0"
               >
-                Test ID: SRS2024001
+                Sample Verified ID: SRS2026001
               </button>
             </div>
           </form>
