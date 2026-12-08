@@ -100,11 +100,18 @@ async function runTests() {
         phone: phoneB,
         course: "web-development",
         batchTiming: "Afternoon 2:00 PM - 4:00 PM",
+        admissionDate: "2026-09-15",
       }),
     });
     const createBJson = await createBRes.json();
     if (!createBJson.success) throw new Error(`Create Student B failed: ${createBJson.message}`);
     createdStudentIds.push(createBJson.student.id);
+    const passB = createBJson.issuedCredentials.password;
+
+    const dbStuB = await prisma.student.findUnique({ where: { id: createBJson.student.id } });
+    if (!dbStuB || dbStuB.admissionDate !== "2026-09-15") {
+      throw new Error(`Custom past admissionDate failed! Got: ${dbStuB?.admissionDate}`);
+    }
 
     // Check password hashing in DB
     const dbStuA = await prisma.student.findUnique({ where: { id: createAJson.student.id } });
@@ -182,6 +189,26 @@ async function runTests() {
     });
     if (dupAttRes.status !== 409) {
       throw new Error(`Expected 409 duplicate rejection, got ${dupAttRes.status}`);
+    }
+
+    // Expired PIN auto-pause check using Student B
+    const stuBLoginRes = await fetch(`${BASE_URL}/api/student/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: phoneB, password: passB }),
+    });
+    const stuBCookie = extractCookie(stuBLoginRes.headers.getSetCookie(), "srs_student_session");
+    await prisma.dailyAttendancePin.update({
+      where: { date: todayIST },
+      data: { expiresAt: new Date(Date.now() - 60_000), isActive: true },
+    });
+    const expiredAttRes = await fetch(`${BASE_URL}/api/student/attendance`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: stuBCookie },
+      body: JSON.stringify({ pin: todayPin }),
+    });
+    if (expiredAttRes.status !== 400) {
+      throw new Error(`Expired PIN was not auto-paused! Got status ${expiredAttRes.status}`);
     }
 
     console.log("🛡️ 6. Testing Strict IDOR & Cookie Tampering Isolation...");

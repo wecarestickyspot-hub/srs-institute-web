@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/prisma";
-import { getStudentSessionFromRequest, getTodayIST } from "@/lib/session";
+import {
+  getStudentSessionFromRequest,
+  getTodayIST,
+  isDailyPinCurrentlyActive,
+} from "@/lib/session";
 import { checkRateLimit, resetRateLimit } from "@/lib/rate-limit";
 
 function safePinMatches(provided: string, expected: string): boolean {
@@ -98,12 +102,18 @@ export async function POST(req: Request) {
       where: { date: todayIST },
     });
 
-    if (!dailyPin || !dailyPin.isActive) {
+    if (!dailyPin || !isDailyPinCurrentlyActive(dailyPin)) {
+      if (dailyPin && dailyPin.isActive) {
+        await prisma.dailyAttendancePin.update({
+          where: { id: dailyPin.id },
+          data: { isActive: false },
+        });
+      }
       return NextResponse.json(
         {
           success: false,
           message:
-            "Today's classroom attendance PIN is not active yet. Please ask your trainer to activate attendance.",
+            "Classroom attendance window is closed or auto-paused for today. Please ask your trainer in class.",
         },
         { status: 400 }
       );

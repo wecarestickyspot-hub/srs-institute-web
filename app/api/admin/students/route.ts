@@ -172,6 +172,10 @@ export async function POST(req: Request) {
           typeof row.batchTiming === "string" && row.batchTiming.trim()
             ? row.batchTiming.trim()
             : "Morning 9:00 AM - 11:00 AM";
+        const admissionDate =
+          typeof row.admissionDate === "string" && row.admissionDate.trim()
+            ? row.admissionDate.trim()
+            : todayIST;
         const plainPassword =
           typeof row.password === "string" && row.password.trim().length >= 6
             ? row.password.trim()
@@ -202,7 +206,7 @@ export async function POST(req: Request) {
               courseSlug: resolvedCourse.slug,
               courseName: resolvedCourse.name,
               batchTiming,
-              admissionDate: todayIST,
+              admissionDate,
               status: "ACTIVE",
             },
           });

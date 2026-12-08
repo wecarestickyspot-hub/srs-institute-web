@@ -168,3 +168,61 @@ export function formatIssueDateIST(date: Date = new Date()): string {
     year: "numeric",
   }).format(date);
 }
+
+export type PinAutoMode =
+  | "COACHING_CLOSE"
+  | "MINUTES_15"
+  | "MINUTES_30"
+  | "MINUTES_60"
+  | "MINUTES_120";
+
+export function computePinExpiryIST(mode: string): {
+  autoMode: PinAutoMode;
+  expiresAt: Date;
+} {
+  const now = new Date();
+  const todayIST = getTodayIST();
+
+  switch (mode) {
+    case "MINUTES_15":
+      return {
+        autoMode: "MINUTES_15",
+        expiresAt: new Date(now.getTime() + 15 * 60 * 1000),
+      };
+    case "MINUTES_30":
+      return {
+        autoMode: "MINUTES_30",
+        expiresAt: new Date(now.getTime() + 30 * 60 * 1000),
+      };
+    case "MINUTES_60":
+      return {
+        autoMode: "MINUTES_60",
+        expiresAt: new Date(now.getTime() + 60 * 60 * 1000),
+      };
+    case "MINUTES_120":
+      return {
+        autoMode: "MINUTES_120",
+        expiresAt: new Date(now.getTime() + 120 * 60 * 1000),
+      };
+    case "COACHING_CLOSE":
+    default: {
+      // Coaching closes at 7:00 PM IST (19:00 +05:30). If opened after 7:00 PM IST, allow 30-min evening window.
+      const closeAt7Pm = new Date(`${todayIST}T19:00:00+05:30`);
+      if (now < closeAt7Pm) {
+        return { autoMode: "COACHING_CLOSE", expiresAt: closeAt7Pm };
+      }
+      return {
+        autoMode: "MINUTES_30",
+        expiresAt: new Date(now.getTime() + 30 * 60 * 1000),
+      };
+    }
+  }
+}
+
+export function isDailyPinCurrentlyActive(
+  pin: { isActive: boolean; expiresAt: Date | null } | null
+): boolean {
+  if (!pin || !pin.isActive) return false;
+  if (pin.expiresAt && new Date() >= new Date(pin.expiresAt)) return false;
+  return true;
+}

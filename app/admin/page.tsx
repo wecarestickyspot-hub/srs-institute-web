@@ -116,12 +116,21 @@ export default function AdminDashboardPage() {
   const [studentSearch, setStudentSearch] = useState("");
   const [studentFilter, setStudentFilter] = useState("ALL");
   const [studentMode, setStudentMode] = useState<"single" | "bulk">("single");
+  const getInitialTodayIST = () =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+
   const [studentForm, setStudentForm] = useState({
     fullName: "",
     phone: "",
     password: "",
     course: "",
     batchTiming: BATCH_TIMINGS[1],
+    admissionDate: getInitialTodayIST(),
     rollNo: "",
     email: "",
   });
@@ -158,7 +167,10 @@ export default function AdminDashboardPage() {
   const [dailyPin, setDailyPin] = useState<{
     pinCode: string;
     isActive: boolean;
+    autoMode?: string;
+    expiresAt?: string | null;
   } | null>(null);
+  const [pinValidityMode, setPinValidityMode] = useState("COACHING_CLOSE");
   const [attendanceRegister, setAttendanceRegister] = useState<AttendanceRegisterRow[]>([]);
   const [attendanceMsg, setAttendanceMsg] = useState("");
 
@@ -277,6 +289,7 @@ export default function AdminDashboardPage() {
           password: "",
           course: "",
           batchTiming: BATCH_TIMINGS[1],
+          admissionDate: getInitialTodayIST(),
           rollNo: "",
           email: "",
         });
@@ -308,12 +321,16 @@ export default function AdminDashboardPage() {
       .filter((line, idx) => !(idx === 0 && line.toLowerCase().includes("phone")))
       .map((line) => {
         const cols = line.split(",").map((c) => c.trim());
+        const col4 = cols[4] || "";
+        const col5 = cols[5] || "";
+        const col4IsDate = /^\d{4}-\d{2}-\d{2}$/.test(col4) || /^\d{2}[/-]\d{2}[/-]\d{4}$/.test(col4);
         return {
           fullName: cols[0] || "",
           phone: cols[1] || "",
           course: cols[2] || "",
           batchTiming: cols[3] || BATCH_TIMINGS[1],
-          password: cols[4] || "",
+          admissionDate: col4IsDate ? col4 : getInitialTodayIST(),
+          password: col4IsDate ? col5 : col4,
         };
       });
 
@@ -855,25 +872,44 @@ export default function AdminDashboardPage() {
                     </select>
                   </div>
 
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-1">
+                      Batch Timing
+                    </label>
+                    <select
+                      value={studentForm.batchTiming}
+                      onChange={(e) =>
+                        setStudentForm({ ...studentForm, batchTiming: e.target.value })
+                      }
+                      className="form-input text-xs"
+                      disabled={savingStudent}
+                    >
+                      {BATCH_TIMINGS.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-1">
-                        Batch Timing
+                        Admission Date <span className="text-red-500">*</span>
                       </label>
-                      <select
-                        value={studentForm.batchTiming}
+                      <input
+                        type="date"
+                        required
+                        value={studentForm.admissionDate}
                         onChange={(e) =>
-                          setStudentForm({ ...studentForm, batchTiming: e.target.value })
+                          setStudentForm({
+                            ...studentForm,
+                            admissionDate: e.target.value,
+                          })
                         }
                         className="form-input text-xs"
                         disabled={savingStudent}
-                      >
-                        {BATCH_TIMINGS.map((b) => (
-                          <option key={b} value={b}>
-                            {b}
-                          </option>
-                        ))}
-                      </select>
+                      />
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-1">
@@ -909,14 +945,14 @@ export default function AdminDashboardPage() {
                     Paste one student per line in CSV format:
                     <br />
                     <code className="text-[11px] text-[#0a1128] bg-[#f1f5f9] px-1.5 py-0.5 rounded">
-                      Full Name, Mobile, Course, Batch Timing, Password
+                      Full Name, Mobile, Course, Batch Timing, Admission Date (YYYY-MM-DD), Password
                     </code>
                   </p>
                   <textarea
                     rows={6}
                     value={bulkCsvText}
                     onChange={(e) => setBulkCsvText(e.target.value)}
-                    placeholder={`Rahul Sharma, 9876543210, Data Analytics, Morning 9:00 AM - 11:00 AM, srs12345\nPriya Saini, 9876543211, Tally Prime with GST, Morning 11:00 AM - 1:00 PM`}
+                    placeholder={`Rahul Sharma, 9876543210, Data Analytics, Morning 9:00 AM - 11:00 AM, 2026-09-15, srs12345\nPriya Saini, 9876543211, Tally Prime with GST, Morning 11:00 AM - 1:00 PM, 2026-10-01`}
                     className="form-input font-mono text-xs"
                     disabled={savingStudent}
                   />
@@ -1095,6 +1131,8 @@ export default function AdminDashboardPage() {
                         <p className="text-[11px] text-[#64748b] flex flex-wrap items-center gap-3">
                           <span>Mobile: {stu.phone}</span>
                           <span>•</span>
+                          <span>Joined: {stu.admissionDate}</span>
+                          <span>•</span>
                           <span>Attendance: {stu.presentCount} days present</span>
                           {stu.todayStatus && (
                             <>
@@ -1202,16 +1240,52 @@ export default function AdminDashboardPage() {
                   >
                     {dailyPin
                       ? dailyPin.isActive
-                        ? "OPEN FOR STUDENTS"
-                        : "PAUSED"
+                        ? `OPEN · AUTO-PAUSES ${
+                            dailyPin.expiresAt
+                              ? new Date(dailyPin.expiresAt).toLocaleTimeString("en-IN", {
+                                  timeZone: "Asia/Kolkata",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })
+                              : "AT 7:00 PM"
+                          }`
+                        : "PAUSED / EXPIRED"
                       : "NOT GENERATED TODAY"}
                   </span>
                 </div>
 
                 <div className="flex flex-col gap-2 w-full sm:w-auto">
+                  <select
+                    aria-label="PIN Auto-Pause Timer"
+                    value={pinValidityMode}
+                    onChange={(e) => setPinValidityMode(e.target.value)}
+                    className="px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-bold outline-none"
+                  >
+                    <option value="COACHING_CLOSE" className="text-[#0a1128]">
+                      Auto-Pause at Coaching Close (7:00 PM)
+                    </option>
+                    <option value="MINUTES_15" className="text-[#0a1128]">
+                      Quick Batch Timer: 15 Minutes
+                    </option>
+                    <option value="MINUTES_30" className="text-[#0a1128]">
+                      Quick Batch Timer: 30 Minutes
+                    </option>
+                    <option value="MINUTES_60" className="text-[#0a1128]">
+                      Quick Batch Timer: 1 Hour
+                    </option>
+                    <option value="MINUTES_120" className="text-[#0a1128]">
+                      Quick Batch Timer: 2 Hours
+                    </option>
+                  </select>
+
                   <button
                     type="button"
-                    onClick={() => handleAttendanceAction({ action: "generate_pin" })}
+                    onClick={() =>
+                      handleAttendanceAction({
+                        action: "generate_pin",
+                        autoMode: pinValidityMode,
+                      })
+                    }
                     className="btn-primary py-2.5 px-5 text-xs uppercase tracking-wider justify-center"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />

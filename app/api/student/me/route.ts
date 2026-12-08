@@ -5,6 +5,7 @@ import {
   STUDENT_COOKIE_NAME,
   getStudentSessionFromRequest,
   getTodayIST,
+  isDailyPinCurrentlyActive,
 } from "@/lib/session";
 
 export async function GET(req: Request) {
@@ -69,7 +70,7 @@ export async function GET(req: Request) {
     const [dailyPin, certificate] = await Promise.all([
       prisma.dailyAttendancePin.findUnique({
         where: { date: todayIST },
-        select: { isActive: true },
+        select: { isActive: true, expiresAt: true },
       }),
       student.certId
         ? prisma.certificate.findUnique({
@@ -104,7 +105,8 @@ export async function GET(req: Request) {
     const response = NextResponse.json({
       success: true,
       todayIST,
-      pinSessionOpen: Boolean(dailyPin?.isActive),
+      pinSessionOpen: isDailyPinCurrentlyActive(dailyPin),
+      pinExpiresAt: dailyPin?.expiresAt || null,
       student: {
         rollNo: student.rollNo,
         fullName: student.fullName,
