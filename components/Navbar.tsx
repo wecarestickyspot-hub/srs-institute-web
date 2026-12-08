@@ -10,6 +10,7 @@ import {
   Phone,
   GraduationCap,
   ChevronRight,
+  Smartphone,
 } from "lucide-react";
 
 const navLinks = [
@@ -92,10 +93,19 @@ export default function Navbar() {
           </nav>
 
           {/* Right Action Buttons */}
-          <div className="hidden sm:flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2.5">
+            <Link
+              href="/student/login"
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#0a1128] hover:text-[#c59b27] transition-colors bg-[#fcf9f0] border border-[#c59b27]/35 rounded-xl"
+              title="Student Portal & PWA App Login"
+            >
+              <Smartphone className="w-3.5 h-3.5 text-[#c59b27]" />
+              <span>Student App</span>
+            </Link>
+
             <a
               href="tel:+919057683380"
-              className="flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-[#0a1128] hover:text-[#c59b27] transition-colors bg-[#f8fafc] border border-[#e2e8f0] rounded-xl hover:border-[#c59b27]/40"
+              className="hidden xl:flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-[#0a1128] hover:text-[#c59b27] transition-colors bg-[#f8fafc] border border-[#e2e8f0] rounded-xl hover:border-[#c59b27]/40"
               title="Call Helpline"
             >
               <Phone className="w-3.5 h-3.5 text-[#c59b27]" />
@@ -159,6 +169,15 @@ export default function Navbar() {
           </div>
 
           <div className="pt-3 border-t border-[#f1f5f9] flex flex-col gap-2.5">
+            <Link
+              href="/student/login"
+              onClick={() => setIsMenuOpen(false)}
+              className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-[#c59b27]/40 font-bold text-sm text-[#0a1128] bg-[#fcf9f0]"
+            >
+              <Smartphone className="w-4 h-4 text-[#c59b27]" />
+              Student App Login (Attendance)
+            </Link>
+
             <Link
               href="/admission"
               onClick={() => setIsMenuOpen(false)}

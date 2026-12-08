@@ -4,6 +4,8 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
+import ChromeVisibility from "@/components/ChromeVisibility";
+import { ServiceWorkerRegistrar } from "@/components/PwaManager";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -89,7 +91,13 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: "/favicon.ico",
-    apple: "/logo.jpg",
+    apple: "/icons/icon-192.png",
+  },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "SRS Student",
   },
 };
 
@@ -173,18 +181,23 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col font-sans bg-[#faf9f6] text-[#1e293b] antialiased">
+        <ServiceWorkerRegistrar />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[99999] focus:px-4 focus:py-2 focus:bg-[#c59b27] focus:text-white focus:rounded-lg focus:shadow-lg focus:font-semibold"
         >
           Skip to main content
         </a>
-        <Navbar />
+        <ChromeVisibility>
+          <Navbar />
+        </ChromeVisibility>
         <div id="main-content" className="flex-grow flex flex-col">
           {children}
         </div>
-        <Footer />
-        <WhatsAppFloat />
+        <ChromeVisibility>
+          <Footer />
+          <WhatsAppFloat />
+        </ChromeVisibility>
       </body>
     </html>
   );

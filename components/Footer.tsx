@@ -143,6 +143,7 @@ export default function Footer() {
                 { name: "Contact & Location", href: "/contact" },
                 { name: "Privacy Policy", href: "/privacy-policy" },
                 { name: "Terms & Conditions", href: "/terms" },
+                { name: "Student App Login", href: "/student/login" },
                 { name: "Admin Portal", href: "/admin" },
               ].map((link) => (
                 <li key={link.href}>

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { coursesData } from "@/data/courses";
+import PrintableCertificate, { CertificateDetails } from "@/components/PrintableCertificate";
 import {
   Award,
   Users,
@@ -15,6 +16,18 @@ import {
   CheckCircle2,
   AlertCircle,
   RefreshCw,
+  CalendarCheck,
+  UserPlus,
+  Upload,
+  KeyRound,
+  Copy,
+  Check,
+  Printer,
+  PauseCircle,
+  PlayCircle,
+  Inbox,
+  X,
+  Phone,
 } from "lucide-react";
 
 interface CertificateItem {
@@ -27,10 +40,131 @@ interface CertificateItem {
   createdAt: string;
 }
 
+interface StudentItem {
+  id: string;
+  rollNo: string;
+  fullName: string;
+  phone: string;
+  email: string | null;
+  courseSlug: string;
+  courseName: string;
+  batchTiming: string;
+  admissionDate: string;
+  totalClasses: number;
+  status: string;
+  certId: string | null;
+  presentCount: number;
+  markedCount: number;
+  todayStatus: string | null;
+}
+
+interface AttendanceRegisterRow {
+  id: string;
+  rollNo: string;
+  fullName: string;
+  phone: string;
+  courseName: string;
+  batchTiming: string;
+  studentStatus: string;
+  todayAttendance: {
+    id: string;
+    status: string;
+    markedBy: string;
+    markedAt: string;
+  } | null;
+}
+
+interface EnquiryItem {
+  id: string;
+  fullName: string;
+  phone: string;
+  email: string | null;
+  age: number | null;
+  course: string;
+  message: string | null;
+  createdAt: string;
+}
+
+const BATCH_TIMINGS = [
+  "Morning 8:00 AM - 10:00 AM",
+  "Morning 9:00 AM - 11:00 AM",
+  "Morning 11:00 AM - 1:00 PM",
+  "Afternoon 2:00 PM - 4:00 PM",
+  "Evening 4:00 PM - 6:00 PM",
+  "Evening 5:00 PM - 7:00 PM",
+];
+
 export default function AdminDashboardPage() {
   const router = useRouter();
+  const [activeTab, setActiveTab] = useState<
+    "students" | "attendance" | "certificates" | "enquiries"
+  >("students");
 
-  // Form State
+  // Overview Stats
+  const [stats, setStats] = useState({
+    totalCertificates: 0,
+    totalEnquiries: 0,
+    totalStudents: 0,
+    activeStudents: 0,
+    todayPresentCount: 0,
+  });
+  const [todayIST, setTodayIST] = useState("");
+  const [fetching, setFetching] = useState(true);
+
+  // Students State
+  const [students, setStudents] = useState<StudentItem[]>([]);
+  const [studentSearch, setStudentSearch] = useState("");
+  const [studentFilter, setStudentFilter] = useState("ALL");
+  const [studentMode, setStudentMode] = useState<"single" | "bulk">("single");
+  const [studentForm, setStudentForm] = useState({
+    fullName: "",
+    phone: "",
+    password: "",
+    course: "",
+    batchTiming: BATCH_TIMINGS[1],
+    rollNo: "",
+    email: "",
+  });
+  const [bulkCsvText, setBulkCsvText] = useState("");
+  const [savingStudent, setSavingStudent] = useState(false);
+  const [studentFeedback, setStudentFeedback] = useState<{
+    type: "idle" | "success" | "error";
+    message: string;
+  }>({ type: "idle", message: "" });
+  const [issuedCreds, setIssuedCreds] = useState<{
+    phone: string;
+    password: string;
+    rollNo?: string;
+    name?: string;
+  } | null>(null);
+  const [copiedCreds, setCopiedCreds] = useState(false);
+
+  // 1-Click Certificate Generator Modal/Drawer State
+  const [certTargetStudent, setCertTargetStudent] = useState<StudentItem | null>(null);
+  const [certGrade, setCertGrade] = useState("A+");
+  const [certIssueDate, setCertIssueDate] = useState(() =>
+    new Date().toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    })
+  );
+  const [generatingCert, setGeneratingCert] = useState(false);
+  const [previewCertificate, setPreviewCertificate] = useState<CertificateDetails | null>(
+    null
+  );
+
+  // Attendance Tab State
+  const [dailyPin, setDailyPin] = useState<{
+    pinCode: string;
+    isActive: boolean;
+  } | null>(null);
+  const [attendanceRegister, setAttendanceRegister] = useState<AttendanceRegisterRow[]>([]);
+  const [attendanceMsg, setAttendanceMsg] = useState("");
+
+  // Certificates Registry State
+  const [certificates, setCertificates] = useState<CertificateItem[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [formData, setFormData] = useState({
     certId: "",
     studentName: "",
@@ -42,81 +176,289 @@ export default function AdminDashboardPage() {
     }),
     grade: "A+",
   });
-
-  const [loading, setLoading] = useState(false);
+  const [loadingCertForm, setLoadingCertForm] = useState(false);
   const [formStatus, setFormStatus] = useState<{
     type: "idle" | "success" | "error";
     message: string;
   }>({ type: "idle", message: "" });
 
-  // Dashboard Data State
-  const [certificates, setCertificates] = useState<CertificateItem[]>([]);
-  const [stats, setStats] = useState({ totalCertificates: 0, totalEnquiries: 0 });
-  const [fetching, setFetching] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
+  // Enquiries State
+  const [enquiries, setEnquiries] = useState<EnquiryItem[]>([]);
 
-  const refreshDashboardData = async (search = "") => {
-    setFetching(true);
-    try {
-      const url = search ? `/api/admin?search=${encodeURIComponent(search)}` : "/api/admin";
-      const res = await fetch(url);
-      if (res.status === 401) {
-        router.push("/admin/login");
-        return;
-      }
-      const data = await res.json();
-      if (data.success) {
-        setCertificates(data.certificates || []);
-        if (data.stats) setStats(data.stats);
-      }
-    } catch (err) {
-      console.error("Dashboard fetch error:", err);
-    } finally {
-      setFetching(false);
-    }
-  };
-
-  useEffect(() => {
-    let ignore = false;
-    async function initialLoad() {
+  const loadAllData = useCallback(
+    async (certSearch = "", stuSearch = "", stuStatus = "ALL") => {
+      setFetching(true);
       try {
-        const res = await fetch("/api/admin");
-        if (res.status === 401) {
+        const [adminRes, stuRes, attRes] = await Promise.all([
+          fetch(
+            certSearch
+              ? `/api/admin?search=${encodeURIComponent(certSearch)}`
+              : "/api/admin"
+          ),
+          fetch(
+            `/api/admin/students?search=${encodeURIComponent(
+              stuSearch
+            )}&status=${encodeURIComponent(stuStatus)}`
+          ),
+          fetch("/api/admin/attendance"),
+        ]);
+
+        if (adminRes.status === 401 || stuRes.status === 401) {
           router.push("/admin/login");
           return;
         }
-        const data = await res.json();
-        if (!ignore && data.success) {
-          setCertificates(data.certificates || []);
-          if (data.stats) setStats(data.stats);
+
+        const [adminJson, stuJson, attJson] = await Promise.all([
+          adminRes.json(),
+          stuRes.json(),
+          attRes.json(),
+        ]);
+
+        if (adminJson.success) {
+          setCertificates(adminJson.certificates || []);
+          setEnquiries(adminJson.enquiries || []);
+          if (adminJson.stats) setStats(adminJson.stats);
+          if (adminJson.todayIST) setTodayIST(adminJson.todayIST);
+        }
+        if (stuJson.success) {
+          setStudents(stuJson.students || []);
+        }
+        if (attJson.success) {
+          setDailyPin(attJson.dailyPin || null);
+          setAttendanceRegister(attJson.register || []);
         }
       } catch (err) {
-        console.error("Dashboard initial load error:", err);
+        console.error("Dashboard load error:", err);
       } finally {
-        if (!ignore) setFetching(false);
+        setFetching(false);
+      }
+    },
+    [router]
+  );
+
+  useEffect(() => {
+    let ignore = false;
+    async function init() {
+      if (!ignore) {
+        await loadAllData();
       }
     }
-    initialLoad();
+    init();
     return () => {
       ignore = true;
     };
-  }, [router]);
+  }, [loadAllData]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  // Add Single Student
+  const handleAddStudent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingStudent(true);
+    setStudentFeedback({ type: "idle", message: "" });
+    setIssuedCreds(null);
+
+    try {
+      const res = await fetch("/api/admin/students", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(studentForm),
+      });
+      const result = await res.json();
+      if (result.success) {
+        setStudentFeedback({ type: "success", message: result.message });
+        if (result.issuedCredentials) {
+          setIssuedCreds({
+            ...result.issuedCredentials,
+            name: studentForm.fullName,
+          });
+        }
+        setStudentForm({
+          fullName: "",
+          phone: "",
+          password: "",
+          course: "",
+          batchTiming: BATCH_TIMINGS[1],
+          rollNo: "",
+          email: "",
+        });
+        await loadAllData(searchQuery, studentSearch, studentFilter);
+      } else {
+        setStudentFeedback({ type: "error", message: result.message });
+      }
+    } catch {
+      setStudentFeedback({ type: "error", message: "Network error adding student." });
+    } finally {
+      setSavingStudent(false);
+    }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Bulk CSV Import
+  const handleBulkImport = async (e: React.FormEvent) => {
     e.preventDefault();
+    const lines = bulkCsvText
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
 
+    if (lines.length === 0) {
+      setStudentFeedback({ type: "error", message: "Paste CSV rows first." });
+      return;
+    }
+
+    const parsedRows = lines
+      .filter((line, idx) => !(idx === 0 && line.toLowerCase().includes("phone")))
+      .map((line) => {
+        const cols = line.split(",").map((c) => c.trim());
+        return {
+          fullName: cols[0] || "",
+          phone: cols[1] || "",
+          course: cols[2] || "",
+          batchTiming: cols[3] || BATCH_TIMINGS[1],
+          password: cols[4] || "",
+        };
+      });
+
+    setSavingStudent(true);
+    setStudentFeedback({ type: "idle", message: "" });
+
+    try {
+      const res = await fetch("/api/admin/students", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "bulk", students: parsedRows }),
+      });
+      const result = await res.json();
+      if (result.success) {
+        const errorNotes =
+          result.errors?.length > 0
+            ? ` Issues: ${result.errors
+                .slice(0, 3)
+                .map((er: { row: number; reason: string }) => `Row ${er.row}: ${er.reason}`)
+                .join("; ")}`
+            : "";
+        setStudentFeedback({
+          type: result.created?.length > 0 ? "success" : "error",
+          message: `${result.message}${errorNotes}`,
+        });
+        if (result.created?.length > 0) {
+          setBulkCsvText("");
+          await loadAllData(searchQuery, studentSearch, studentFilter);
+        }
+      } else {
+        setStudentFeedback({ type: "error", message: result.message });
+      }
+    } catch {
+      setStudentFeedback({ type: "error", message: "Bulk import failed." });
+    } finally {
+      setSavingStudent(false);
+    }
+  };
+
+  const handleResetStudentPassword = async (stu: StudentItem) => {
+    try {
+      const res = await fetch(`/api/admin/students/${stu.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ resetPassword: true }),
+      });
+      const result = await res.json();
+      if (result.success && result.resetCredentials) {
+        setStudentFeedback({
+          type: "success",
+          message: `Password reset for ${stu.fullName}. Share new login credentials below.`,
+        });
+        setIssuedCreds({
+          phone: result.resetCredentials.phone,
+          password: result.resetCredentials.password,
+          rollNo: stu.rollNo,
+          name: stu.fullName,
+        });
+      }
+    } catch {
+      setStudentFeedback({ type: "error", message: "Could not reset password." });
+    }
+  };
+
+  const handleToggleSuspend = async (stu: StudentItem) => {
+    const nextStatus = stu.status === "SUSPENDED" ? "ACTIVE" : "SUSPENDED";
+    const res = await fetch(`/api/admin/students/${stu.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: nextStatus }),
+    });
+    if (res.ok) {
+      await loadAllData(searchQuery, studentSearch, studentFilter);
+    }
+  };
+
+  // 1-Click Generate Certificate for Student
+  const handleConfirmGenerateCertificate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!certTargetStudent) return;
+    setGeneratingCert(true);
+
+    try {
+      const res = await fetch(
+        `/api/admin/students/${certTargetStudent.id}/certificate`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            grade: certGrade,
+            issueDate: certIssueDate,
+          }),
+        }
+      );
+      const result = await res.json();
+      if (result.success && result.certificate) {
+        setStudentFeedback({
+          type: "success",
+          message: result.message,
+        });
+        setPreviewCertificate({
+          ...result.certificate,
+          rollNo: certTargetStudent.rollNo,
+        });
+        setCertTargetStudent(null);
+        await loadAllData(searchQuery, studentSearch, studentFilter);
+      } else {
+        setStudentFeedback({
+          type: "error",
+          message: result.message || "Failed to generate certificate.",
+        });
+      }
+    } catch {
+      setStudentFeedback({
+        type: "error",
+        message: "Server error generating certificate.",
+      });
+    } finally {
+      setGeneratingCert(false);
+    }
+  };
+
+  // Attendance Actions
+  const handleAttendanceAction = async (payload: Record<string, unknown>) => {
+    const res = await fetch("/api/admin/attendance", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const result = await res.json();
+    if (result.success) {
+      setAttendanceMsg(result.message);
+      await loadAllData(searchQuery, studentSearch, studentFilter);
+    }
+  };
+
+  // Manual Certificate Registration
+  const handleManualCertSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!formData.certId.trim() || !formData.studentName.trim() || !formData.course) {
       setFormStatus({ type: "error", message: "Please fill out all required fields." });
       return;
     }
-
-    setLoading(true);
+    setLoadingCertForm(true);
     setFormStatus({ type: "idle", message: "" });
-
     try {
       const res = await fetch("/api/admin", {
         method: "POST",
@@ -129,9 +471,7 @@ export default function AdminDashboardPage() {
           grade: formData.grade,
         }),
       });
-
       const result = await res.json();
-
       if (result.success) {
         setFormStatus({
           type: "success",
@@ -148,7 +488,7 @@ export default function AdminDashboardPage() {
           }),
           grade: "A+",
         });
-        refreshDashboardData();
+        await loadAllData(searchQuery, studentSearch, studentFilter);
       } else {
         setFormStatus({
           type: "error",
@@ -156,13 +496,18 @@ export default function AdminDashboardPage() {
         });
       }
     } catch {
-      setFormStatus({
-        type: "error",
-        message: "Network or database connection error.",
-      });
+      setFormStatus({ type: "error", message: "Network or database connection error." });
     } finally {
-      setLoading(false);
+      setLoadingCertForm(false);
     }
+  };
+
+  const handleCopyCreds = () => {
+    if (!issuedCreds) return;
+    const text = `SRS Student App Login (${issuedCreds.name || issuedCreds.rollNo})\nPortal Link: https://srscomputerinstitute.in/student/login\nMobile: ${issuedCreds.phone}\nPassword: ${issuedCreds.password}`;
+    navigator.clipboard?.writeText(text);
+    setCopiedCreds(true);
+    setTimeout(() => setCopiedCreds(false), 2000);
   };
 
   const handleLogout = async () => {
@@ -176,9 +521,9 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="min-h-screen bg-[#faf9f6] flex flex-col">
-      {/* Top Admin Navigation Header */}
-      <header className="bg-[#0a1128] text-white border-b border-[#1e293b] sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+      {/* Top Admin Header */}
+      <header className="bg-[#0a1128] text-white border-b border-[#1e293b] sticky top-0 z-50 print:hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-[#c59b27] flex-shrink-0">
               <Image
@@ -191,23 +536,41 @@ export default function AdminDashboardPage() {
             </div>
             <div>
               <span className="font-heading font-extrabold text-base tracking-tight text-white block">
-                SRS Admin Dashboard
+                SRS Admin Console
               </span>
-              <span className="text-[11px] font-semibold text-[#c59b27] uppercase tracking-wider">
-                Certificate Management System
+              <span className="text-[11px] font-semibold text-[#dfb743] uppercase tracking-wider">
+                Students · Attendance · Certificates
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/student/login"
+              target="_blank"
+              className="hidden md:flex items-center gap-1.5 text-xs font-semibold text-[#cbd5e1] hover:text-white px-3 py-1.5 rounded-lg border border-white/20"
+            >
+              <span>Student App</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#c59b27]" />
+            </Link>
+
             <Link
               href="/"
               target="_blank"
-              className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-[#cbd5e1] hover:text-white px-3 py-1.5 rounded-lg border border-white/20 hover:border-white transition-colors"
+              className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-[#cbd5e1] hover:text-white px-3 py-1.5 rounded-lg border border-white/20"
             >
-              <span>View Live Website</span>
+              <span>Website</span>
               <ExternalLink className="w-3.5 h-3.5 text-[#c59b27]" />
             </Link>
+
+            <button
+              type="button"
+              onClick={() => loadAllData(searchQuery, studentSearch, studentFilter)}
+              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              title="Refresh All Data"
+            >
+              <RefreshCw className={`w-4 h-4 ${fetching ? "animate-spin" : ""}`} />
+            </button>
 
             <button
               type="button"
@@ -219,213 +582,917 @@ export default function AdminDashboardPage() {
             </button>
           </div>
         </div>
+
+        {/* Navigation Tabs Bar */}
+        <div className="bg-[#131d3b] border-t border-white/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto">
+            {[
+              { id: "students" as const, label: `Students (${stats.totalStudents})`, icon: Users },
+              {
+                id: "attendance" as const,
+                label: `Today's Attendance (${stats.todayPresentCount})`,
+                icon: CalendarCheck,
+              },
+              {
+                id: "certificates" as const,
+                label: `Certificates (${stats.totalCertificates})`,
+                icon: Award,
+              },
+              {
+                id: "enquiries" as const,
+                label: `Enquiries (${stats.totalEnquiries})`,
+                icon: Inbox,
+              },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-2 px-4 py-3 text-xs font-bold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                    active
+                      ? "border-[#c59b27] text-[#dfb743]"
+                      : "border-transparent text-[#cbd5e1] hover:text-white"
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </header>
 
-      {/* Main Dashboard Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-grow w-full">
-        {/* Statistics Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-          <div className="p-6 rounded-2xl bg-white border border-[#e2e8f0] shadow-sm flex items-center justify-between">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#64748b]">
-                Total Certificates Issued
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full space-y-8">
+        {/* Top Metrics */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 print:hidden">
+          <div className="p-5 rounded-2xl bg-white border border-[#e2e8f0] shadow-sm">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
+              Active Students
+            </span>
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#0a1128] mt-1">
+              {stats.activeStudents}
+              <span className="text-xs font-semibold text-[#64748b] ml-1.5">
+                / {stats.totalStudents} total
               </span>
-              <div className="text-3xl font-extrabold text-[#0a1128] mt-1">
-                {stats.totalCertificates}
-              </div>
-            </div>
-            <div className="w-12 h-12 rounded-2xl bg-[#c59b27]/15 text-[#c59b27] flex items-center justify-center">
-              <Award className="w-6 h-6" />
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white border border-[#e2e8f0] shadow-sm flex items-center justify-between">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#64748b]">
-                Total Enquiries Captured
-              </span>
-              <div className="text-3xl font-extrabold text-[#0a1128] mt-1">
-                {stats.totalEnquiries}
-              </div>
-            </div>
-            <div className="w-12 h-12 rounded-2xl bg-[#16a34a]/15 text-[#16a34a] flex items-center justify-center">
-              <Users className="w-6 h-6" />
+          <div className="p-5 rounded-2xl bg-white border border-[#e2e8f0] shadow-sm">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
+              Present Today ({todayIST || "IST"})
+            </span>
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#15803d] mt-1">
+              {stats.todayPresentCount}
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white border border-[#e2e8f0] shadow-sm flex items-center justify-between sm:col-span-2 lg:col-span-1">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#64748b]">
-                Database Status
-              </span>
-              <div className="text-sm font-bold text-[#16a34a] flex items-center gap-1.5 mt-2">
-                <span className="w-2 h-2 rounded-full bg-[#16a34a] animate-pulse"></span>
-                <span>PostgreSQL Live & Connected</span>
-              </div>
+          <div className="p-5 rounded-2xl bg-white border border-[#e2e8f0] shadow-sm">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
+              Certificates Issued
+            </span>
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#8c6a0f] mt-1">
+              {stats.totalCertificates}
             </div>
-            <button
-              type="button"
-              onClick={() => refreshDashboardData(searchQuery)}
-              className="p-3 rounded-xl bg-[#f8fafc] border border-[#cbd5e1] text-[#475569] hover:text-[#c59b27] transition-colors cursor-pointer"
-              title="Refresh Data"
-            >
-              <RefreshCw className="w-5 h-5" />
-            </button>
+          </div>
+
+          <div className="p-5 rounded-2xl bg-white border border-[#e2e8f0] shadow-sm">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
+              Admission Enquiries
+            </span>
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#0a1128] mt-1">
+              {stats.totalEnquiries}
+            </div>
           </div>
         </div>
 
-        {/* Dashboard 2-Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Left Column: Register New Certificate Form */}
-          <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-[#c59b27]/30 shadow-lg relative overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#b8860b] via-[#c59b27] to-[#dfb743]" />
+        {/* Certificate Preview Modal/Panel (Works for both Student 1-Click & Registry Print) */}
+        {previewCertificate && (
+          <div className="bg-[#fcf9f0] rounded-3xl p-6 sm:p-8 border-2 border-[#c59b27] shadow-2xl space-y-4">
+            <div className="flex items-center justify-between print:hidden">
+              <h2 className="font-heading font-extrabold text-lg text-[#0a1128]">
+                Generated Official Certificate Preview
+              </h2>
+              <button
+                type="button"
+                onClick={() => setPreviewCertificate(null)}
+                className="p-2 rounded-xl bg-white border border-[#cbd5e1] text-[#475569] hover:text-[#0a1128] cursor-pointer"
+                aria-label="Close certificate preview"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <PrintableCertificate certificate={previewCertificate} />
+          </div>
+        )}
 
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-[#fcf9f0] border border-[#c59b27]/30 text-[#c59b27] flex items-center justify-center">
-                <PlusCircle className="w-5 h-5" />
+        {/* TAB 1: STUDENTS MANAGEMENT + 1-CLICK CERTIFICATE */}
+        {activeTab === "students" && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start print:hidden">
+            {/* Left Panel: Add / Bulk Upload Students */}
+            <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-[#c59b27]/30 shadow-lg relative overflow-hidden space-y-5">
+              <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#b8860b] via-[#c59b27] to-[#dfb743]" />
+
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#fcf9f0] border border-[#c59b27]/30 text-[#8c6a0f] flex items-center justify-center">
+                    <UserPlus className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="font-heading font-extrabold text-base text-[#0a1128]">
+                      Enroll Student to App
+                    </h2>
+                    <p className="text-[11px] text-[#64748b]">
+                      Only enrolled students can log in to PWA
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex bg-[#f1f5f9] p-1 rounded-xl text-[11px] font-bold">
+                  <button
+                    type="button"
+                    onClick={() => setStudentMode("single")}
+                    className={`px-2.5 py-1 rounded-lg cursor-pointer ${
+                      studentMode === "single"
+                        ? "bg-white text-[#0a1128] shadow-sm"
+                        : "text-[#64748b]"
+                    }`}
+                  >
+                    Single
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStudentMode("bulk")}
+                    className={`px-2.5 py-1 rounded-lg cursor-pointer ${
+                      studentMode === "bulk"
+                        ? "bg-white text-[#0a1128] shadow-sm"
+                        : "text-[#64748b]"
+                    }`}
+                  >
+                    Bulk CSV
+                  </button>
+                </div>
               </div>
+
+              {studentFeedback.type === "success" && (
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <span>{studentFeedback.message}</span>
+                </div>
+              )}
+
+              {studentFeedback.type === "error" && (
+                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
+                  <span>{studentFeedback.message}</span>
+                </div>
+              )}
+
+              {/* Newly Created / Reset Credentials Copy Box */}
+              {issuedCreds && (
+                <div className="p-4 rounded-2xl bg-[#0a1128] text-white space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#dfb743]">
+                      Share Student App Login Credentials
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyCreds}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold bg-[#c59b27] px-2.5 py-1 rounded-lg cursor-pointer"
+                    >
+                      {copiedCreds ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                      <span>{copiedCreds ? "Copied" : "Copy"}</span>
+                    </button>
+                  </div>
+                  <div className="text-xs space-y-1 font-mono bg-white/10 p-3 rounded-xl">
+                    {issuedCreds.name && <div>Name: {issuedCreds.name}</div>}
+                    {issuedCreds.rollNo && <div>Roll No: {issuedCreds.rollNo}</div>}
+                    <div>Mobile: {issuedCreds.phone}</div>
+                    <div>Password: {issuedCreds.password}</div>
+                  </div>
+                </div>
+              )}
+
+              {studentMode === "single" ? (
+                <form onSubmit={handleAddStudent} className="space-y-3.5">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-1">
+                      Student Full Name <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={studentForm.fullName}
+                      onChange={(e) =>
+                        setStudentForm({ ...studentForm, fullName: e.target.value })
+                      }
+                      placeholder="e.g. Rohit Kumar Saini"
+                      className="form-input"
+                      disabled={savingStudent}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-1">
+                        Mobile Number <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="tel"
+                        required
+                        value={studentForm.phone}
+                        onChange={(e) =>
+                          setStudentForm({ ...studentForm, phone: e.target.value })
+                        }
+                        placeholder="9876543210"
+                        className="form-input"
+                        disabled={savingStudent}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-1">
+                        Password (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={studentForm.password}
+                        onChange={(e) =>
+                          setStudentForm({ ...studentForm, password: e.target.value })
+                        }
+                        placeholder="Auto if empty"
+                        className="form-input"
+                        disabled={savingStudent}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-1">
+                      Enrolled Course <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      required
+                      value={studentForm.course}
+                      onChange={(e) =>
+                        setStudentForm({ ...studentForm, course: e.target.value })
+                      }
+                      className="form-input"
+                      disabled={savingStudent}
+                    >
+                      <option value="" disabled>
+                        -- Select Course --
+                      </option>
+                      {coursesData.map((c) => (
+                        <option key={c.slug} value={c.slug}>
+                          {c.name}
+                        </option>
+                      ))}
+                      <option value="Python Programming">Python Programming</option>
+                      <option value="RSCIT Computer Course">RSCIT Computer Course</option>
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-1">
+                        Batch Timing
+                      </label>
+                      <select
+                        value={studentForm.batchTiming}
+                        onChange={(e) =>
+                          setStudentForm({ ...studentForm, batchTiming: e.target.value })
+                        }
+                        className="form-input text-xs"
+                        disabled={savingStudent}
+                      >
+                        {BATCH_TIMINGS.map((b) => (
+                          <option key={b} value={b}>
+                            {b}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-1">
+                        Roll No (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={studentForm.rollNo}
+                        onChange={(e) =>
+                          setStudentForm({
+                            ...studentForm,
+                            rollNo: e.target.value.toUpperCase(),
+                          })
+                        }
+                        placeholder="Auto SRS2026-..."
+                        className="form-input font-mono text-xs"
+                        disabled={savingStudent}
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={savingStudent}
+                    className="btn-primary w-full py-3 justify-center text-xs uppercase tracking-wider font-bold mt-2"
+                  >
+                    {savingStudent ? "Creating Student..." : "Upload Student to Server →"}
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleBulkImport} className="space-y-3.5">
+                  <p className="text-xs text-[#64748b] leading-relaxed">
+                    Paste one student per line in CSV format:
+                    <br />
+                    <code className="text-[11px] text-[#0a1128] bg-[#f1f5f9] px-1.5 py-0.5 rounded">
+                      Full Name, Mobile, Course, Batch Timing, Password
+                    </code>
+                  </p>
+                  <textarea
+                    rows={6}
+                    value={bulkCsvText}
+                    onChange={(e) => setBulkCsvText(e.target.value)}
+                    placeholder={`Rahul Sharma, 9876543210, Data Analytics, Morning 9:00 AM - 11:00 AM, srs12345\nPriya Saini, 9876543211, Tally Prime with GST, Morning 11:00 AM - 1:00 PM`}
+                    className="form-input font-mono text-xs"
+                    disabled={savingStudent}
+                  />
+                  <button
+                    type="submit"
+                    disabled={savingStudent}
+                    className="btn-primary w-full py-3 justify-center text-xs uppercase tracking-wider font-bold"
+                  >
+                    <Upload className="w-4 h-4" />
+                    <span>{savingStudent ? "Importing..." : "Bulk Import Students"}</span>
+                  </button>
+                </form>
+              )}
+            </div>
+
+            {/* Right Panel: Students List & 1-Click Certificate Generation */}
+            <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-[#e2e8f0] shadow-sm space-y-5">
+              {/* 1-Click Certificate Confirmation Card */}
+              {certTargetStudent && (
+                <form
+                  onSubmit={handleConfirmGenerateCertificate}
+                  className="p-5 rounded-2xl bg-[#fcf9f0] border-2 border-[#c59b27] space-y-4 animate-drawer"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#8c6a0f]">
+                        1-Click Course Completion & Certificate
+                      </span>
+                      <h3 className="font-heading font-extrabold text-base text-[#0a1128]">
+                        {certTargetStudent.fullName} ({certTargetStudent.rollNo})
+                      </h3>
+                      <p className="text-xs text-[#475569]">{certTargetStudent.courseName}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setCertTargetStudent(null)}
+                      className="p-1 text-[#64748b] hover:text-[#0a1128] cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
+                        Grade Awarded
+                      </label>
+                      <select
+                        value={certGrade}
+                        onChange={(e) => setCertGrade(e.target.value)}
+                        className="form-input text-xs"
+                      >
+                        <option value="A+">A+ (Distinction)</option>
+                        <option value="A">A (Excellent)</option>
+                        <option value="B+">B+ (Very Good)</option>
+                        <option value="B">B (Good)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
+                        Issue Date
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={certIssueDate}
+                        onChange={(e) => setCertIssueDate(e.target.value)}
+                        className="form-input text-xs"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCertTargetStudent(null)}
+                      className="px-4 py-2 rounded-xl border border-[#cbd5e1] text-xs font-bold text-[#475569] bg-white cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={generatingCert}
+                      className="btn-primary py-2 px-5 text-xs uppercase tracking-wider"
+                    >
+                      <Award className="w-4 h-4" />
+                      <span>
+                        {generatingCert
+                          ? "Generating..."
+                          : "Confirm & Save Certificate to DB"}
+                      </span>
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-heading font-extrabold text-lg text-[#0a1128]">
+                    Enrolled Students Directory
+                  </h2>
+                  <p className="text-xs text-[#64748b]">
+                    Click &ldquo;Generate Certificate&rdquo; when a student finishes their course
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <select
+                    value={studentFilter}
+                    onChange={(e) => {
+                      setStudentFilter(e.target.value);
+                      loadAllData(searchQuery, studentSearch, e.target.value);
+                    }}
+                    className="px-2.5 py-2 text-xs font-semibold rounded-xl border border-[#cbd5e1] bg-white"
+                  >
+                    <option value="ALL">All Status</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="SUSPENDED">Suspended</option>
+                  </select>
+
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#94a3b8]" />
+                    <input
+                      type="text"
+                      value={studentSearch}
+                      onChange={(e) => {
+                        setStudentSearch(e.target.value);
+                        loadAllData(searchQuery, e.target.value, studentFilter);
+                      }}
+                      placeholder="Name / phone / roll..."
+                      className="pl-8 pr-3 py-2 text-xs rounded-xl border border-[#cbd5e1] w-40 sm:w-48 outline-none focus:border-[#c59b27]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {students.length === 0 ? (
+                <div className="py-12 text-center bg-[#faf9f6] rounded-2xl border border-dashed border-[#cbd5e1]">
+                  <Users className="w-10 h-10 text-[#94a3b8] mx-auto mb-2" />
+                  <p className="text-sm font-bold text-[#0a1128]">No students uploaded yet</p>
+                  <p className="text-xs text-[#64748b] mt-1">
+                    Add your first student on the left to enable their Student PWA login.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {students.map((stu) => (
+                    <div
+                      key={stu.id}
+                      className="p-4 rounded-2xl border border-[#e2e8f0] hover:border-[#c59b27]/40 bg-[#faf9f6] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-[11px] font-extrabold text-[#8c6a0f] bg-[#fcf9f0] px-2 py-0.5 rounded border border-[#c59b27]/30">
+                            {stu.rollNo}
+                          </span>
+                          <span className="font-bold text-sm text-[#0a1128]">
+                            {stu.fullName}
+                          </span>
+                          <span
+                            className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                              stu.status === "COMPLETED"
+                                ? "bg-emerald-100 text-emerald-800"
+                                : stu.status === "SUSPENDED"
+                                ? "bg-red-100 text-red-700"
+                                : "bg-blue-100 text-blue-800"
+                            }`}
+                          >
+                            {stu.status}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#475569]">
+                          <strong>{stu.courseName}</strong> · {stu.batchTiming}
+                        </p>
+                        <p className="text-[11px] text-[#64748b] flex flex-wrap items-center gap-3">
+                          <span>Mobile: {stu.phone}</span>
+                          <span>•</span>
+                          <span>Attendance: {stu.presentCount} days present</span>
+                          {stu.todayStatus && (
+                            <>
+                              <span>•</span>
+                              <span className="font-bold text-[#15803d]">
+                                Today: {stu.todayStatus}
+                              </span>
+                            </>
+                          )}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+                        {stu.certId ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const cert = certificates.find((c) => c.certId === stu.certId);
+                              setPreviewCertificate(
+                                cert
+                                  ? { ...cert, rollNo: stu.rollNo }
+                                  : {
+                                      certId: stu.certId || "",
+                                      studentName: stu.fullName,
+                                      course: stu.courseName,
+                                      issueDate: stu.admissionDate,
+                                      grade: "A+",
+                                      rollNo: stu.rollNo,
+                                    }
+                              );
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+                          >
+                            <Printer className="w-3.5 h-3.5" />
+                            <span>Cert: {stu.certId}</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setCertTargetStudent(stu)}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#c59b27] hover:bg-[#b8860b] text-white text-xs font-bold cursor-pointer shadow-sm"
+                          >
+                            <Award className="w-3.5 h-3.5" />
+                            <span>Generate Certificate</span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => handleResetStudentPassword(stu)}
+                          className="p-2 rounded-xl bg-white border border-[#cbd5e1] text-[#475569] hover:text-[#0a1128] cursor-pointer"
+                          title="Reset Student Password"
+                        >
+                          <KeyRound className="w-4 h-4" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSuspend(stu)}
+                          className="px-2.5 py-2 rounded-xl bg-white border border-[#cbd5e1] text-[11px] font-bold text-[#475569] hover:text-red-600 cursor-pointer"
+                        >
+                          {stu.status === "SUSPENDED" ? "Activate" : "Suspend"}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: DAILY ATTENDANCE & CLASSROOM PIN */}
+        {activeTab === "attendance" && (
+          <div className="space-y-6 print:hidden">
+            {/* Classroom Daily PIN Banner */}
+            <div className="bg-[#0a1128] text-white rounded-3xl p-6 sm:p-8 border border-[#c59b27]/40 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
               <div>
-                <h2 className="font-heading font-extrabold text-lg text-[#0a1128]">
-                  Issue New Certificate
+                <span className="text-[11px] font-bold uppercase tracking-widest text-[#dfb743]">
+                  Classroom Anti-Fake Attendance Control · {todayIST}
+                </span>
+                <h2 className="font-heading font-extrabold text-xl sm:text-2xl mt-1">
+                  Today&apos;s Classroom Attendance PIN
                 </h2>
-                <p className="text-xs text-[#64748b]">
-                  Register verified student record into system
+                <p className="text-xs text-[#cbd5e1] mt-1 max-w-xl">
+                  Generate a 4-digit PIN and share it in the classroom lab. Only logged-in enrolled students who enter today&apos;s active PIN can mark themselves Present.
                 </p>
+                {attendanceMsg && (
+                  <p className="mt-2 text-xs font-bold text-emerald-300">{attendanceMsg}</p>
+                )}
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
+                <div className="px-6 py-4 rounded-2xl bg-white/10 border border-[#c59b27]/40 text-center w-full sm:w-auto">
+                  <span className="block text-[10px] uppercase tracking-widest text-[#cbd5e1]">
+                    {dailyPin?.isActive ? "Active Classroom PIN" : "PIN Status"}
+                  </span>
+                  <span className="font-mono font-black text-3xl tracking-[0.25em] text-[#dfb743]">
+                    {dailyPin ? dailyPin.pinCode : "----"}
+                  </span>
+                  <span
+                    className={`block text-[10px] font-bold mt-1 ${
+                      dailyPin?.isActive ? "text-emerald-400" : "text-amber-300"
+                    }`}
+                  >
+                    {dailyPin
+                      ? dailyPin.isActive
+                        ? "OPEN FOR STUDENTS"
+                        : "PAUSED"
+                      : "NOT GENERATED TODAY"}
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-2 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => handleAttendanceAction({ action: "generate_pin" })}
+                    className="btn-primary py-2.5 px-5 text-xs uppercase tracking-wider justify-center"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>{dailyPin ? "Rotate New PIN" : "Generate Today's PIN"}</span>
+                  </button>
+
+                  {dailyPin && (
+                    <button
+                      type="button"
+                      onClick={() => handleAttendanceAction({ action: "toggle_pin" })}
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer"
+                    >
+                      {dailyPin.isActive ? (
+                        <>
+                          <PauseCircle className="w-4 h-4 text-amber-300" />
+                          <span>Pause Check-In</span>
+                        </>
+                      ) : (
+                        <>
+                          <PlayCircle className="w-4 h-4 text-emerald-300" />
+                          <span>Resume Check-In</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* Form Feedback */}
-            {formStatus.type === "success" && (
-              <div className="mb-5 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2.5 animate-drawer">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
-                <span>{formStatus.message}</span>
-              </div>
-            )}
-
-            {formStatus.type === "error" && (
-              <div className="mb-5 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2.5 animate-drawer">
-                <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
-                <span>{formStatus.message}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1.5">
-                  Certificate ID <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="certId"
-                  required
-                  value={formData.certId}
-                  onChange={(e) => setFormData({ ...formData, certId: e.target.value.toUpperCase() })}
-                  placeholder="e.g. SRS2026042"
-                  className="form-input font-mono font-bold"
-                  disabled={loading}
-                />
+            {/* Today's Register */}
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div>
+                  <h3 className="font-heading font-extrabold text-lg text-[#0a1128]">
+                    Daily Student Attendance Register ({todayIST})
+                  </h3>
+                  <p className="text-xs text-[#64748b]">
+                    Students mark via PIN, or Admin can manually mark Present / Absent
+                  </p>
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1.5">
-                  Student Full Name <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="studentName"
-                  required
-                  value={formData.studentName}
-                  onChange={handleChange}
-                  placeholder="e.g. Rahul Sharma"
-                  className="form-input"
-                  disabled={loading}
-                />
+              {attendanceRegister.length === 0 ? (
+                <p className="text-xs text-[#64748b] py-8 text-center">
+                  No enrolled students found. Add students in the Students tab first.
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[#e2e8f0] text-[#64748b] font-bold uppercase tracking-wider">
+                        <th className="py-3 px-2">Roll No</th>
+                        <th className="py-3 px-2">Student Name</th>
+                        <th className="py-3 px-2">Course & Batch</th>
+                        <th className="py-3 px-2">Today Status</th>
+                        <th className="py-3 px-2 text-right">Admin Override</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#f1f5f9]">
+                      {attendanceRegister.map((row) => (
+                        <tr key={row.id} className="hover:bg-[#faf9f6]">
+                          <td className="py-3 px-2 font-mono font-bold text-[#8c6a0f]">
+                            {row.rollNo}
+                          </td>
+                          <td className="py-3 px-2 font-bold text-[#0a1128]">
+                            {row.fullName}
+                            <span className="block text-[11px] font-normal text-[#64748b]">
+                              {row.phone}
+                            </span>
+                          </td>
+                          <td className="py-3 px-2 text-[#475569]">
+                            {row.courseName}
+                            <span className="block text-[11px] text-[#64748b]">
+                              {row.batchTiming}
+                            </span>
+                          </td>
+                          <td className="py-3 px-2">
+                            {row.todayAttendance ? (
+                              <span
+                                className={`px-2.5 py-1 rounded-full font-bold text-[10px] uppercase ${
+                                  row.todayAttendance.status === "PRESENT"
+                                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                    : "bg-red-50 text-red-700 border border-red-200"
+                                }`}
+                              >
+                                {row.todayAttendance.status} ({row.todayAttendance.markedBy})
+                              </span>
+                            ) : (
+                              <span className="px-2.5 py-1 rounded-full font-bold text-[10px] uppercase bg-slate-100 text-slate-600">
+                                NOT MARKED
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3 px-2 text-right space-x-1.5 whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleAttendanceAction({
+                                  action: "mark_student",
+                                  studentId: row.id,
+                                  status: "PRESENT",
+                                })
+                              }
+                              className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] cursor-pointer"
+                            >
+                              Present
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleAttendanceAction({
+                                  action: "mark_student",
+                                  studentId: row.id,
+                                  status: "ABSENT",
+                                })
+                              }
+                              className="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-[11px] cursor-pointer"
+                            >
+                              Absent
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: CERTIFICATES REGISTRY (Existing Manual Issue + Search) */}
+        {activeTab === "certificates" && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start print:hidden">
+            <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-[#c59b27]/30 shadow-lg relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#b8860b] via-[#c59b27] to-[#dfb743]" />
+
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 rounded-xl bg-[#fcf9f0] border border-[#c59b27]/30 text-[#c59b27] flex items-center justify-center">
+                  <PlusCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="font-heading font-extrabold text-lg text-[#0a1128]">
+                    Manual Certificate Entry
+                  </h2>
+                  <p className="text-xs text-[#64748b]">
+                    Or use 1-Click Generation inside Students tab
+                  </p>
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1.5">
-                  Course Completed <span className="text-red-500">*</span>
-                </label>
-                <select
-                  name="course"
-                  required
-                  value={formData.course}
-                  onChange={handleChange}
-                  className="form-input"
-                  disabled={loading}
-                >
-                  <option value="" disabled>-- Select Course --</option>
-                  {coursesData.map((c) => (
-                    <option key={c.slug} value={c.name}>
-                      {c.name}
-                    </option>
-                  ))}
-                  <option value="Python Programming">Python Programming</option>
-                  <option value="RSCIT Computer Course">RSCIT Computer Course</option>
-                  <option value="Other Certification">Other Certification</option>
-                </select>
-              </div>
+              {formStatus.type === "success" && (
+                <div className="mb-5 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2.5">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
+                  <span>{formStatus.message}</span>
+                </div>
+              )}
 
-              <div className="grid grid-cols-2 gap-4">
+              {formStatus.type === "error" && (
+                <div className="mb-5 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2.5">
+                  <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+                  <span>{formStatus.message}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleManualCertSubmit} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1.5">
-                    Issue Date
+                    Certificate ID <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
-                    name="issueDate"
                     required
-                    value={formData.issueDate}
-                    onChange={handleChange}
-                    placeholder="e.g. 15 March 2026"
-                    className="form-input text-xs"
-                    disabled={loading}
+                    value={formData.certId}
+                    onChange={(e) =>
+                      setFormData({ ...formData, certId: e.target.value.toUpperCase() })
+                    }
+                    placeholder="e.g. SRS2026042"
+                    className="form-input font-mono font-bold"
+                    disabled={loadingCertForm}
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1.5">
-                    Grade Awarded
+                    Student Full Name <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.studentName}
+                    onChange={(e) =>
+                      setFormData({ ...formData, studentName: e.target.value })
+                    }
+                    placeholder="e.g. Rahul Sharma"
+                    className="form-input"
+                    disabled={loadingCertForm}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1.5">
+                    Course Completed <span className="text-red-500">*</span>
                   </label>
                   <select
-                    name="grade"
-                    value={formData.grade}
-                    onChange={handleChange}
+                    required
+                    value={formData.course}
+                    onChange={(e) => setFormData({ ...formData, course: e.target.value })}
                     className="form-input"
-                    disabled={loading}
+                    disabled={loadingCertForm}
                   >
-                    <option value="A+">A+ (Distinction)</option>
-                    <option value="A">A (Excellent)</option>
-                    <option value="B+">B+ (Very Good)</option>
-                    <option value="B">B (Good)</option>
+                    <option value="" disabled>
+                      -- Select Course --
+                    </option>
+                    {coursesData.map((c) => (
+                      <option key={c.slug} value={c.name}>
+                        {c.name}
+                      </option>
+                    ))}
+                    <option value="Python Programming">Python Programming</option>
+                    <option value="RSCIT Computer Course">RSCIT Computer Course</option>
+                    <option value="Other Certification">Other Certification</option>
                   </select>
                 </div>
-              </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="btn-primary w-full py-3.5 mt-2 text-center justify-center font-bold text-xs uppercase tracking-wider shadow-md"
-              >
-                {loading ? "Registering Certificate..." : "Save Certificate Record →"}
-              </button>
-            </form>
-          </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1.5">
+                      Issue Date
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.issueDate}
+                      onChange={(e) =>
+                        setFormData({ ...formData, issueDate: e.target.value })
+                      }
+                      className="form-input text-xs"
+                      disabled={loadingCertForm}
+                    />
+                  </div>
 
-          {/* Right Column: Registered Certificates Table & Live Search */}
-          <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm flex flex-col justify-between">
-            <div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#475569] mb-1.5">
+                      Grade Awarded
+                    </label>
+                    <select
+                      value={formData.grade}
+                      onChange={(e) => setFormData({ ...formData, grade: e.target.value })}
+                      className="form-input"
+                      disabled={loadingCertForm}
+                    >
+                      <option value="A+">A+ (Distinction)</option>
+                      <option value="A">A (Excellent)</option>
+                      <option value="B+">B+ (Very Good)</option>
+                      <option value="B">B (Good)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loadingCertForm}
+                  className="btn-primary w-full py-3.5 mt-2 justify-center font-bold text-xs uppercase tracking-wider shadow-md"
+                >
+                  {loadingCertForm ? "Registering Certificate..." : "Save Certificate Record →"}
+                </button>
+              </form>
+            </div>
+
+            <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
                 <div>
                   <h2 className="font-heading font-extrabold text-lg text-[#0a1128]">
                     Registered Certificates
                   </h2>
                   <p className="text-xs text-[#64748b]">
-                    Search and view verified student records
+                    Verify publicly or print official certificate
                   </p>
                 </div>
 
-                {/* Search Bar */}
                 <div className="relative w-full sm:w-64">
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94a3b8]" />
                   <input
@@ -433,7 +1500,7 @@ export default function AdminDashboardPage() {
                     value={searchQuery}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
-                      refreshDashboardData(e.target.value);
+                      loadAllData(e.target.value, studentSearch, studentFilter);
                     }}
                     placeholder="Search by ID or name..."
                     className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#cbd5e1] focus:border-[#c59b27] outline-none"
@@ -441,19 +1508,10 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              {/* Table or Empty State */}
-              {fetching ? (
-                <div className="py-16 text-center text-xs text-[#64748b]">
-                  <div className="inline-block animate-spin rounded-full h-6 w-6 border-2 border-[#c59b27] border-t-transparent mb-2"></div>
-                  <p>Loading certificate records...</p>
-                </div>
-              ) : certificates.length === 0 ? (
-                <div className="py-14 text-center bg-[#faf9f6] rounded-2xl border border-dashed border-[#cbd5e1]">
+              {certificates.length === 0 ? (
+                <div className="py-12 text-center bg-[#faf9f6] rounded-2xl border border-dashed border-[#cbd5e1]">
                   <Award className="w-10 h-10 text-[#94a3b8] mx-auto mb-2" />
                   <p className="text-sm font-bold text-[#0a1128]">No certificates found</p>
-                  <p className="text-xs text-[#64748b] mt-0.5">
-                    {searchQuery ? "Try searching another term" : "Register your first certificate on the left"}
-                  </p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -463,37 +1521,40 @@ export default function AdminDashboardPage() {
                         <th className="py-3 px-2">Cert ID</th>
                         <th className="py-3 px-2">Student</th>
                         <th className="py-3 px-2">Course</th>
-                        <th className="py-3 px-2">Issue Date</th>
-                        <th className="py-3 px-2 text-right">Grade</th>
+                        <th className="py-3 px-2">Date & Grade</th>
+                        <th className="py-3 px-2 text-right">Print</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#f1f5f9]">
                       {certificates.map((c) => (
-                        <tr key={c.certId} className="hover:bg-[#faf9f6] transition-colors">
+                        <tr key={c.certId} className="hover:bg-[#faf9f6]">
                           <td className="py-3 px-2 font-mono font-bold text-[#c59b27]">
                             <Link
                               href={`/verify?id=${c.certId}`}
                               target="_blank"
                               className="hover:underline flex items-center gap-1"
-                              title="Verify publicly"
                             >
                               <span>{c.certId}</span>
                               <ExternalLink className="w-3 h-3 text-[#94a3b8]" />
                             </Link>
                           </td>
-                          <td className="py-3 px-2 font-bold text-[#0a1128]">
-                            {c.studentName}
-                          </td>
-                          <td className="py-3 px-2 text-[#475569] max-w-[160px] truncate" title={c.course}>
+                          <td className="py-3 px-2 font-bold text-[#0a1128]">{c.studentName}</td>
+                          <td className="py-3 px-2 text-[#475569] max-w-[160px] truncate">
                             {c.course}
                           </td>
                           <td className="py-3 px-2 text-[#64748b]">
-                            {c.issueDate}
+                            {c.issueDate} ·{" "}
+                            <span className="font-bold text-[#8c6a0f]">{c.grade}</span>
                           </td>
                           <td className="py-3 px-2 text-right">
-                            <span className="px-2 py-0.5 rounded bg-[#fcf9f0] border border-[#c59b27]/30 text-[#8c6a0f] font-bold text-[10px]">
-                              {c.grade}
-                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setPreviewCertificate(c)}
+                              className="p-1.5 rounded-lg border border-[#cbd5e1] bg-white hover:border-[#c59b27] text-[#0a1128] cursor-pointer"
+                              title="Preview & Print Certificate"
+                            >
+                              <Printer className="w-3.5 h-3.5" />
+                            </button>
                           </td>
                         </tr>
                       ))}
@@ -502,13 +1563,65 @@ export default function AdminDashboardPage() {
                 </div>
               )}
             </div>
-
-            <div className="pt-4 border-t border-[#f1f5f9] text-[11px] text-[#94a3b8] flex items-center justify-between">
-              <span>Showing up to 50 recent records</span>
-              <span>Direct PostgreSQL connection</span>
-            </div>
           </div>
-        </div>
+        )}
+
+        {/* TAB 4: ENQUIRIES */}
+        {activeTab === "enquiries" && (
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm print:hidden">
+            <h2 className="font-heading font-extrabold text-lg text-[#0a1128] mb-1">
+              Recent Admission Enquiries
+            </h2>
+            <p className="text-xs text-[#64748b] mb-6">
+              Captured from website Admission & Free Demo enquiry forms
+            </p>
+
+            {enquiries.length === 0 ? (
+              <p className="text-xs text-[#64748b] py-10 text-center">
+                No admission enquiries captured yet.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#e2e8f0] text-[#64748b] font-bold uppercase tracking-wider">
+                      <th className="py-3 px-2">Student Name</th>
+                      <th className="py-3 px-2">Phone</th>
+                      <th className="py-3 px-2">Course</th>
+                      <th className="py-3 px-2">Message</th>
+                      <th className="py-3 px-2 text-right">Received</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#f1f5f9]">
+                    {enquiries.map((enq) => (
+                      <tr key={enq.id} className="hover:bg-[#faf9f6]">
+                        <td className="py-3 px-2 font-bold text-[#0a1128]">{enq.fullName}</td>
+                        <td className="py-3 px-2">
+                          <a
+                            href={`tel:${enq.phone}`}
+                            className="inline-flex items-center gap-1 font-mono font-bold text-[#15803d] hover:underline"
+                          >
+                            <Phone className="w-3 h-3" />
+                            {enq.phone}
+                          </a>
+                        </td>
+                        <td className="py-3 px-2 font-semibold text-[#8c6a0f]">
+                          {enq.course}
+                        </td>
+                        <td className="py-3 px-2 text-[#475569] max-w-xs truncate">
+                          {enq.message || "—"}
+                        </td>
+                        <td className="py-3 px-2 text-right text-[#64748b]">
+                          {new Date(enq.createdAt).toLocaleDateString("en-IN")}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
       </main>
     </div>
   );
