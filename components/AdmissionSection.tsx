@@ -122,7 +122,7 @@ export default function AdmissionSection({
             Apply for Admission or Free Demo
           </h2>
           <p className="section-subtitle mx-auto">
-            Take the first step towards an exciting tech and business career. Submit the form below and attend a 2-day free demo class on Piprali Road.
+            Take the first step towards an exciting tech and business career. Submit the form below and attend a 2-day free demo class at our Sikar campus.
           </p>
         </div>
 
@@ -274,7 +274,7 @@ export default function AdmissionSection({
                   <span>Classroom Training Location:</span>
                 </div>
                 <div className="text-xs text-[#475569] mt-0.5 font-medium">
-                  Sanjay Restaurant Wali Gali, Piprali Road, Sikar (Raj.)
+                  Near Getwell Hospital, Sakpura Mohlla, Sikar (Raj.)
                 </div>
               </div>
             </div>

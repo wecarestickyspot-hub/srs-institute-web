@@ -47,7 +47,7 @@ export default function ReviewsSection() {
             </span>
             <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white border border-[#cbd5e1] text-[#334155] flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-[#16a34a]" />
-              Piprali Road Campus
+              Sakpura Mohlla Campus
             </span>
           </div>
         </div>

@@ -38,10 +38,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return {
     title: `${course.name} in Sikar | Duration: ${course.duration} | Practical Training`,
-    description: `Learn ${course.name} at SRS Computer Institute on Piprali Road, Sikar. ${course.shortDesc} 100% practical lab classes, expert mentors, and verified certificate.`,
+    description: `Learn ${course.name} at SRS Computer Institute Near Getwell Hospital, Sakpura Mohlla, Sikar. ${course.shortDesc} 100% practical lab classes, expert mentors, and verified certificate.`,
     keywords: [
       `${course.name} in Sikar`,
-      `${course.name} course Piprali Road`,
+      `${course.name} course Sakpura Mohlla Sikar`,
       `Best ${course.name} coaching Sikar`,
       ...course.tools.map((t) => `${t} training Sikar`),
       "SRS Computer Institute Sikar",
@@ -82,7 +82,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
       url: "https://srscomputerinstitute.in",
       address: {
         "@type": "PostalAddress",
-        streetAddress: "Sanjay Restaurant Wali Gali, Piprali Road",
+        streetAddress: "Near Getwell Hospital, Sakpura Mohlla",
         addressLocality: "Sikar",
         addressRegion: "Rajasthan",
         postalCode: "332001",
@@ -165,7 +165,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
                   Enroll in This Course
                 </h3>
                 <p className="text-xs text-[#64748b]">
-                  Attend a 2-day free demo class at our Piprali Road campus before finalizing your enrollment.
+                  Attend a 2-day free demo class at our Sakpura Mohlla, Sikar campus before finalizing your enrollment.
                 </p>
                 <a
                   href="#admission"

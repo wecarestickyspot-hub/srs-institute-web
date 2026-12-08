@@ -249,7 +249,7 @@ export default function CertificateSection({
               {/* Issuing Authority Signature Bar */}
               <div className="pt-4 border-t border-[#f1f5f9] flex flex-col sm:flex-row items-center justify-between text-xs text-[#64748b] gap-2">
                 <span>
-                  Issued By: <strong>SRS Computer Institute</strong> · Sanjay Restaurant Wali Gali, Piprali Road, Sikar (Raj.)
+                  Issued By: <strong>SRS Computer Institute</strong> · Near Getwell Hospital, Sakpura Mohlla, Sikar (Raj.)
                 </span>
                 <span className="text-[#16a34a] font-bold">Valid & Active</span>
               </div>

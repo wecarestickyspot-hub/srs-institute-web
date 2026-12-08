@@ -14,7 +14,7 @@ export default function ContactSection({ standalone = false }: { standalone?: bo
             Contact SRS Computer Institute
           </h2>
           <p className="section-subtitle mx-auto">
-            Conveniently situated in the educational hub of Piprali Road, Sikar. Walk in for free course counseling, a computer lab tour, and demo classes.
+            Conveniently located Near Getwell Hospital, Sakpura Mohlla, Sikar. Walk in for free course counseling, a computer lab tour, and demo classes.
           </p>
         </div>
 
@@ -31,10 +31,10 @@ export default function ContactSection({ standalone = false }: { standalone?: bo
                   Campus Address
                 </h3>
                 <p className="text-sm font-bold text-[#0a1128] leading-snug">
-                  Sanjay Restaurant Wali Gali, Piprali Road, Sikar, Rajasthan 332001
+                  Near Getwell Hospital, Sakpura Mohlla, Sikar, Rajasthan 332001
                 </p>
                 <p className="text-xs text-[#8c6a0f] font-semibold mt-1">
-                  Near Getwell Hospital & Coaching Corridor
+                  SRS Computer Center · Sikar Campus
                 </p>
               </div>
             </div>
@@ -114,11 +114,11 @@ export default function ContactSection({ standalone = false }: { standalone?: bo
                     SRS Computer Institute on Google Maps
                   </h3>
                   <p className="text-xs text-[#64748b]">
-                    Sanjay Restaurant Wali Gali, Piprali Road, Sikar (Raj.)
+                    Near Getwell Hospital, Sakpura Mohlla, Sikar, Rajasthan
                   </p>
                 </div>
                 <a
-                  href="https://maps.google.com/?q=SRS+Computer+Institute+Piprali+Road+Sikar"
+                  href="https://www.google.com/maps/search/?api=1&query=SRS+Computer+Center,+Near+Getwell+Hospital,+Sakpura+Mohlla,+Sikar,+Rajasthan"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs font-bold text-[#8c6a0f] hover:underline flex items-center gap-1"
@@ -132,13 +132,13 @@ export default function ContactSection({ standalone = false }: { standalone?: bo
               <div className="w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-[#cbd5e1] shadow-inner bg-slate-100 relative">
                 <iframe
                   title="SRS Computer Institute Location Map"
-                  src="https://maps.google.com/maps?q=Piprali+Road+Sikar+Rajasthan&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7070.9024778919365!2d75.13990169098572!3d27.61053806200357!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396cbb78a46096ad%3A0xff608ee1d7fe2dc8!2sSRS%20Computer%20Center!5e0!3m2!1sen!2sin!4v1796716221832!5m2!1sen!2sin"
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
-                  allowFullScreen={false}
+                  allowFullScreen={true}
                   loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
+                  referrerPolicy="strict-origin-when-cross-origin"
                   className="w-full h-full"
                 ></iframe>
               </div>

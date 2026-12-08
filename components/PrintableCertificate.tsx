@@ -71,7 +71,7 @@ export default function PrintableCertificate({
                 SRS Computer Institute
               </h3>
               <p className="text-xs font-semibold text-[#8c6a0f] uppercase tracking-wider">
-                Sanjay Restaurant Wali Gali, Piprali Road, Sikar (Raj.)
+                Near Getwell Hospital, Sakpura Mohlla, Sikar (Raj.)
               </p>
             </div>
           </div>

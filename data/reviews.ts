@@ -57,7 +57,7 @@ export const reviewsData: Review[] = [
     course: "Advanced Excel & MIS",
     rating: 5,
     time: "2 months ago",
-    content: "Best computer institute on Piprali Road. Learned corporate VLOOKUP, XLOOKUP, Pivot Tables and Power Query which improved my office speed tremendously.",
+    content: "Best computer institute in Sakpura Mohlla, Sikar. Learned corporate VLOOKUP, XLOOKUP, Pivot Tables and Power Query which improved my office speed tremendously.",
     initial: "A"
   }
 ];

@@ -78,7 +78,7 @@ export async function POST(request: Request) {
                 </table>
               </div>
               <div style="background: #f8fafc; padding: 16px 24px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #94a3b8; text-align: center;">
-                Received from SRS Computer Institute Official Website · Piprali Road, Sikar
+                Received from SRS Computer Institute Official Website · Near Getwell Hospital, Sakpura Mohlla, Sikar
               </div>
             </div>
           `,

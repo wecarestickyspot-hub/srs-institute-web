@@ -7,7 +7,7 @@ import { ChevronRight, MapPin, Compass, Navigation } from "lucide-react";
 export const metadata: Metadata = {
   title: "Contact Us & Campus Location | SRS Computer Institute Sikar",
   description:
-    "Get in touch with SRS Computer Institute at Sanjay Restaurant Wali Gali, Piprali Road, Sikar, Rajasthan. Phone: +91 9057683380. Visit our campus for counseling and free demo classes.",
+    "Get in touch with SRS Computer Institute Near Getwell Hospital, Sakpura Mohlla, Sikar, Rajasthan. Phone: +91 9057683380. Visit our campus for counseling and free demo classes.",
   alternates: {
     canonical: "https://srscomputerinstitute.in/contact",
   },
@@ -30,7 +30,7 @@ export default function ContactPage() {
           <div className="max-w-3xl">
             <div className="badge-gold mb-3.5">
               <MapPin className="w-3.5 h-3.5 text-[#c59b27]" />
-              <span>Piprali Road Coaching Hub</span>
+              <span>Sakpura Mohlla, Sikar</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#0a1128] tracking-tight mb-4">
               Visit or Contact Our Sikar Campus
@@ -66,7 +66,7 @@ export default function ContactPage() {
                 From Sikar Railway Station
               </h3>
               <p className="text-xs text-[#64748b] leading-relaxed">
-                Approx. 3.5 km. Take an auto-rickshaw directly towards Piprali Road. Stop near Sanjay Restaurant or Getwell Hospital (10-12 mins).
+                Approx. 2.5 km. Take an auto-rickshaw towards Sakpura Mohlla and stop near Getwell Hospital (8-10 mins).
               </p>
             </div>
 
@@ -78,7 +78,7 @@ export default function ContactPage() {
                 From Kalyan Circle / Bus Stand
               </h3>
               <p className="text-xs text-[#64748b] leading-relaxed">
-                Approx. 2.8 km. Frequent city e-rickshaws and shared autos run continuously to Piprali Road educational center (8-10 mins).
+                Frequent city e-rickshaws and shared autos run continuously towards Getwell Hospital & Sakpura Mohlla, Sikar.
               </p>
             </div>
 
@@ -90,7 +90,7 @@ export default function ContactPage() {
                 Landmarks
               </h3>
               <p className="text-xs text-[#64748b] leading-relaxed">
-                Sanjay Restaurant Wali Gali, Piprali Road, Near Getwell Hospital & Sakpura Mohalla Coaching Hub, Sikar 332001.
+                Near Getwell Hospital, Sakpura Mohlla, Sikar, Rajasthan 332001.
               </p>
             </div>
           </div>

@@ -75,7 +75,7 @@ export default function FAQSection() {
             Still have questions about admissions or course syllabus?
           </h3>
           <p className="text-xs text-[#64748b] mb-5">
-            Our counselors on Piprali Road are available 9:00 AM – 7:00 PM to help you choose the right path.
+            Our counselors near Getwell Hospital, Sakpura Mohlla, Sikar are available 9:00 AM – 7:00 PM to help you choose the right path.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <a

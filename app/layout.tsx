@@ -34,12 +34,12 @@ export const metadata: Metadata = {
     template: "%s | SRS Computer Institute Sikar",
   },
   description:
-    "Leading Computer Training Institute on Piprali Road, Sikar. 100% practical classes in Data Analytics, Python, Full Stack Web Development, Advanced Excel, Tally Prime with GST, UI/UX, and Digital Marketing with verified certificates.",
+    "Leading Computer Training Institute Near Getwell Hospital, Sakpura Mohlla, Sikar. 100% practical classes in Data Analytics, Python, Full Stack Web Development, Advanced Excel, Tally Prime with GST, UI/UX, and Digital Marketing with verified certificates.",
   keywords: [
     "SRS Computer Institute",
     "Computer Institute in Sikar",
     "Best Computer Coaching in Sikar",
-    "Piprali Road Computer Classes",
+    "Sakpura Mohlla Computer Classes",
     "Data Analytics Course in Sikar",
     "Python Classes in Sikar",
     "Full Stack Web Development Sikar",
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "SRS Computer Institute | Best Computer Coaching in Sikar",
     description:
-      "Premier job-oriented IT & computer education on Piprali Road, Sikar. 100% practical lab training with industry-recognized certificate verification.",
+      "Premier job-oriented IT & computer education Near Getwell Hospital, Sakpura Mohlla, Sikar. 100% practical lab training with industry-recognized certificate verification.",
     url: "https://srscomputerinstitute.in",
     siteName: "SRS Computer Institute",
     images: [
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "SRS Computer Institute Sikar",
-    description: "Premier Computer & IT Education on Piprali Road, Sikar. Practical Training & Verified Certification.",
+    description: "Premier Computer & IT Education Near Getwell Hospital, Sakpura Mohlla, Sikar. Practical Training & Verified Certification.",
     images: ["/logo.jpg"],
   },
   robots: {
@@ -118,7 +118,7 @@ const jsonLd = {
       email: "srsdigitalvision3380@gmail.com",
       address: {
         "@type": "PostalAddress",
-        streetAddress: "Sanjay Restaurant Wali Gali, Piprali Road",
+        streetAddress: "Near Getwell Hospital, Sakpura Mohlla",
         addressLocality: "Sikar",
         addressRegion: "Rajasthan",
         postalCode: "332001",
@@ -126,8 +126,8 @@ const jsonLd = {
       },
       geo: {
         "@type": "GeoCoordinates",
-        latitude: 27.6148,
-        longitude: 75.1582,
+        latitude: 27.610538,
+        longitude: 75.139902,
       },
       openingHoursSpecification: [
         {
@@ -154,7 +154,7 @@ const jsonLd = {
       url: "https://srscomputerinstitute.in",
       address: {
         "@type": "PostalAddress",
-        streetAddress: "Sanjay Restaurant Wali Gali, Piprali Road",
+        streetAddress: "Near Getwell Hospital, Sakpura Mohlla",
         addressLocality: "Sikar",
         addressRegion: "Rajasthan",
         postalCode: "332001",

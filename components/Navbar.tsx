@@ -67,7 +67,7 @@ export default function Navbar() {
               </span>
               <span className="text-[11px] font-semibold text-[#8c6a0f] tracking-widest uppercase flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a] inline-block"></span>
-                Piprali Road, Sikar
+                Sakpura Mohlla, Sikar
               </span>
             </div>
           </Link>

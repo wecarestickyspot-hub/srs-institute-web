@@ -32,8 +32,8 @@ const advantages = [
   },
   {
     icon: MapPin,
-    title: "Prime Location on Piprali Road",
-    desc: "Conveniently situated in Sikar's premier educational corridor at Sanjay Restaurant Wali Gali with safe, easy transit access.",
+    title: "Prime Central Location in Sikar",
+    desc: "Conveniently situated Near Getwell Hospital, Sakpura Mohlla, Sikar with safe, easy auto and bus transit access.",
   },
   {
     icon: Briefcase,
@@ -94,7 +94,7 @@ export default function WhyUs() {
               Experience the Classroom Before You Enrol
             </h3>
             <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-              We invite every prospective student to attend a 2-day free demo class at our Piprali Road campus. Interact with our faculty, work in our computer lab, and see our curriculum firsthand.
+              We invite every prospective student to attend a 2-day free demo class at our Sikar campus near Getwell Hospital. Interact with our faculty, work in our computer lab, and see our curriculum firsthand.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">

@@ -16,7 +16,7 @@ import {
 export const metadata: Metadata = {
   title: "About SRS Computer Institute | Premier IT Academy in Sikar, Rajasthan",
   description:
-    "Learn about SRS Computer Institute on Piprali Road, Sikar. Our mission, expert faculty, state-of-the-art computer labs, and dedication to practical career-focused computer education.",
+    "Learn about SRS Computer Institute Near Getwell Hospital, Sakpura Mohlla, Sikar. Our mission, expert faculty, state-of-the-art computer labs, and dedication to practical career-focused computer education.",
   alternates: {
     canonical: "https://srscomputerinstitute.in/about",
   },
@@ -70,7 +70,7 @@ export default function AboutPage() {
                   At <strong>SRS Computer Institute</strong>, we designed our teaching model around the principle of <em>&ldquo;Learn by Doing.&rdquo;</em> From day one, students sit in front of their own dedicated workstation, write code, build financial spreadsheets, design marketing creatives, or train machine learning models.
                 </p>
                 <p>
-                  Located in Sikar’s premier educational corridor at <strong>Sanjay Restaurant Wali Gali, Piprali Road</strong>, we have trained over 1,000+ students across data science, web development, accounting, and multimedia.
+                  Located <strong>Near Getwell Hospital, Sakpura Mohlla, Sikar</strong>, we have trained over 1,000+ students across data science, web development, accounting, and multimedia.
                 </p>
               </div>
 
@@ -144,7 +144,7 @@ export default function AboutPage() {
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-[#64748b]">Campus Location:</span>
-                    <span className="font-bold text-[#0a1128]">Piprali Road, Sikar</span>
+                    <span className="font-bold text-[#0a1128]">Sakpura Mohlla, Sikar</span>
                   </div>
                 </div>
 
@@ -234,10 +234,10 @@ export default function AboutPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="badge-gold mb-3.5">
             <MapPin className="w-3.5 h-3.5 text-[#c59b27]" />
-            <span>Piprali Road Campus</span>
+            <span>Near Getwell Hospital, Sikar</span>
           </div>
           <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#0a1128] mb-3">
-            Visit Our Institute on Piprali Road
+            Visit Our Institute in Sakpura Mohlla, Sikar
           </h2>
           <p className="text-xs sm:text-sm text-[#64748b] max-w-xl mx-auto mb-6">
             We are open Monday to Saturday from 9:00 AM to 7:00 PM. Meet our faculty, explore our computer labs, and take a free counseling session.

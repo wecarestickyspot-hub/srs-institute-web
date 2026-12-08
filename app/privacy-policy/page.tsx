@@ -109,7 +109,7 @@ export default function PrivacyPolicyPage() {
               </p>
               <div className="p-4 rounded-xl bg-[#faf9f6] border border-[#e2e8f0] mt-3 space-y-1 text-xs">
                 <div><strong>SRS Computer Institute</strong></div>
-                <div>Sanjay Restaurant Wali Gali, Piprali Road, Sikar, Rajasthan 332001</div>
+                <div>Near Getwell Hospital, Sakpura Mohlla, Sikar, Rajasthan 332001</div>
                 <div>Phone: +91 9057683380</div>
                 <div>Email: srsdigitalvision3380@gmail.com</div>
               </div>

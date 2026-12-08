@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "SRS Student App — SRS Computer Institute",
     short_name: "SRS Student",
     description:
-      "Official Student Portal App for SRS Computer Institute, Piprali Road, Sikar. Mark daily attendance, track your course progress, and access verified certificates.",
+      "Official Student Portal App for SRS Computer Institute, Near Getwell Hospital, Sakpura Mohlla, Sikar. Mark daily attendance, track your course progress, and access verified certificates.",
     start_url: "/student",
     scope: "/",
     display: "standalone",

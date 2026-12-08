@@ -29,7 +29,7 @@ export default function TermsPage() {
             Terms and Conditions
           </h1>
           <p className="text-xs text-[#64748b]">
-            Effective Date: November 2026 · SRS Computer Institute, Piprali Road, Sikar
+            Effective Date: November 2026 · SRS Computer Institute, Sakpura Mohlla, Sikar
           </p>
         </div>
       </section>
@@ -100,7 +100,7 @@ export default function TermsPage() {
               </p>
               <div className="p-4 rounded-xl bg-[#faf9f6] border border-[#e2e8f0] mt-3 space-y-1 text-xs">
                 <div><strong>SRS Computer Institute</strong></div>
-                <div>Sanjay Restaurant Wali Gali, Piprali Road, Sikar, Rajasthan 332001</div>
+                <div>Near Getwell Hospital, Sakpura Mohlla, Sikar, Rajasthan 332001</div>
                 <div>Helpline: +91 9057683380</div>
                 <div>Email: srsdigitalvision3380@gmail.com</div>
               </div>

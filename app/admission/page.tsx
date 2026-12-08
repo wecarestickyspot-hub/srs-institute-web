@@ -11,7 +11,7 @@ import {
 export const metadata: Metadata = {
   title: "Apply for Admission & Free Demo Class | SRS Computer Institute Sikar",
   description:
-    "Register for computer courses and book a 2-day free demo class at SRS Computer Institute on Piprali Road, Sikar. Easy installments, practical lab training, and expert counseling.",
+    "Register for computer courses and book a 2-day free demo class at SRS Computer Institute Near Getwell Hospital, Sakpura Mohlla, Sikar. Easy installments, practical lab training, and expert counseling.",
   alternates: {
     canonical: "https://srscomputerinstitute.in/admission",
   },
@@ -79,7 +79,7 @@ export default function AdmissionPage() {
                 Attend 2-Day Free Demo
               </h3>
               <p className="text-xs text-[#64748b]">
-                Visit our Piprali Road campus and attend two full days of live classroom instruction at zero cost.
+                Visit our Sakpura Mohlla campus near Getwell Hospital and attend two full days of live classroom instruction at zero cost.
               </p>
             </div>
 

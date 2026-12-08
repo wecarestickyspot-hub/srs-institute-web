@@ -25,7 +25,7 @@ export default function Hero() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#c59b27] opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#c59b27]"></span>
               </span>
-              <span>New Batches Open · Piprali Road, Sikar</span>
+              <span>New Batches Open · Sakpura Mohlla, Sikar</span>
             </div>
 
             {/* Main Headline */}
@@ -192,7 +192,7 @@ export default function Hero() {
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8c6a0f] hover:underline"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Book 2-Day Free Demo Class on Piprali Road</span>
+                  <span>Book 2-Day Free Demo Class · Near Getwell Hospital</span>
                 </Link>
               </div>
             </div>

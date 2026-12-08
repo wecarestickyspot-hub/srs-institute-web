@@ -6,7 +6,7 @@ import { ChevronRight, Award, Monitor, Users } from "lucide-react";
 export const metadata: Metadata = {
   title: "All Computer & IT Courses in Sikar | Data Analytics, Web Dev, Python, Tally",
   description:
-    "Explore all 18+ job-oriented computer training courses at SRS Computer Institute on Piprali Road, Sikar. Practical labs, certified faculty, and industry recognized certificates.",
+    "Explore all 18+ job-oriented computer training courses at SRS Computer Institute Near Getwell Hospital, Sakpura Mohlla, Sikar. Practical labs, certified faculty, and industry recognized certificates.",
   alternates: {
     canonical: "https://srscomputerinstitute.in/courses",
   },
@@ -53,7 +53,7 @@ export default function CoursesPage() {
                 Individual PC for Every Student
               </h3>
               <p className="text-xs text-[#64748b] leading-relaxed">
-                We maintain a strict 1:1 computer ratio in our air-conditioned labs on Piprali Road so you spend maximum time coding and designing.
+                We maintain a strict 1:1 computer ratio in our air-conditioned labs in Sakpura Mohlla, Sikar so you spend maximum time coding and designing.
               </p>
             </div>
 

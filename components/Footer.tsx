@@ -52,8 +52,8 @@ export default function Footer() {
                 <MapPin className="w-6 h-6" />
               </div>
               <div>
-                <h4 className="font-bold text-white text-sm">Piprali Road Coaching Hub</h4>
-                <p className="text-xs text-[#94a3b8] mt-0.5">Heart of Sikar Educational Area</p>
+                <h4 className="font-bold text-white text-sm">Sakpura Mohlla, Sikar</h4>
+                <p className="text-xs text-[#94a3b8] mt-0.5">Near Getwell Hospital Campus</p>
               </div>
             </div>
           </div>
@@ -80,7 +80,7 @@ export default function Footer() {
                   SRS Computer Institute
                 </span>
                 <span className="block text-[11px] font-semibold text-[#c59b27] uppercase tracking-wider">
-                  Piprali Road, Sikar (Raj.)
+                  Sakpura Mohlla, Sikar (Raj.)
                 </span>
               </div>
             </Link>
@@ -168,7 +168,7 @@ export default function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-[#c59b27] flex-shrink-0 mt-0.5" />
                 <span className="leading-relaxed">
-                  Sanjay Restaurant Wali Gali, Piprali Road, Sikar, Rajasthan 332001
+                  Near Getwell Hospital, Sakpura Mohlla, Sikar, Rajasthan 332001
                 </span>
               </li>
 
