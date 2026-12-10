@@ -36,6 +36,14 @@ export async function PATCH(
     if (typeof body.batchTiming === "string" && body.batchTiming.trim()) {
       updateData.batchTiming = body.batchTiming.trim();
     }
+    if (typeof body.admissionDate === "string" && body.admissionDate.trim()) {
+      updateData.admissionDate = body.admissionDate.trim();
+    }
+    if (body.teacherId === null || body.teacherId === "") {
+      updateData.teacherId = null;
+    } else if (typeof body.teacherId === "string" && body.teacherId.trim()) {
+      updateData.teacherId = body.teacherId.trim();
+    }
     if (
       typeof body.status === "string" &&
       ["ACTIVE", "COMPLETED", "SUSPENDED"].includes(body.status)
@@ -66,6 +74,8 @@ export async function PATCH(
         phone: true,
         courseName: true,
         batchTiming: true,
+        admissionDate: true,
+        teacherId: true,
         status: true,
         certId: true,
       },

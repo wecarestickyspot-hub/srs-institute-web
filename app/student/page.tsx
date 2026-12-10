@@ -6,12 +6,18 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Award,
+  Bell,
   BookOpen,
   CalendarCheck,
   CheckCircle2,
   Clock,
+  Download,
+  ExternalLink,
+  FileText,
+  FolderGit2,
   KeyRound,
   LogOut,
+  Send,
   ShieldCheck,
   Sparkles,
   UserCheck,
@@ -19,20 +25,6 @@ import {
 } from "lucide-react";
 import { PwaInstallPrompt } from "@/components/PwaManager";
 import PrintableCertificate, { CertificateDetails } from "@/components/PrintableCertificate";
-
-interface StudentProfile {
-  rollNo: string;
-  fullName: string;
-  phone: string;
-  email: string | null;
-  mustChangePassword: boolean;
-  courseSlug: string;
-  courseName: string;
-  batchTiming: string;
-  admissionDate: string;
-  totalClasses: number;
-  status: string;
-}
 
 interface CourseInfo {
   duration: string;
@@ -49,6 +41,70 @@ interface AttendanceEntry {
   markedAt: string;
 }
 
+interface StudentProfile {
+  rollNo: string;
+  fullName: string;
+  phone: string;
+  email: string | null;
+  mustChangePassword: boolean;
+  courseSlug: string;
+  courseName: string;
+  batchTiming: string;
+  admissionDate: string;
+  totalClasses: number;
+  status: string;
+  assignedTeacher?: {
+    id: string;
+    name: string;
+    designation: string;
+  } | null;
+}
+
+interface DailyNoteItem {
+  id: string;
+  title: string;
+  topic: string | null;
+  description: string | null;
+  noteDate: string;
+  courseName: string;
+  attachmentId: string | null;
+  attachmentName: string | null;
+  externalUrl: string | null;
+  uploaderName: string;
+}
+
+interface ProjectSubmissionItem {
+  id: string;
+  submissionLink: string | null;
+  attachmentId: string | null;
+  attachmentName: string | null;
+  studentNote: string | null;
+  status: string;
+  teacherFeedback: string | null;
+  submittedAt: string;
+}
+
+interface CourseProjectItem {
+  id: string;
+  title: string;
+  description: string;
+  courseName: string;
+  dueDate: string | null;
+  attachmentId: string | null;
+  attachmentName: string | null;
+  externalUrl: string | null;
+  teacherName: string;
+  mySubmission: ProjectSubmissionItem | null;
+}
+
+interface AnnouncementItem {
+  id: string;
+  courseName: string;
+  message: string;
+  authorName: string;
+  createdAt: string;
+}
+
 interface StudentDashboardData {
   todayIST: string;
   pinSessionOpen: boolean;
@@ -63,6 +119,9 @@ interface StudentDashboardData {
     todayRecord: AttendanceEntry | null;
   };
   attendances: AttendanceEntry[];
+  dailyNotes?: DailyNoteItem[];
+  projects?: CourseProjectItem[];
+  announcements?: AnnouncementItem[];
   certificate: CertificateDetails | null;
 }
 
@@ -70,7 +129,19 @@ export default function StudentPortalPage() {
   const router = useRouter();
   const [data, setData] = useState<StudentDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"home" | "attendance" | "certificate">("home");
+  const [activeTab, setActiveTab] = useState<
+    "home" | "notes" | "projects" | "attendance" | "certificate"
+  >("home");
+
+  // Project submission state keyed by projectId
+  const [subLinks, setSubLinks] = useState<Record<string, string>>({});
+  const [subNotes, setSubNotes] = useState<Record<string, string>>({});
+  const [subFiles, setSubFiles] = useState<Record<string, File | null>>({});
+  const [submittingProjId, setSubmittingProjId] = useState<string | null>(null);
+  const [projFeedback, setProjFeedback] = useState<{
+    type: "idle" | "success" | "error";
+    text: string;
+  }>({ type: "idle", text: "" });
 
   // Attendance PIN state
   const [pin, setPin] = useState("");
@@ -215,6 +286,56 @@ export default function StudentPortalPage() {
     }
   };
 
+  const handleSubmitProject = async (e: React.FormEvent, projectId: string) => {
+    e.preventDefault();
+    if (!data) return;
+    setSubmittingProjId(projectId);
+    setProjFeedback({ type: "idle", text: "" });
+    try {
+      let attachmentId: string | undefined;
+      let attachmentName: string | undefined;
+      const chosenFile = subFiles[projectId];
+      if (chosenFile) {
+        const fd = new FormData();
+        fd.append("file", chosenFile);
+        fd.append("courseSlug", data.student.courseSlug);
+        const upRes = await fetch("/api/files/upload", { method: "POST", body: fd });
+        const upJson = await upRes.json();
+        if (!upJson.success) {
+          throw new Error(upJson.message || "File upload failed.");
+        }
+        attachmentId = upJson.file.id;
+        attachmentName = upJson.file.fileName;
+      }
+
+      const res = await fetch(`/api/student/projects/${projectId}/submit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          submissionLink: subLinks[projectId] || "",
+          studentNote: subNotes[projectId] || "",
+          attachmentId,
+          attachmentName,
+        }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setProjFeedback({ type: "success", text: json.message });
+        setSubFiles((prev) => ({ ...prev, [projectId]: null }));
+        await loadStudentData();
+      } else {
+        setProjFeedback({ type: "error", text: json.message || "Submission failed." });
+      }
+    } catch (err: unknown) {
+      setProjFeedback({
+        type: "error",
+        text: err instanceof Error ? err.message : "Could not submit project.",
+      });
+    } finally {
+      setSubmittingProjId(null);
+    }
+  };
+
   const handleLogout = async () => {
     try {
       await fetch("/api/student/logout", { method: "POST" });
@@ -252,7 +373,17 @@ export default function StudentPortalPage() {
     );
   }
 
-  const { student, courseDetails, attendanceStats, attendances, certificate, todayIST } = data;
+  const {
+    student,
+    courseDetails,
+    attendanceStats,
+    attendances,
+    certificate,
+    todayIST,
+    dailyNotes = [],
+    projects = [],
+    announcements = [],
+  } = data;
 
   return (
     <div className="min-h-screen bg-[#faf9f6] flex flex-col pb-20 md:pb-10">
@@ -300,11 +431,13 @@ export default function StudentPortalPage() {
 
         {/* Desktop Sub-Nav Tabs */}
         <div className="hidden md:block bg-[#131d3b] border-t border-white/10">
-          <div className="max-w-5xl mx-auto px-6 flex items-center gap-2">
+          <div className="max-w-5xl mx-auto px-6 flex items-center gap-1 overflow-x-auto">
             {[
-              { id: "home" as const, label: "Course & Daily Attendance", icon: BookOpen },
-              { id: "attendance" as const, label: "Attendance History", icon: CalendarCheck },
-              { id: "certificate" as const, label: "Certificate & Security", icon: Award },
+              { id: "home" as const, label: "Home & Attendance", icon: BookOpen },
+              { id: "notes" as const, label: `Daily Notes (${dailyNotes.length})`, icon: FileText },
+              { id: "projects" as const, label: `Projects (${projects.length})`, icon: FolderGit2 },
+              { id: "attendance" as const, label: "Attendance Log", icon: CalendarCheck },
+              { id: "certificate" as const, label: "Certificate & Account", icon: Award },
             ].map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -353,6 +486,18 @@ export default function StudentPortalPage() {
         {/* TAB 1: HOME, DAILY ATTENDANCE & COURSE DETAILS */}
         {activeTab === "home" && (
           <div className="space-y-6">
+            {announcements.length > 0 && (
+              <div className="p-4 rounded-2xl bg-[#0a1128] text-white border border-[#c59b27]/40 flex items-start gap-3">
+                <Bell className="w-4 h-4 text-[#dfb743] flex-shrink-0 mt-0.5" />
+                <div className="text-xs space-y-1">
+                  <span className="font-bold text-[#dfb743] uppercase tracking-wider block">
+                    Latest Class Update ({announcements[0].authorName})
+                  </span>
+                  <p className="text-[#f8fafc]">{announcements[0].message}</p>
+                </div>
+              </div>
+            )}
+
             {/* Daily Attendance Card */}
             <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#c59b27]/30 shadow-lg relative overflow-hidden">
               <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#b8860b] via-[#c59b27] to-[#dfb743]" />
@@ -498,12 +643,18 @@ export default function StudentPortalPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                 <div className="p-3.5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0]">
                   <span className="text-[#64748b] font-semibold block">Batch Timing</span>
                   <span className="font-bold text-[#0a1128] flex items-center gap-1.5 mt-1">
                     <Clock className="w-3.5 h-3.5 text-[#c59b27]" />
                     {student.batchTiming}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0]">
+                  <span className="text-[#64748b] font-semibold block">Faculty Mentor</span>
+                  <span className="font-bold text-[#8c6a0f] block mt-1">
+                    {student.assignedTeacher ? student.assignedTeacher.name : "SRS Faculty Team"}
                   </span>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0]">
@@ -567,7 +718,260 @@ export default function StudentPortalPage() {
           </div>
         )}
 
-        {/* TAB 2: ATTENDANCE HISTORY */}
+        {/* TAB 2: DAILY CLASS NOTES (ONLY STUDENT'S ENROLLED COURSE) */}
+        {activeTab === "notes" && (
+          <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm space-y-5">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#8c6a0f]">
+                Study Material · {student.courseName}
+              </span>
+              <h2 className="font-heading font-extrabold text-xl text-[#0a1128] mt-0.5">
+                Daily Class Notes & Downloads
+              </h2>
+              <p className="text-xs text-[#64748b] mt-0.5">
+                Notes uploaded specifically for your enrolled course ({dailyNotes.length} available).
+              </p>
+            </div>
+
+            {dailyNotes.length === 0 ? (
+              <div className="py-12 text-center bg-[#faf9f6] rounded-2xl border border-dashed border-[#cbd5e1]">
+                <FileText className="w-10 h-10 text-[#94a3b8] mx-auto mb-2" />
+                <p className="text-sm font-bold text-[#0a1128]">No daily notes uploaded yet</p>
+                <p className="text-xs text-[#64748b] mt-1">
+                  Your teacher or admin will upload daily PDFs and practice sheets here.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {dailyNotes.map((note) => (
+                  <div
+                    key={note.id}
+                    className="p-4 sm:p-5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-[11px] font-bold text-[#8c6a0f] bg-[#fcf9f0] px-2.5 py-0.5 rounded border border-[#c59b27]/30">
+                          {note.noteDate}
+                        </span>
+                        <span className="text-[11px] text-[#64748b]">
+                          By {note.uploaderName}
+                        </span>
+                      </div>
+                      <h3 className="font-bold text-sm sm:text-base text-[#0a1128]">
+                        {note.title}
+                      </h3>
+                      {note.description && (
+                        <p className="text-xs text-[#475569] leading-relaxed">
+                          {note.description}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+                      {note.attachmentId && (
+                        <a
+                          href={`/api/files/${note.attachmentId}`}
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0a1128] hover:bg-[#1e293b] text-white text-xs font-bold"
+                        >
+                          <Download className="w-3.5 h-3.5 text-[#dfb743]" />
+                          <span>{note.attachmentName || "Download Notes"}</span>
+                        </a>
+                      )}
+                      {note.externalUrl && (
+                        <a
+                          href={note.externalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-xs font-bold text-[#0a1128]"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5 text-[#c59b27]" />
+                          <span>Open Link</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* TAB 3: COURSE PROJECTS & SUBMISSIONS */}
+        {activeTab === "projects" && (
+          <section className="space-y-5">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#8c6a0f]">
+                Practical Assignments · {student.courseName}
+              </span>
+              <h2 className="font-heading font-extrabold text-xl text-[#0a1128] mt-0.5">
+                My Course Projects
+              </h2>
+              <p className="text-xs text-[#64748b] mt-0.5">
+                Complete your assigned course projects and submit your work for faculty review.
+              </p>
+
+              {projFeedback.type !== "idle" && (
+                <div
+                  className={`mt-4 p-3.5 rounded-xl text-xs font-semibold ${
+                    projFeedback.type === "success"
+                      ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
+                      : "bg-red-50 border border-red-200 text-red-700"
+                  }`}
+                >
+                  {projFeedback.text}
+                </div>
+              )}
+            </div>
+
+            {projects.length === 0 ? (
+              <div className="bg-white rounded-3xl p-12 text-center border border-dashed border-[#cbd5e1]">
+                <FolderGit2 className="w-10 h-10 text-[#94a3b8] mx-auto mb-2" />
+                <p className="text-sm font-bold text-[#0a1128]">No projects assigned yet</p>
+                <p className="text-xs text-[#64748b] mt-1">
+                  Projects assigned by your faculty for {student.courseName} will appear here.
+                </p>
+              </div>
+            ) : (
+              projects.map((proj) => {
+                const sub = proj.mySubmission;
+                return (
+                  <div
+                    key={proj.id}
+                    className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm space-y-5"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#fcf9f0] text-[#8c6a0f] border border-[#c59b27]/30">
+                            Assigned by {proj.teacherName}
+                          </span>
+                          {proj.dueDate && (
+                            <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">
+                              Due: {proj.dueDate}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="font-heading font-extrabold text-lg text-[#0a1128]">
+                          {proj.title}
+                        </h3>
+                      </div>
+
+                      {sub && (
+                        <span
+                          className={`text-[10px] font-bold uppercase px-3 py-1 rounded-full ${
+                            sub.status === "APPROVED"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : sub.status === "NEEDS_REVISION"
+                              ? "bg-amber-100 text-amber-800"
+                              : "bg-blue-100 text-blue-800"
+                          }`}
+                        >
+                          {sub.status}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-[#475569] whitespace-pre-line leading-relaxed">
+                      {proj.description}
+                    </p>
+
+                    <div className="flex flex-wrap gap-2">
+                      {proj.attachmentId && (
+                        <a
+                          href={`/api/files/${proj.attachmentId}`}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0a1128] text-white text-xs font-bold"
+                        >
+                          <Download className="w-3.5 h-3.5 text-[#dfb743]" />
+                          <span>{proj.attachmentName || "Download Project Files"}</span>
+                        </a>
+                      )}
+                      {proj.externalUrl && (
+                        <a
+                          href={proj.externalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#cbd5e1] text-xs font-bold text-[#0a1128]"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5 text-[#c59b27]" />
+                          <span>Open Project Resource</span>
+                        </a>
+                      )}
+                    </div>
+
+                    {sub?.teacherFeedback && (
+                      <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950">
+                        <strong className="block text-[11px] uppercase text-emerald-800 mb-0.5">
+                          Faculty Feedback:
+                        </strong>
+                        <span>{sub.teacherFeedback}</span>
+                      </div>
+                    )}
+
+                    {/* Submit / Update Work Form */}
+                    <form
+                      onSubmit={(e) => handleSubmitProject(e, proj.id)}
+                      className="p-4 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] space-y-3"
+                    >
+                      <p className="text-xs font-bold text-[#0a1128]">
+                        {sub ? "Update My Project Submission" : "Submit Completed Project"}
+                      </p>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          type="url"
+                          value={subLinks[proj.id] ?? sub?.submissionLink ?? ""}
+                          onChange={(e) =>
+                            setSubLinks({ ...subLinks, [proj.id]: e.target.value })
+                          }
+                          placeholder="Paste GitHub / Google Drive link (optional)"
+                          className="form-input text-xs"
+                        />
+                        <input
+                          type="file"
+                          onChange={(e) =>
+                            setSubFiles({
+                              ...subFiles,
+                              [proj.id]: e.target.files?.[0] || null,
+                            })
+                          }
+                          className="form-input text-[11px] py-1.5"
+                        />
+                      </div>
+
+                      <div className="flex flex-col sm:flex-row gap-3">
+                        <input
+                          type="text"
+                          value={subNotes[proj.id] ?? sub?.studentNote ?? ""}
+                          onChange={(e) =>
+                            setSubNotes({ ...subNotes, [proj.id]: e.target.value })
+                          }
+                          placeholder="Add notes about what you built..."
+                          className="form-input text-xs flex-grow"
+                        />
+                        <button
+                          type="submit"
+                          disabled={submittingProjId === proj.id}
+                          className="btn-primary py-2.5 px-5 text-xs uppercase tracking-wider justify-center flex-shrink-0"
+                        >
+                          <Send className="w-3.5 h-3.5" />
+                          <span>
+                            {submittingProjId === proj.id
+                              ? "Submitting..."
+                              : sub
+                              ? "Resubmit Work"
+                              : "Submit Project"}
+                          </span>
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                );
+              })
+            )}
+          </section>
+        )}
+
+        {/* TAB 4: ATTENDANCE HISTORY */}
         {activeTab === "attendance" && (
           <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -753,12 +1157,14 @@ export default function StudentPortalPage() {
       {/* Mobile PWA Bottom Navigation Bar */}
       <nav
         aria-label="Student App Bottom Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-[#e2e8f0] shadow-[0_-4px_20px_rgba(15,23,42,0.08)] grid grid-cols-3 print:hidden"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-[#e2e8f0] shadow-[0_-4px_20px_rgba(15,23,42,0.08)] grid grid-cols-5 print:hidden"
       >
         {[
           { id: "home" as const, label: "Home", icon: BookOpen },
+          { id: "notes" as const, label: "Notes", icon: FileText },
+          { id: "projects" as const, label: "Projects", icon: FolderGit2 },
           { id: "attendance" as const, label: "Attendance", icon: CalendarCheck },
-          { id: "certificate" as const, label: "Certificate", icon: Award },
+          { id: "certificate" as const, label: "Cert & ID", icon: Award },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -767,11 +1173,11 @@ export default function StudentPortalPage() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex flex-col items-center justify-center py-2.5 gap-1 text-[11px] font-bold transition-colors cursor-pointer ${
+              className={`flex flex-col items-center justify-center py-2.5 gap-1 text-[10px] font-bold transition-colors cursor-pointer ${
                 isActive ? "text-[#c59b27] bg-[#fcf9f0]" : "text-[#64748b]"
               }`}
             >
-              <Icon className="w-5 h-5" />
+              <Icon className="w-4 h-4" />
               <span>{tab.label}</span>
             </button>
           );

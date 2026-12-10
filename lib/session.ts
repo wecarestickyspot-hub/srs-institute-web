@@ -1,5 +1,6 @@
 export const ADMIN_COOKIE_NAME = "admin_session";
 export const STUDENT_COOKIE_NAME = "srs_student_session";
+export const TEACHER_COOKIE_NAME = "srs_teacher_session";
 
 export interface AdminTokenPayload {
   role: "ADMIN";
@@ -14,7 +15,17 @@ export interface StudentTokenPayload {
   exp: number;
 }
 
-export type SessionTokenPayload = AdminTokenPayload | StudentTokenPayload;
+export interface TeacherTokenPayload {
+  role: "TEACHER";
+  teacherId: string;
+  tokenVersion: number;
+  exp: number;
+}
+
+export type SessionTokenPayload =
+  | AdminTokenPayload
+  | StudentTokenPayload
+  | TeacherTokenPayload;
 
 function getAuthSecret(): string {
   const secret = process.env.AUTH_SECRET || process.env.ADMIN_PASS;
@@ -126,6 +137,17 @@ export async function getStudentSessionFromRequest(
   const token = extractCookieValue(req.headers.get("cookie"), STUDENT_COOKIE_NAME);
   const payload = await verifySessionToken(token);
   if (payload && payload.role === "STUDENT" && typeof payload.studentId === "string") {
+    return payload;
+  }
+  return null;
+}
+
+export async function getTeacherSessionFromRequest(
+  req: Request
+): Promise<TeacherTokenPayload | null> {
+  const token = extractCookieValue(req.headers.get("cookie"), TEACHER_COOKIE_NAME);
+  const payload = await verifySessionToken(token);
+  if (payload && payload.role === "TEACHER" && typeof payload.teacherId === "string") {
     return payload;
   }
   return null;

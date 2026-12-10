@@ -36,6 +36,13 @@ export async function GET(req: Request) {
         status: true,
         certId: true,
         tokenVersion: true,
+        teacher: {
+          select: {
+            id: true,
+            name: true,
+            designation: true,
+          },
+        },
         attendances: {
           orderBy: { date: "desc" },
           take: 120,
@@ -67,24 +74,84 @@ export async function GET(req: Request) {
     const todayAttendance =
       student.attendances.find((a) => a.date === todayIST) || null;
 
-    const [dailyPin, certificate] = await Promise.all([
-      prisma.dailyAttendancePin.findUnique({
-        where: { date: todayIST },
-        select: { isActive: true, expiresAt: true },
-      }),
-      student.certId
-        ? prisma.certificate.findUnique({
-            where: { certId: student.certId },
-            select: {
-              certId: true,
-              studentName: true,
-              course: true,
-              issueDate: true,
-              grade: true,
+    const [dailyPin, certificate, dailyNotes, projects, announcements] =
+      await Promise.all([
+        prisma.dailyAttendancePin.findUnique({
+          where: { date: todayIST },
+          select: { isActive: true, expiresAt: true },
+        }),
+        student.certId
+          ? prisma.certificate.findUnique({
+              where: { certId: student.certId },
+              select: {
+                certId: true,
+                studentName: true,
+                course: true,
+                issueDate: true,
+                grade: true,
+              },
+            })
+          : Promise.resolve(null),
+        // Only notes for THIS student's enrolled course
+        prisma.dailyNote.findMany({
+          where: { courseSlug: student.courseSlug },
+          orderBy: [{ noteDate: "desc" }, { createdAt: "desc" }],
+          take: 100,
+          select: {
+            id: true,
+            title: true,
+            topic: true,
+            description: true,
+            noteDate: true,
+            courseSlug: true,
+            courseName: true,
+            attachmentId: true,
+            attachmentName: true,
+            externalUrl: true,
+            uploaderName: true,
+            createdAt: true,
+          },
+        }),
+        // Only projects for THIS student's enrolled course, with ONLY THIS student's submission
+        prisma.courseProject.findMany({
+          where: { courseSlug: student.courseSlug },
+          orderBy: { createdAt: "desc" },
+          take: 50,
+          select: {
+            id: true,
+            title: true,
+            description: true,
+            courseSlug: true,
+            courseName: true,
+            dueDate: true,
+            attachmentId: true,
+            attachmentName: true,
+            externalUrl: true,
+            teacherName: true,
+            createdAt: true,
+            submissions: {
+              where: { studentId: student.id },
+              select: {
+                id: true,
+                submissionLink: true,
+                attachmentId: true,
+                attachmentName: true,
+                studentNote: true,
+                status: true,
+                teacherFeedback: true,
+                submittedAt: true,
+                updatedAt: true,
+              },
             },
-          })
-        : Promise.resolve(null),
-    ]);
+          },
+        }),
+        // Only notices for THIS student's enrolled course
+        prisma.courseAnnouncement.findMany({
+          where: { courseSlug: student.courseSlug },
+          orderBy: { createdAt: "desc" },
+          take: 10,
+        }),
+      ]);
 
     const presentDays = student.attendances.filter(
       (a) => a.status === "PRESENT"
@@ -101,6 +168,21 @@ export async function GET(req: Request) {
         c.slug === student.courseSlug ||
         c.name.toLowerCase() === student.courseName.toLowerCase()
     );
+
+    const formattedProjects = projects.map((p) => ({
+      id: p.id,
+      title: p.title,
+      description: p.description,
+      courseSlug: p.courseSlug,
+      courseName: p.courseName,
+      dueDate: p.dueDate,
+      attachmentId: p.attachmentId,
+      attachmentName: p.attachmentName,
+      externalUrl: p.externalUrl,
+      teacherName: p.teacherName,
+      createdAt: p.createdAt,
+      mySubmission: p.submissions[0] || null,
+    }));
 
     const response = NextResponse.json({
       success: true,
@@ -119,6 +201,7 @@ export async function GET(req: Request) {
         admissionDate: student.admissionDate,
         totalClasses: student.totalClasses,
         status: student.status,
+        assignedTeacher: student.teacher,
       },
       courseDetails: matchedCourse
         ? {
@@ -137,6 +220,9 @@ export async function GET(req: Request) {
         todayRecord: todayAttendance,
       },
       attendances: student.attendances,
+      dailyNotes,
+      projects: formattedProjects,
+      announcements,
       certificate,
     });
 

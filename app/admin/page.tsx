@@ -6,8 +6,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { coursesData } from "@/data/courses";
 import PrintableCertificate, { CertificateDetails } from "@/components/PrintableCertificate";
+import { ALL_COURSE_OPTIONS } from "@/lib/courses-helper";
 import {
   Award,
+  BookOpenCheck,
   Users,
   Search,
   PlusCircle,
@@ -28,6 +30,10 @@ import {
   Inbox,
   X,
   Phone,
+  FileText,
+  FolderGit2,
+  Download,
+  Trash2,
 } from "lucide-react";
 
 interface CertificateItem {
@@ -53,9 +59,52 @@ interface StudentItem {
   totalClasses: number;
   status: string;
   certId: string | null;
+  teacherId?: string | null;
+  teacherName?: string | null;
   presentCount: number;
   markedCount: number;
   todayStatus: string | null;
+}
+
+interface TeacherItem {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  designation: string;
+  assignedCourses: string[];
+  isActive: boolean;
+  _count?: { students: number; projects: number };
+}
+
+interface AdminNoteItem {
+  id: string;
+  title: string;
+  noteDate: string;
+  courseName: string;
+  attachmentId: string | null;
+  attachmentName: string | null;
+  externalUrl: string | null;
+  uploaderName: string;
+}
+
+interface AdminProjectItem {
+  id: string;
+  title: string;
+  courseName: string;
+  dueDate: string | null;
+  teacherName: string;
+  attachmentId: string | null;
+  attachmentName: string | null;
+  externalUrl: string | null;
+  _count?: { submissions: number };
+}
+
+interface AdminAnnouncementItem {
+  id: string;
+  courseName: string;
+  message: string;
+  authorName: string;
 }
 
 interface AttendanceRegisterRow {
@@ -97,7 +146,7 @@ const BATCH_TIMINGS = [
 export default function AdminDashboardPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<
-    "students" | "attendance" | "certificates" | "enquiries"
+    "students" | "teachers" | "attendance" | "content" | "certificates" | "enquiries"
   >("students");
 
   // Overview Stats
@@ -107,6 +156,7 @@ export default function AdminDashboardPage() {
     totalStudents: 0,
     activeStudents: 0,
     todayPresentCount: 0,
+    totalTeachers: 0,
   });
   const [todayIST, setTodayIST] = useState("");
   const [fetching, setFetching] = useState(true);
@@ -131,9 +181,51 @@ export default function AdminDashboardPage() {
     course: "",
     batchTiming: BATCH_TIMINGS[1],
     admissionDate: getInitialTodayIST(),
+    teacherId: "",
     rollNo: "",
     email: "",
   });
+
+  // Teachers State
+  const [teachers, setTeachers] = useState<TeacherItem[]>([]);
+  const [teacherForm, setTeacherForm] = useState({
+    name: "",
+    phone: "",
+    designation: "Faculty Mentor",
+    password: "",
+    assignedCourses: [] as string[],
+  });
+  const [savingTeacher, setSavingTeacher] = useState(false);
+  const [teacherFeedback, setTeacherFeedback] = useState<{
+    type: "idle" | "success" | "error";
+    message: string;
+  }>({ type: "idle", message: "" });
+  const [teacherCreds, setTeacherCreds] = useState<{
+    name: string;
+    phone: string;
+    password: string;
+  } | null>(null);
+
+  // Content (Daily Notes, Projects & Notices) State
+  const [adminNotes, setAdminNotes] = useState<AdminNoteItem[]>([]);
+  const [adminProjects, setAdminProjects] = useState<AdminProjectItem[]>([]);
+  const [adminNotices, setAdminNotices] = useState<AdminAnnouncementItem[]>([]);
+  const [contentMode, setContentMode] = useState<"note" | "project" | "announcement">("note");
+  const [contentForm, setContentForm] = useState({
+    courseSlug: ALL_COURSE_OPTIONS[0]?.slug || "web-design",
+    title: "",
+    description: "",
+    noteDate: getInitialTodayIST(),
+    dueDate: "",
+    externalUrl: "",
+    message: "",
+  });
+  const [contentFile, setContentFile] = useState<File | null>(null);
+  const [savingContent, setSavingContent] = useState(false);
+  const [contentFeedback, setContentFeedback] = useState<{
+    type: "idle" | "success" | "error";
+    message: string;
+  }>({ type: "idle", message: "" });
   const [bulkCsvText, setBulkCsvText] = useState("");
   const [savingStudent, setSavingStudent] = useState(false);
   const [studentFeedback, setStudentFeedback] = useState<{
@@ -201,7 +293,7 @@ export default function AdminDashboardPage() {
     async (certSearch = "", stuSearch = "", stuStatus = "ALL") => {
       setFetching(true);
       try {
-        const [adminRes, stuRes, attRes] = await Promise.all([
+        const [adminRes, stuRes, attRes, teachRes, contentRes] = await Promise.all([
           fetch(
             certSearch
               ? `/api/admin?search=${encodeURIComponent(certSearch)}`
@@ -213,6 +305,8 @@ export default function AdminDashboardPage() {
             )}&status=${encodeURIComponent(stuStatus)}`
           ),
           fetch("/api/admin/attendance"),
+          fetch("/api/admin/teachers"),
+          fetch("/api/admin/content"),
         ]);
 
         if (adminRes.status === 401 || stuRes.status === 401) {
@@ -220,10 +314,12 @@ export default function AdminDashboardPage() {
           return;
         }
 
-        const [adminJson, stuJson, attJson] = await Promise.all([
+        const [adminJson, stuJson, attJson, teachJson, contentJson] = await Promise.all([
           adminRes.json(),
           stuRes.json(),
           attRes.json(),
+          teachRes.json(),
+          contentRes.json(),
         ]);
 
         if (adminJson.success) {
@@ -238,6 +334,14 @@ export default function AdminDashboardPage() {
         if (attJson.success) {
           setDailyPin(attJson.dailyPin || null);
           setAttendanceRegister(attJson.register || []);
+        }
+        if (teachJson.success) {
+          setTeachers(teachJson.teachers || []);
+        }
+        if (contentJson.success) {
+          setAdminNotes(contentJson.notes || []);
+          setAdminProjects(contentJson.projects || []);
+          setAdminNotices(contentJson.announcements || []);
         }
       } catch (err) {
         console.error("Dashboard load error:", err);
@@ -290,6 +394,7 @@ export default function AdminDashboardPage() {
           course: "",
           batchTiming: BATCH_TIMINGS[1],
           admissionDate: getInitialTodayIST(),
+          teacherId: "",
           rollNo: "",
           email: "",
         });
@@ -536,6 +641,150 @@ export default function AdminDashboardPage() {
     }
   };
 
+  // Teachers Management Handlers
+  const handleToggleTeacherCourse = (slug: string) => {
+    setTeacherForm((prev) => ({
+      ...prev,
+      assignedCourses: prev.assignedCourses.includes(slug)
+        ? prev.assignedCourses.filter((c) => c !== slug)
+        : [...prev.assignedCourses, slug],
+    }));
+  };
+
+  const handleAddTeacher = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingTeacher(true);
+    setTeacherFeedback({ type: "idle", message: "" });
+    setTeacherCreds(null);
+    try {
+      const res = await fetch("/api/admin/teachers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(teacherForm),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setTeacherFeedback({ type: "success", message: json.message });
+        if (json.issuedCredentials) setTeacherCreds(json.issuedCredentials);
+        setTeacherForm({
+          name: "",
+          phone: "",
+          designation: "Faculty Mentor",
+          password: "",
+          assignedCourses: [],
+        });
+        await loadAllData(searchQuery, studentSearch, studentFilter);
+      } else {
+        setTeacherFeedback({ type: "error", message: json.message });
+      }
+    } catch {
+      setTeacherFeedback({ type: "error", message: "Failed to create teacher." });
+    } finally {
+      setSavingTeacher(false);
+    }
+  };
+
+  const handleResetTeacherPassword = async (t: TeacherItem) => {
+    const res = await fetch(`/api/admin/teachers/${t.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ resetPassword: true }),
+    });
+    const json = await res.json();
+    if (json.success && json.resetCredentials) {
+      setTeacherFeedback({ type: "success", message: json.message });
+      setTeacherCreds(json.resetCredentials);
+    }
+  };
+
+  const handleToggleTeacherStatus = async (t: TeacherItem) => {
+    const res = await fetch(`/api/admin/teachers/${t.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isActive: !t.isActive }),
+    });
+    if (res.ok) await loadAllData(searchQuery, studentSearch, studentFilter);
+  };
+
+  const handleReassignStudentTeacher = async (studentId: string, teacherId: string) => {
+    const res = await fetch(`/api/admin/students/${studentId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ teacherId: teacherId || null }),
+    });
+    if (res.ok) {
+      setStudentFeedback({ type: "success", message: "Updated student's assigned faculty." });
+      await loadAllData(searchQuery, studentSearch, studentFilter);
+    }
+  };
+
+  // Admin Content (Daily Notes, Projects & Announcements) Handler
+  const handlePublishAdminContent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingContent(true);
+    setContentFeedback({ type: "idle", message: "" });
+    try {
+      let attachmentId: string | undefined;
+      let attachmentName: string | undefined;
+      if (contentFile && contentMode !== "announcement") {
+        const fd = new FormData();
+        fd.append("file", contentFile);
+        fd.append("courseSlug", contentForm.courseSlug);
+        const upRes = await fetch("/api/files/upload", { method: "POST", body: fd });
+        const upJson = await upRes.json();
+        if (!upJson.success) throw new Error(upJson.message || "File upload failed.");
+        attachmentId = upJson.file.id;
+        attachmentName = upJson.file.fileName;
+      }
+
+      const res = await fetch("/api/admin/content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: contentMode,
+          ...contentForm,
+          attachmentId,
+          attachmentName,
+        }),
+      });
+      const json = await res.json();
+      setContentFeedback({
+        type: json.success ? "success" : "error",
+        message: json.message,
+      });
+      if (json.success) {
+        setContentForm((prev) => ({
+          ...prev,
+          title: "",
+          description: "",
+          externalUrl: "",
+          message: "",
+        }));
+        setContentFile(null);
+        await loadAllData(searchQuery, studentSearch, studentFilter);
+      }
+    } catch (err: unknown) {
+      setContentFeedback({
+        type: "error",
+        text: undefined,
+        message: err instanceof Error ? err.message : "Failed to publish.",
+      } as { type: "idle" | "success" | "error"; message: string });
+    } finally {
+      setSavingContent(false);
+    }
+  };
+
+  const handleDeleteAdminContent = async (
+    type: "note" | "project" | "announcement",
+    id: string
+  ) => {
+    const res = await fetch(
+      `/api/admin/content?type=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}`,
+      { method: "DELETE" }
+    );
+    if (res.ok) await loadAllData(searchQuery, studentSearch, studentFilter);
+  };
+
   return (
     <div className="min-h-screen bg-[#faf9f6] flex flex-col">
       {/* Top Admin Header */}
@@ -562,6 +811,15 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <Link
+              href="/teacher/login"
+              target="_blank"
+              className="hidden md:flex items-center gap-1.5 text-xs font-semibold text-[#cbd5e1] hover:text-white px-3 py-1.5 rounded-lg border border-white/20"
+            >
+              <span>Teacher App</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#c59b27]" />
+            </Link>
+
             <Link
               href="/student/login"
               target="_blank"
@@ -606,9 +864,19 @@ export default function AdminDashboardPage() {
             {[
               { id: "students" as const, label: `Students (${stats.totalStudents})`, icon: Users },
               {
+                id: "teachers" as const,
+                label: `Teachers (${teachers.length})`,
+                icon: BookOpenCheck,
+              },
+              {
                 id: "attendance" as const,
-                label: `Today's Attendance (${stats.todayPresentCount})`,
+                label: `Attendance (${stats.todayPresentCount})`,
                 icon: CalendarCheck,
+              },
+              {
+                id: "content" as const,
+                label: `Notes & Projects (${adminNotes.length + adminProjects.length})`,
+                icon: FileText,
               },
               {
                 id: "certificates" as const,
@@ -874,6 +1142,27 @@ export default function AdminDashboardPage() {
 
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-1">
+                      Assign Faculty / Teacher
+                    </label>
+                    <select
+                      value={studentForm.teacherId}
+                      onChange={(e) =>
+                        setStudentForm({ ...studentForm, teacherId: e.target.value })
+                      }
+                      className="form-input text-xs"
+                      disabled={savingStudent}
+                    >
+                      <option value="">-- Unassigned (Assign Later) --</option>
+                      {teachers.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name} ({t.designation})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-1">
                       Batch Timing
                     </label>
                     <select
@@ -1128,21 +1417,29 @@ export default function AdminDashboardPage() {
                         <p className="text-xs text-[#475569]">
                           <strong>{stu.courseName}</strong> · {stu.batchTiming}
                         </p>
-                        <p className="text-[11px] text-[#64748b] flex flex-wrap items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#64748b]">
                           <span>Mobile: {stu.phone}</span>
                           <span>•</span>
                           <span>Joined: {stu.admissionDate}</span>
                           <span>•</span>
-                          <span>Attendance: {stu.presentCount} days present</span>
-                          {stu.todayStatus && (
-                            <>
-                              <span>•</span>
-                              <span className="font-bold text-[#15803d]">
-                                Today: {stu.todayStatus}
-                              </span>
-                            </>
-                          )}
-                        </p>
+                          <span>Attendance: {stu.presentCount} days</span>
+                          <span>•</span>
+                          <select
+                            aria-label={`Assign faculty for ${stu.fullName}`}
+                            value={stu.teacherId || ""}
+                            onChange={(e) =>
+                              handleReassignStudentTeacher(stu.id, e.target.value)
+                            }
+                            className="px-2 py-0.5 rounded border border-[#cbd5e1] bg-white text-[11px] font-bold text-[#0a1128]"
+                          >
+                            <option value="">Faculty: Unassigned</option>
+                            {teachers.map((t) => (
+                              <option key={t.id} value={t.id}>
+                                Faculty: {t.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
@@ -1634,6 +1931,428 @@ export default function AdminDashboardPage() {
                       ))}
                     </tbody>
                   </table>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB: FACULTY / TEACHERS MANAGEMENT */}
+        {activeTab === "teachers" && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start print:hidden">
+            <div className="lg:col-span-5 bg-white rounded-3xl p-6 border border-[#c59b27]/30 shadow-lg space-y-4">
+              <h2 className="font-heading font-extrabold text-lg text-[#0a1128]">
+                Create Faculty / Teacher Login
+              </h2>
+              <p className="text-xs text-[#64748b]">
+                Each teacher logs into <strong>/teacher/login</strong> and sees only their assigned students, plus uploads projects & daily notes for their assigned courses.
+              </p>
+
+              {teacherFeedback.type !== "idle" && (
+                <div
+                  className={`p-3 rounded-xl text-xs font-semibold ${
+                    teacherFeedback.type === "success"
+                      ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
+                      : "bg-red-50 border border-red-200 text-red-700"
+                  }`}
+                >
+                  {teacherFeedback.message}
+                </div>
+              )}
+
+              {teacherCreds && (
+                <div className="p-4 rounded-2xl bg-[#0a1128] text-white text-xs font-mono space-y-1">
+                  <div className="text-[#dfb743] font-sans font-bold uppercase text-[11px]">
+                    Faculty Login Credentials (/teacher/login)
+                  </div>
+                  <div>Name: {teacherCreds.name}</div>
+                  <div>Mobile: {teacherCreds.phone}</div>
+                  <div>Password: {teacherCreds.password}</div>
+                </div>
+              )}
+
+              <form onSubmit={handleAddTeacher} className="space-y-3">
+                <input
+                  type="text"
+                  required
+                  value={teacherForm.name}
+                  onChange={(e) =>
+                    setTeacherForm({ ...teacherForm, name: e.target.value })
+                  }
+                  placeholder="Faculty Name (e.g. Munesh Jangir)"
+                  className="form-input text-xs"
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="tel"
+                    required
+                    value={teacherForm.phone}
+                    onChange={(e) =>
+                      setTeacherForm({ ...teacherForm, phone: e.target.value })
+                    }
+                    placeholder="10-digit Mobile *"
+                    className="form-input text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={teacherForm.password}
+                    onChange={(e) =>
+                      setTeacherForm({ ...teacherForm, password: e.target.value })
+                    }
+                    placeholder="Password (Auto if empty)"
+                    className="form-input text-xs"
+                  />
+                </div>
+                <input
+                  type="text"
+                  value={teacherForm.designation}
+                  onChange={(e) =>
+                    setTeacherForm({ ...teacherForm, designation: e.target.value })
+                  }
+                  placeholder="Designation (e.g. Data & AI Faculty)"
+                  className="form-input text-xs"
+                />
+
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1.5">
+                    Assigned Courses (Select 1 or more) *
+                  </label>
+                  <div className="max-h-44 overflow-y-auto border border-[#e2e8f0] rounded-xl p-2.5 space-y-1.5 bg-[#faf9f6]">
+                    {ALL_COURSE_OPTIONS.map((c) => {
+                      const checked = teacherForm.assignedCourses.includes(c.slug);
+                      return (
+                        <label
+                          key={c.slug}
+                          className="flex items-center gap-2 text-xs text-[#0a1128] cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => handleToggleTeacherCourse(c.slug)}
+                          />
+                          <span>{c.name}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingTeacher}
+                  className="btn-primary w-full py-3 justify-center text-xs uppercase tracking-wider font-bold"
+                >
+                  {savingTeacher ? "Creating Faculty..." : "Create Faculty Account →"}
+                </button>
+              </form>
+            </div>
+
+            <div className="lg:col-span-7 bg-white rounded-3xl p-6 border border-[#e2e8f0] shadow-sm space-y-4">
+              <h2 className="font-heading font-extrabold text-lg text-[#0a1128]">
+                Registered Institute Teachers ({teachers.length})
+              </h2>
+
+              {teachers.length === 0 ? (
+                <p className="text-xs text-[#64748b] py-10 text-center">
+                  No teachers created yet. Add your 2+ faculty members on the left.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {teachers.map((t) => (
+                    <div
+                      key={t.id}
+                      className="p-4 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-sm text-[#0a1128]">{t.name}</span>
+                          <span
+                            className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                              t.isActive
+                                ? "bg-emerald-100 text-emerald-800"
+                                : "bg-red-100 text-red-700"
+                            }`}
+                          >
+                            {t.isActive ? "ACTIVE" : "PAUSED"}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#475569]">
+                          {t.designation} · Mobile: <strong>{t.phone}</strong>
+                        </p>
+                        <p className="text-[11px] text-[#64748b]">
+                          Assigned Students: <strong>{t._count?.students || 0}</strong> · Courses:{" "}
+                          {t.assignedCourses.join(", ")}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleResetTeacherPassword(t)}
+                          className="p-2 rounded-xl bg-white border border-[#cbd5e1] text-[#475569] hover:text-[#0a1128] cursor-pointer"
+                          title="Reset Teacher Password"
+                        >
+                          <KeyRound className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleTeacherStatus(t)}
+                          className="px-3 py-2 rounded-xl bg-white border border-[#cbd5e1] text-xs font-bold text-[#475569] cursor-pointer"
+                        >
+                          {t.isActive ? "Pause" : "Activate"}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB: DAILY NOTES & COURSE PROJECTS UPLOAD */}
+        {activeTab === "content" && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start print:hidden">
+            <div className="lg:col-span-5 bg-white rounded-3xl p-6 border border-[#c59b27]/30 shadow-lg space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-heading font-extrabold text-base text-[#0a1128]">
+                  Upload Study Material
+                </h2>
+                <div className="flex bg-[#f1f5f9] p-1 rounded-xl text-[11px] font-bold">
+                  {(["note", "project", "announcement"] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setContentMode(m)}
+                      className={`px-2.5 py-1 rounded-lg capitalize cursor-pointer ${
+                        contentMode === m
+                          ? "bg-white text-[#0a1128] shadow-sm"
+                          : "text-[#64748b]"
+                      }`}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {contentFeedback.type !== "idle" && (
+                <div
+                  className={`p-3 rounded-xl text-xs font-semibold ${
+                    contentFeedback.type === "success"
+                      ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
+                      : "bg-red-50 border border-red-200 text-red-700"
+                  }`}
+                >
+                  {contentFeedback.message}
+                </div>
+              )}
+
+              <form onSubmit={handlePublishAdminContent} className="space-y-3">
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
+                    Target Course *
+                  </label>
+                  <select
+                    value={contentForm.courseSlug}
+                    onChange={(e) =>
+                      setContentForm({ ...contentForm, courseSlug: e.target.value })
+                    }
+                    className="form-input text-xs"
+                  >
+                    {ALL_COURSE_OPTIONS.map((c) => (
+                      <option key={c.slug} value={c.slug}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {contentMode === "announcement" ? (
+                  <textarea
+                    rows={3}
+                    required
+                    value={contentForm.message}
+                    onChange={(e) =>
+                      setContentForm({ ...contentForm, message: e.target.value })
+                    }
+                    placeholder="Class notice for enrolled students..."
+                    className="form-input text-xs"
+                  />
+                ) : (
+                  <>
+                    <input
+                      type="text"
+                      required
+                      value={contentForm.title}
+                      onChange={(e) =>
+                        setContentForm({ ...contentForm, title: e.target.value })
+                      }
+                      placeholder={
+                        contentMode === "note"
+                          ? "Note Title (e.g. Day 5: Pivot Tables)"
+                          : "Project Title (e.g. E-Commerce UI in Figma)"
+                      }
+                      className="form-input text-xs"
+                    />
+                    <textarea
+                      rows={3}
+                      required={contentMode === "project"}
+                      value={contentForm.description}
+                      onChange={(e) =>
+                        setContentForm({ ...contentForm, description: e.target.value })
+                      }
+                      placeholder="Details, homework topics, or instructions..."
+                      className="form-input text-xs"
+                    />
+                    <div className="grid grid-cols-2 gap-3">
+                      {contentMode === "note" ? (
+                        <input
+                          type="date"
+                          value={contentForm.noteDate}
+                          onChange={(e) =>
+                            setContentForm({ ...contentForm, noteDate: e.target.value })
+                          }
+                          className="form-input text-xs"
+                        />
+                      ) : (
+                        <input
+                          type="date"
+                          value={contentForm.dueDate}
+                          onChange={(e) =>
+                            setContentForm({ ...contentForm, dueDate: e.target.value })
+                          }
+                          className="form-input text-xs"
+                        />
+                      )}
+                      <input
+                        type="file"
+                        onChange={(e) => setContentFile(e.target.files?.[0] || null)}
+                        className="form-input text-[11px] py-1.5"
+                      />
+                    </div>
+                    <input
+                      type="url"
+                      value={contentForm.externalUrl}
+                      onChange={(e) =>
+                        setContentForm({ ...contentForm, externalUrl: e.target.value })
+                      }
+                      placeholder="Or Google Drive / GitHub link (optional)"
+                      className="form-input text-xs"
+                    />
+                  </>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={savingContent}
+                  className="btn-primary w-full py-3 justify-center text-xs uppercase tracking-wider font-bold"
+                >
+                  <Upload className="w-4 h-4" />
+                  <span>
+                    {savingContent ? "Uploading..." : `Publish ${contentMode}`}
+                  </span>
+                </button>
+              </form>
+            </div>
+
+            <div className="lg:col-span-7 space-y-6">
+              <div className="bg-white rounded-3xl p-6 border border-[#e2e8f0] shadow-sm space-y-3">
+                <h3 className="font-heading font-extrabold text-base text-[#0a1128] flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-[#c59b27]" />
+                  <span>Published Daily Notes ({adminNotes.length})</span>
+                </h3>
+                {adminNotes.length === 0 ? (
+                  <p className="text-xs text-[#64748b]">No daily notes uploaded yet.</p>
+                ) : (
+                  adminNotes.map((n) => (
+                    <div
+                      key={n.id}
+                      className="p-3.5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] flex items-center justify-between gap-3"
+                    >
+                      <div className="text-xs">
+                        <span className="font-mono font-bold text-[#8c6a0f]">{n.noteDate}</span> ·{" "}
+                        <strong>{n.courseName}</strong>
+                        <p className="font-bold text-[#0a1128] mt-0.5">{n.title}</p>
+                        <span className="text-[11px] text-[#64748b]">By {n.uploaderName}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {n.attachmentId && (
+                          <a
+                            href={`/api/files/${n.attachmentId}`}
+                            className="p-2 rounded-lg bg-white border border-[#cbd5e1] text-[#0a1128]"
+                            title="Download"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteAdminContent("note", n.id)}
+                          className="p-2 text-[#94a3b8] hover:text-red-600 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="bg-white rounded-3xl p-6 border border-[#e2e8f0] shadow-sm space-y-3">
+                <h3 className="font-heading font-extrabold text-base text-[#0a1128] flex items-center gap-2">
+                  <FolderGit2 className="w-4 h-4 text-[#c59b27]" />
+                  <span>Published Course Projects ({adminProjects.length})</span>
+                </h3>
+                {adminProjects.length === 0 ? (
+                  <p className="text-xs text-[#64748b]">No projects published yet.</p>
+                ) : (
+                  adminProjects.map((p) => (
+                    <div
+                      key={p.id}
+                      className="p-3.5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] flex items-center justify-between gap-3"
+                    >
+                      <div className="text-xs">
+                        <strong>{p.courseName}</strong> · By {p.teacherName}
+                        <p className="font-bold text-[#0a1128] mt-0.5">{p.title}</p>
+                        <span className="text-[11px] text-[#64748b]">
+                          Submissions: {p._count?.submissions || 0}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteAdminContent("project", p.id)}
+                        className="p-2 text-[#94a3b8] hover:text-red-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {adminNotices.length > 0 && (
+                <div className="bg-white rounded-3xl p-6 border border-[#e2e8f0] shadow-sm space-y-2.5">
+                  <h3 className="font-heading font-extrabold text-base text-[#0a1128]">
+                    Active Notices ({adminNotices.length})
+                  </h3>
+                  {adminNotices.map((a) => (
+                    <div
+                      key={a.id}
+                      className="p-3 rounded-xl bg-[#faf9f6] border border-[#e2e8f0] flex items-center justify-between gap-2 text-xs"
+                    >
+                      <span>
+                        <strong className="text-[#8c6a0f]">{a.courseName}:</strong> {a.message}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteAdminContent("announcement", a.id)}
+                        className="p-1.5 text-[#94a3b8] hover:text-red-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

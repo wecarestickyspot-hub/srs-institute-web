@@ -39,6 +39,7 @@ self.addEventListener("fetch", (event) => {
   if (
     url.pathname.startsWith("/api/") ||
     url.pathname.startsWith("/student") ||
+    url.pathname.startsWith("/teacher") ||
     url.pathname.startsWith("/admin")
   ) {
     event.respondWith(

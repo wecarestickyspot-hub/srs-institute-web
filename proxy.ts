@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import {
   ADMIN_COOKIE_NAME,
   STUDENT_COOKIE_NAME,
+  TEACHER_COOKIE_NAME,
   verifySessionToken,
 } from "@/lib/session";
 
@@ -26,8 +27,7 @@ export async function proxy(req: NextRequest) {
       return response;
     }
 
-    const loginUrl = new URL("/admin/login", req.url);
-    return NextResponse.redirect(loginUrl);
+    return NextResponse.redirect(new URL("/admin/login", req.url));
   }
 
   // Protect Private Student PWA Portal
@@ -47,13 +47,32 @@ export async function proxy(req: NextRequest) {
       return response;
     }
 
-    const studentLoginUrl = new URL("/student/login", req.url);
-    return NextResponse.redirect(studentLoginUrl);
+    return NextResponse.redirect(new URL("/student/login", req.url));
+  }
+
+  // Protect Private Teacher / Faculty Portal
+  if (pathname.startsWith("/teacher")) {
+    if (pathname === "/teacher/login") {
+      const response = NextResponse.next();
+      response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      return response;
+    }
+
+    const token = req.cookies.get(TEACHER_COOKIE_NAME)?.value;
+    const session = await verifySessionToken(token);
+
+    if (session && session.role === "TEACHER") {
+      const response = NextResponse.next();
+      response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      return response;
+    }
+
+    return NextResponse.redirect(new URL("/teacher/login", req.url));
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/student/:path*"],
+  matcher: ["/admin/:path*", "/student/:path*", "/teacher/:path*"],
 };

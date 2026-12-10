@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin/", "/student/", "/api/"],
+        disallow: ["/admin/", "/student/", "/teacher/", "/api/"],
       },
     ],
     sitemap: "https://srscomputerinstitute.in/sitemap.xml",

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { coursesData } from "@/data/courses";
 import {
   getAdminSessionFromRequest,
   getTodayIST,
   normalizeIndianPhone,
 } from "@/lib/session";
 import { generateTempPassword, hashPassword } from "@/lib/password";
+import { resolveCourse } from "@/lib/courses-helper";
 
 async function generateNextRollNo(): Promise<string> {
   const year = new Intl.DateTimeFormat("en-CA", {
@@ -25,21 +25,6 @@ async function generateNextRollNo(): Promise<string> {
     if (!exists) return candidate;
     seq += 1;
   }
-}
-
-function resolveCourse(courseInput: string): { slug: string; name: string } {
-  const clean = courseInput.trim();
-  const bySlug = coursesData.find(
-    (c) => c.slug.toLowerCase() === clean.toLowerCase()
-  );
-  if (bySlug) return { slug: bySlug.slug, name: bySlug.name };
-
-  const byName = coursesData.find(
-    (c) => c.name.toLowerCase() === clean.toLowerCase()
-  );
-  if (byName) return { slug: byName.slug, name: byName.name };
-
-  return { slug: "custom", name: clean };
 }
 
 export async function GET(req: Request) {
@@ -88,6 +73,13 @@ export async function GET(req: Request) {
         status: true,
         certId: true,
         mustChangePassword: true,
+        teacherId: true,
+        teacher: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
         createdAt: true,
         attendances: {
           select: {
@@ -116,6 +108,8 @@ export async function GET(req: Request) {
         status: s.status,
         certId: s.certId,
         mustChangePassword: s.mustChangePassword,
+        teacherId: s.teacherId,
+        teacherName: s.teacher?.name || null,
         presentCount,
         markedCount,
         todayStatus: todayRec?.status || null,
@@ -251,6 +245,10 @@ export async function POST(req: Request) {
       typeof body.admissionDate === "string" && body.admissionDate.trim()
         ? body.admissionDate.trim()
         : todayIST;
+    const teacherId =
+      typeof body.teacherId === "string" && body.teacherId.trim()
+        ? body.teacherId.trim()
+        : null;
     const totalClasses = Number.isFinite(Number(body.totalClasses))
       ? Math.max(10, Math.min(365, Number(body.totalClasses)))
       : 60;
@@ -294,6 +292,7 @@ export async function POST(req: Request) {
         batchTiming,
         admissionDate,
         totalClasses,
+        teacherId,
         status: "ACTIVE",
       },
       select: {

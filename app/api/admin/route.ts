@@ -34,6 +34,7 @@ export async function GET(request: Request) {
       totalStudents,
       activeStudents,
       todayPresentCount,
+      totalTeachers,
     ] = await Promise.all([
       prisma.certificate.findMany({
         where: whereClause,
@@ -49,6 +50,7 @@ export async function GET(request: Request) {
       prisma.student.count(),
       prisma.student.count({ where: { status: "ACTIVE" } }),
       prisma.attendance.count({ where: { date: todayIST, status: "PRESENT" } }),
+      prisma.teacher.count(),
     ]);
 
     return NextResponse.json({
@@ -62,6 +64,7 @@ export async function GET(request: Request) {
         totalStudents,
         activeStudents,
         todayPresentCount,
+        totalTeachers,
       },
     });
   } catch (error) {

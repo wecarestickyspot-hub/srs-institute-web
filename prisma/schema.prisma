@@ -31,26 +31,49 @@ model Enquiry {
   createdAt   DateTime @default(now())
 }
 
+// Institute Teachers / Faculty (Created by Admin; private teacher portal)
+model Teacher {
+  id              String          @id @default(cuid())
+  name            String
+  phone           String          @unique // Normalized 10-digit mobile number for login
+  email           String?
+  designation     String          @default("Faculty Mentor")
+  passwordHash    String
+  assignedCourses String[]        // Array of course slugs/names assigned to this teacher
+  isActive        Boolean         @default(true)
+  tokenVersion    Int             @default(1)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  students        Student[]
+  projects        CourseProject[]
+}
+
 // Enrolled Institute Students (Created exclusively by Admin; private portal)
 model Student {
-  id                 String       @id @default(cuid())
-  rollNo             String       @unique // e.g. "SRS2026-101"
+  id                 String              @id @default(cuid())
+  rollNo             String              @unique // e.g. "SRS2026-101"
   fullName           String
-  phone              String       @unique // Normalized 10-digit mobile number for login
+  phone              String              @unique // Normalized 10-digit mobile number for login
   email              String?
-  passwordHash       String       // Scrypt salted hash
-  mustChangePassword Boolean      @default(true)
-  courseSlug         String       // Matches data/courses.ts slug or "custom"
+  passwordHash       String              // Scrypt salted hash
+  mustChangePassword Boolean             @default(true)
+  courseSlug         String              // Matches data/courses.ts slug or "custom"
   courseName         String
-  batchTiming        String       // e.g. "Morning 9:00 AM - 11:00 AM"
-  admissionDate      String       // e.g. "2026-12-08"
-  totalClasses       Int          @default(60)
-  status             String       @default("ACTIVE") // "ACTIVE" | "COMPLETED" | "SUSPENDED"
-  certId             String?      @unique // Populated automatically on 1-click certificate generation
-  tokenVersion       Int          @default(1) // Increment on password reset/suspend to invalidate old sessions
-  createdAt          DateTime     @default(now())
-  updatedAt          DateTime     @updatedAt
+  batchTiming        String              // e.g. "Morning 9:00 AM - 11:00 AM"
+  admissionDate      String              // e.g. "2026-12-08"
+  totalClasses       Int                 @default(60)
+  status             String              @default("ACTIVE") // "ACTIVE" | "COMPLETED" | "SUSPENDED"
+  certId             String?             @unique // Populated automatically on 1-click certificate generation
+  tokenVersion       Int                 @default(1)
+  teacherId          String?
+  teacher            Teacher?            @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
   attendances        Attendance[]
+  submissions        ProjectSubmission[]
+
+  @@index([teacherId])
+  @@index([courseSlug])
 }
 
 // Daily Student Attendance Records (Max 1 record per student per IST date)
@@ -60,7 +83,7 @@ model Attendance {
   student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   date      String   // IST date string "YYYY-MM-DD"
   status    String   @default("PRESENT") // "PRESENT" | "ABSENT"
-  markedBy  String   @default("STUDENT_PIN") // "STUDENT_PIN" | "ADMIN"
+  markedBy  String   @default("STUDENT_PIN") // "STUDENT_PIN" | "ADMIN" | "TEACHER"
   markedAt  DateTime @default(now())
 
   @@unique([studentId, date])
@@ -78,4 +101,93 @@ model DailyAttendancePin {
   expiresAt DateTime?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+}
+
+// Authenticated Binary File Storage in PostgreSQL (Max 4MB per file; Vercel & Local safe)
+model UploadedFile {
+  id             String   @id @default(cuid())
+  fileName       String
+  mimeType       String
+  fileSize       Int
+  data           Bytes
+  courseSlug     String
+  uploadedByRole String   // "ADMIN" | "TEACHER" | "STUDENT"
+  uploadedById   String
+  createdAt      DateTime @default(now())
+
+  @@index([courseSlug])
+}
+
+// Course Projects assigned by Teachers or Admin
+model CourseProject {
+  id             String              @id @default(cuid())
+  title          String
+  description    String
+  courseSlug     String
+  courseName     String
+  dueDate        String?
+  attachmentId   String?
+  attachmentName String?
+  externalUrl    String?
+  teacherId      String?
+  teacher        Teacher?            @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  teacherName    String
+  createdAt      DateTime            @default(now())
+  submissions    ProjectSubmission[]
+
+  @@index([courseSlug])
+  @@index([teacherId])
+}
+
+// Student Project Submissions & Teacher Review
+model ProjectSubmission {
+  id              String        @id @default(cuid())
+  projectId       String
+  project         CourseProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  studentId       String
+  student         Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  submissionLink  String?
+  attachmentId    String?
+  attachmentName  String?
+  studentNote     String?
+  status          String        @default("SUBMITTED") // "SUBMITTED" | "APPROVED" | "NEEDS_REVISION"
+  teacherFeedback String?
+  submittedAt     DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([projectId, studentId])
+  @@index([studentId])
+}
+
+// Daily Class Notes / Study Material per Course
+model DailyNote {
+  id             String   @id @default(cuid())
+  title          String
+  topic          String?
+  description    String?
+  noteDate       String   // IST date string "YYYY-MM-DD"
+  courseSlug     String
+  courseName     String
+  attachmentId   String?
+  attachmentName String?
+  externalUrl    String?
+  uploadedByRole String   // "ADMIN" | "TEACHER"
+  uploadedById   String
+  uploaderName   String
+  createdAt      DateTime @default(now())
+
+  @@index([courseSlug])
+  @@index([noteDate])
+}
+
+// Course / Batch Announcements
+model CourseAnnouncement {
+  id         String   @id @default(cuid())
+  courseSlug String
+  courseName String
+  message    String
+  authorName String
+  createdAt  DateTime @default(now())
+
+  @@index([courseSlug])
 }
