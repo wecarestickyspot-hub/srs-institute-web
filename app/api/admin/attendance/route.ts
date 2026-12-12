@@ -7,6 +7,7 @@ import {
   getTodayIST,
   isDailyPinCurrentlyActive,
 } from "@/lib/session";
+import { sendPushToAllActiveStudents } from "@/lib/push";
 
 export async function GET(req: Request) {
   try {
@@ -31,6 +32,7 @@ export async function GET(req: Request) {
           rollNo: true,
           fullName: true,
           phone: true,
+          courseSlug: true,
           courseName: true,
           batchTiming: true,
           status: true,
@@ -61,6 +63,7 @@ export async function GET(req: Request) {
       rollNo: s.rollNo,
       fullName: s.fullName,
       phone: s.phone,
+      courseSlug: s.courseSlug,
       courseName: s.courseName,
       batchTiming: s.batchTiming,
       studentStatus: s.status,
@@ -120,6 +123,13 @@ export async function POST(req: Request) {
         hour: "2-digit",
         minute: "2-digit",
       }).format(expiresAt);
+
+      void sendPushToAllActiveStudents({
+        title: "Classroom Attendance Open",
+        body: `Today's attendance PIN is active until ${expiryText} IST. Mark attendance in the SRS Student App.`,
+        url: "/student",
+        tag: "srs-attendance-pin",
+      });
 
       return NextResponse.json({
         success: true,
@@ -201,6 +211,59 @@ export async function POST(req: Request) {
         success: true,
         message: `Marked ${status} for ${date}.`,
         record,
+      });
+    }
+
+    if (action === "bulk_mark") {
+      const requestedIds: string[] = Array.isArray(body.studentIds)
+        ? Array.from(
+            new Set(
+              (body.studentIds as unknown[])
+                .filter((id): id is string => typeof id === "string" && id.trim().length > 0)
+                .map((id) => id.trim())
+            )
+          )
+        : [];
+      const date =
+        typeof body.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.date)
+          ? body.date
+          : todayIST;
+      const status =
+        body.status === "ABSENT" || body.status === "PRESENT" ? body.status : "";
+
+      if (requestedIds.length === 0 || !status) {
+        return NextResponse.json(
+          { success: false, message: "Select at least one student and valid status." },
+          { status: 400 }
+        );
+      }
+
+      const validStudents = await prisma.student.findMany({
+        where: { id: { in: requestedIds }, status: { in: ["ACTIVE", "COMPLETED"] } },
+        select: { id: true },
+      });
+
+      if (validStudents.length === 0) {
+        return NextResponse.json(
+          { success: false, message: "No valid students found for bulk marking." },
+          { status: 400 }
+        );
+      }
+
+      await prisma.$transaction(
+        validStudents.map((s) =>
+          prisma.attendance.upsert({
+            where: { studentId_date: { studentId: s.id, date } },
+            update: { status, markedBy: "ADMIN" },
+            create: { studentId: s.id, date, status, markedBy: "ADMIN" },
+          })
+        )
+      );
+
+      return NextResponse.json({
+        success: true,
+        count: validStudents.length,
+        message: `Bulk marked ${validStudents.length} students as ${status} for ${date}.`,
       });
     }
 

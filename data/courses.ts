@@ -502,6 +502,33 @@ export const coursesData: Course[] = [
     whoShouldJoin: ["Woodworking, marble, furniture & fabrication business owners", "CNC machine operators wanting design skills", "ITI and polytechnic mechanical students"],
     careerRoles: ["CNC Programmer & Designer", "ArtCAM Specialist", "Furniture CAD/CAM Modeler", "CNC Router Operator"],
     icon: "Wrench"
+  },
+  {
+    slug: "python-programming",
+    name: "Python Programming",
+    category: "Web & Software",
+    level: "Beginner",
+    duration: "3 Months",
+    badge: "Popular",
+    shortDesc: "Core Python syntax, functions, OOP, file handling, APIs, SQLite databases & automation scripting.",
+    fullDesc: "Build a rock-solid programming foundation with Python — the world's most versatile language for software development, automation, data analysis, and AI. Learn from zero coding experience through practical lab exercises, problem-solving, OOP, and real-world Python projects.",
+    highlights: [
+      "Beginner-friendly coding from scratch in computer labs",
+      "Hands-on problem solving, logic building & debugging",
+      "Build 4+ real Python automation & database mini-projects",
+      "Strong foundation for Data Science, AI & Django/Backend"
+    ],
+    tools: ["Python 3", "VS Code", "PyCharm", "Git & GitHub", "SQLite / SQL", "REST APIs"],
+    curriculum: [
+      { module: "Module 1: Python Basics & Logic Building", topics: ["Variables, data types & operators", "Conditional statements (if/elif/else)", "For/while loops & pattern problems"] },
+      { module: "Module 2: Data Structures & Functions", topics: ["Lists, tuples, sets & dictionaries", "String manipulation & comprehensions", "Functions, recursion & lambda expressions"] },
+      { module: "Module 3: Object-Oriented Programming (OOP)", topics: ["Classes, objects & constructors", "Inheritance, polymorphism & encapsulation", "Modules, packages & virtual environments"] },
+      { module: "Module 4: Files, Exceptions & Databases", topics: ["Reading/writing CSV, JSON & text files", "Try/except error handling", "Connecting Python with SQLite/MySQL databases"] },
+      { module: "Module 5: APIs, Automation & Capstone", topics: ["Fetching web APIs with Requests", "Task automation scripts", "Final practical Python capstone project"] }
+    ],
+    whoShouldJoin: ["School & college students (11th/12th, BCA, B.Tech, B.Sc)", "Complete beginners wanting to learn coding", "Aspiring Data Analysts & Backend Developers"],
+    careerRoles: ["Junior Python Developer", "Automation Scripting Associate", "Backend Trainee", "Data Science Foundation"],
+    icon: "Code"
   }
 ];
 

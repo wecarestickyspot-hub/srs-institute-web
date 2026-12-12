@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authenticateTeacher } from "@/lib/portal-auth";
 import { resolveCourse } from "@/lib/courses-helper";
+import { sendPushToCourseStudents } from "@/lib/push";
 
 export async function POST(req: Request) {
   try {
@@ -67,6 +68,13 @@ export async function POST(req: Request) {
         teacherId: teacher.id,
         teacherName: teacher.name,
       },
+    });
+
+    void sendPushToCourseStudents(project.courseSlug, {
+      title: `New Project: ${project.courseName}`,
+      body: project.title,
+      url: "/student",
+      tag: `srs-project-${project.courseSlug}`,
     });
 
     return NextResponse.json({

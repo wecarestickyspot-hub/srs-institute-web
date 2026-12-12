@@ -24,6 +24,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { PwaInstallPrompt } from "@/components/PwaManager";
+import PushAlertsCard from "@/components/PushAlertsCard";
 import PrintableCertificate, { CertificateDetails } from "@/components/PrintableCertificate";
 
 interface CourseInfo {
@@ -464,6 +465,7 @@ export default function StudentPortalPage() {
       {/* Main Content */}
       <main className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6">
         <PwaInstallPrompt />
+        <PushAlertsCard />
 
         {student.mustChangePassword && activeTab !== "certificate" && (
           <div className="p-4 rounded-2xl bg-[#fcf9f0] border border-[#c59b27]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">

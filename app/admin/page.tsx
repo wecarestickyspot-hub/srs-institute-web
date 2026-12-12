@@ -8,6 +8,13 @@ import { coursesData } from "@/data/courses";
 import PrintableCertificate, { CertificateDetails } from "@/components/PrintableCertificate";
 import { ALL_COURSE_OPTIONS } from "@/lib/courses-helper";
 import {
+  buildEnquiryFollowUpMessage,
+  buildStudentCredentialsMessage,
+  buildStudentPortalReminderMessage,
+  buildTeacherCredentialsMessage,
+  buildWhatsAppUrl,
+} from "@/lib/whatsapp";
+import {
   Award,
   BookOpenCheck,
   Users,
@@ -34,6 +41,7 @@ import {
   FolderGit2,
   Download,
   Trash2,
+  MessageCircle,
 } from "lucide-react";
 
 interface CertificateItem {
@@ -112,6 +120,7 @@ interface AttendanceRegisterRow {
   rollNo: string;
   fullName: string;
   phone: string;
+  courseSlug: string;
   courseName: string;
   batchTiming: string;
   studentStatus: string;
@@ -131,6 +140,9 @@ interface EnquiryItem {
   age: number | null;
   course: string;
   message: string | null;
+  leadStatus: string;
+  followUpDate: string | null;
+  counselorNote: string | null;
   createdAt: string;
 }
 
@@ -204,6 +216,7 @@ export default function AdminDashboardPage() {
     name: string;
     phone: string;
     password: string;
+    coursesText?: string;
   } | null>(null);
 
   // Content (Daily Notes, Projects & Notices) State
@@ -237,6 +250,7 @@ export default function AdminDashboardPage() {
     password: string;
     rollNo?: string;
     name?: string;
+    courseName?: string;
   } | null>(null);
   const [copiedCreds, setCopiedCreds] = useState(false);
 
@@ -265,6 +279,12 @@ export default function AdminDashboardPage() {
   const [pinValidityMode, setPinValidityMode] = useState("COACHING_CLOSE");
   const [attendanceRegister, setAttendanceRegister] = useState<AttendanceRegisterRow[]>([]);
   const [attendanceMsg, setAttendanceMsg] = useState("");
+  const [attCourseFilter, setAttCourseFilter] = useState("ALL");
+  const [attBatchFilter, setAttBatchFilter] = useState("ALL");
+  const [attSelectedIds, setAttSelectedIds] = useState<string[]>([]);
+  const [attExportMonth, setAttExportMonth] = useState(() =>
+    getInitialTodayIST().slice(0, 7)
+  );
 
   // Certificates Registry State
   const [certificates, setCertificates] = useState<CertificateItem[]>([]);
@@ -286,8 +306,16 @@ export default function AdminDashboardPage() {
     message: string;
   }>({ type: "idle", message: "" });
 
-  // Enquiries State
+  // Enquiries CRM State
   const [enquiries, setEnquiries] = useState<EnquiryItem[]>([]);
+  const [enquiryStatusFilter, setEnquiryStatusFilter] = useState("ALL");
+  const [enquiryDrafts, setEnquiryDrafts] = useState<
+    Record<string, { leadStatus: string; followUpDate: string; counselorNote: string }>
+  >({});
+  const [enquiryFeedback, setEnquiryFeedback] = useState<{
+    type: "idle" | "success" | "error";
+    message: string;
+  }>({ type: "idle", message: "" });
 
   const loadAllData = useCallback(
     async (certSearch = "", stuSearch = "", stuStatus = "ALL") => {
@@ -385,6 +413,7 @@ export default function AdminDashboardPage() {
           setIssuedCreds({
             ...result.issuedCredentials,
             name: studentForm.fullName,
+            courseName: result.student?.courseName || studentForm.course,
           });
         }
         setStudentForm({
@@ -493,6 +522,7 @@ export default function AdminDashboardPage() {
           password: result.resetCredentials.password,
           rollNo: stu.rollNo,
           name: stu.fullName,
+          courseName: stu.courseName,
         });
       }
     } catch {
@@ -665,7 +695,14 @@ export default function AdminDashboardPage() {
       const json = await res.json();
       if (json.success) {
         setTeacherFeedback({ type: "success", message: json.message });
-        if (json.issuedCredentials) setTeacherCreds(json.issuedCredentials);
+        if (json.issuedCredentials) {
+          setTeacherCreds({
+            ...json.issuedCredentials,
+            coursesText:
+              json.teacher?.assignedCourses?.join(", ") ||
+              teacherForm.assignedCourses.join(", "),
+          });
+        }
         setTeacherForm({
           name: "",
           phone: "",
@@ -693,7 +730,10 @@ export default function AdminDashboardPage() {
     const json = await res.json();
     if (json.success && json.resetCredentials) {
       setTeacherFeedback({ type: "success", message: json.message });
-      setTeacherCreds(json.resetCredentials);
+      setTeacherCreds({
+        ...json.resetCredentials,
+        coursesText: t.assignedCourses.join(", "),
+      });
     }
   };
 
@@ -766,9 +806,8 @@ export default function AdminDashboardPage() {
     } catch (err: unknown) {
       setContentFeedback({
         type: "error",
-        text: undefined,
         message: err instanceof Error ? err.message : "Failed to publish.",
-      } as { type: "idle" | "success" | "error"; message: string });
+      });
     } finally {
       setSavingContent(false);
     }
@@ -784,6 +823,60 @@ export default function AdminDashboardPage() {
     );
     if (res.ok) await loadAllData(searchQuery, studentSearch, studentFilter);
   };
+
+  const getEnquiryDraft = (enq: EnquiryItem) =>
+    enquiryDrafts[enq.id] || {
+      leadStatus: enq.leadStatus || "NEW",
+      followUpDate: enq.followUpDate || "",
+      counselorNote: enq.counselorNote || "",
+    };
+
+  const handleUpdateEnquiry = async (enq: EnquiryItem) => {
+    const draft = getEnquiryDraft(enq);
+    setEnquiryFeedback({ type: "idle", message: "" });
+    const res = await fetch(`/api/admin/enquiries/${enq.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(draft),
+    });
+    const json = await res.json();
+    setEnquiryFeedback({
+      type: json.success ? "success" : "error",
+      message: json.message,
+    });
+    if (json.success) {
+      await loadAllData(searchQuery, studentSearch, studentFilter);
+    }
+  };
+
+  const handleDeleteEnquiry = async (enq: EnquiryItem) => {
+    setEnquiryFeedback({ type: "idle", message: "" });
+    const res = await fetch(`/api/admin/enquiries/${enq.id}`, {
+      method: "DELETE",
+    });
+    const json = await res.json();
+    setEnquiryFeedback({
+      type: json.success ? "success" : "error",
+      message: json.message,
+    });
+    if (json.success) {
+      await loadAllData(searchQuery, studentSearch, studentFilter);
+    }
+  };
+
+  const filteredRegister = attendanceRegister.filter((row) => {
+    const matchesCourse = attCourseFilter === "ALL" || row.courseSlug === attCourseFilter;
+    const matchesBatch = attBatchFilter === "ALL" || row.batchTiming === attBatchFilter;
+    return matchesCourse && matchesBatch;
+  });
+  const filteredRegisterIds = filteredRegister.map((r) => r.id);
+  const allAttSelected =
+    filteredRegisterIds.length > 0 &&
+    filteredRegisterIds.every((id) => attSelectedIds.includes(id));
+
+  const filteredEnquiries = enquiries.filter(
+    (enq) => enquiryStatusFilter === "ALL" || (enq.leadStatus || "NEW") === enquiryStatusFilter
+  );
 
   return (
     <div className="min-h-screen bg-[#faf9f6] flex flex-col">
@@ -1036,21 +1129,41 @@ export default function AdminDashboardPage() {
                 </div>
               )}
 
-              {/* Newly Created / Reset Credentials Copy Box */}
+              {/* Newly Created / Reset Credentials Copy & Free WhatsApp Box */}
               {issuedCreds && (
                 <div className="p-4 rounded-2xl bg-[#0a1128] text-white space-y-2.5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#dfb743]">
                       Share Student App Login Credentials
                     </span>
-                    <button
-                      type="button"
-                      onClick={handleCopyCreds}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold bg-[#c59b27] px-2.5 py-1 rounded-lg cursor-pointer"
-                    >
-                      {copiedCreds ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                      <span>{copiedCreds ? "Copied" : "Copy"}</span>
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <a
+                        href={buildWhatsAppUrl(
+                          issuedCreds.phone,
+                          buildStudentCredentialsMessage({
+                            fullName: issuedCreds.name || "Student",
+                            rollNo: issuedCreds.rollNo || "Assigned on Login",
+                            phone: issuedCreds.phone,
+                            password: issuedCreds.password,
+                            courseName: issuedCreds.courseName || "SRS Course",
+                          })
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold bg-[#16a34a] hover:bg-[#15803d] text-white px-2.5 py-1 rounded-lg"
+                      >
+                        <MessageCircle className="w-3 h-3" />
+                        <span>WhatsApp</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={handleCopyCreds}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold bg-[#c59b27] px-2.5 py-1 rounded-lg cursor-pointer"
+                      >
+                        {copiedCreds ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                        <span>{copiedCreds ? "Copied" : "Copy"}</span>
+                      </button>
+                    </div>
                   </div>
                   <div className="text-xs space-y-1 font-mono bg-white/10 p-3 rounded-xl">
                     {issuedCreds.name && <div>Name: {issuedCreds.name}</div>}
@@ -1135,8 +1248,6 @@ export default function AdminDashboardPage() {
                           {c.name}
                         </option>
                       ))}
-                      <option value="Python Programming">Python Programming</option>
-                      <option value="RSCIT Computer Course">RSCIT Computer Course</option>
                     </select>
                   </div>
 
@@ -1477,6 +1588,23 @@ export default function AdminDashboardPage() {
                           </button>
                         )}
 
+                        <a
+                          href={buildWhatsAppUrl(
+                            stu.phone,
+                            buildStudentPortalReminderMessage({
+                              fullName: stu.fullName,
+                              rollNo: stu.rollNo,
+                              courseName: stu.courseName,
+                            })
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100"
+                          title="Message Student on WhatsApp"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                        </a>
+
                         <button
                           type="button"
                           onClick={() => handleResetStudentPassword(stu)}
@@ -1614,26 +1742,135 @@ export default function AdminDashboardPage() {
 
             {/* Today's Register */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
                 <div>
                   <h3 className="font-heading font-extrabold text-lg text-[#0a1128]">
                     Daily Student Attendance Register ({todayIST})
                   </h3>
                   <p className="text-xs text-[#64748b]">
-                    Students mark via PIN, or Admin can manually mark Present / Absent
+                    Mark individual or bulk batch attendance, or export monthly register to Excel/CSV
                   </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Filter attendance by course"
+                    value={attCourseFilter}
+                    onChange={(e) => {
+                      setAttCourseFilter(e.target.value);
+                      setAttSelectedIds([]);
+                    }}
+                    className="px-3 py-2 rounded-xl border border-[#cbd5e1] text-xs font-semibold bg-white"
+                  >
+                    <option value="ALL">All Courses</option>
+                    {coursesData.map((c) => (
+                      <option key={c.slug} value={c.slug}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label="Filter attendance by batch"
+                    value={attBatchFilter}
+                    onChange={(e) => {
+                      setAttBatchFilter(e.target.value);
+                      setAttSelectedIds([]);
+                    }}
+                    className="px-3 py-2 rounded-xl border border-[#cbd5e1] text-xs font-semibold bg-white"
+                  >
+                    <option value="ALL">All Batches</option>
+                    {BATCH_TIMINGS.map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
+                  </select>
+
+                  <div className="flex items-center gap-1.5 bg-[#faf9f6] border border-[#cbd5e1] rounded-xl px-2 py-1">
+                    <input
+                      type="month"
+                      aria-label="Export month"
+                      value={attExportMonth}
+                      onChange={(e) => setAttExportMonth(e.target.value)}
+                      className="text-xs bg-transparent outline-none text-[#0a1128]"
+                    />
+                    <a
+                      href={`/api/admin/attendance/export?month=${encodeURIComponent(
+                        attExportMonth
+                      )}&course=${encodeURIComponent(attCourseFilter)}&batch=${encodeURIComponent(
+                        attBatchFilter
+                      )}`}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0a1128] text-white text-[11px] font-bold hover:bg-[#1e293b]"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Export CSV</span>
+                    </a>
+                  </div>
                 </div>
               </div>
 
-              {attendanceRegister.length === 0 ? (
+              {filteredRegister.length > 0 && (
+                <div className="mb-4 p-3.5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] flex flex-wrap items-center justify-between gap-3">
+                  <label className="inline-flex items-center gap-2 text-xs font-bold text-[#0a1128] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={allAttSelected}
+                      onChange={(e) =>
+                        setAttSelectedIds(e.target.checked ? filteredRegisterIds : [])
+                      }
+                    />
+                    <span>
+                      Select All Visible ({attSelectedIds.length}/{filteredRegister.length})
+                    </span>
+                  </label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleAttendanceAction({
+                          action: "bulk_mark",
+                          studentIds:
+                            attSelectedIds.length > 0 ? attSelectedIds : filteredRegisterIds,
+                          status: "PRESENT",
+                        }).then(() => setAttSelectedIds([]))
+                      }
+                      className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+                    >
+                      {attSelectedIds.length > 0
+                        ? `Mark Selected (${attSelectedIds.length}) Present`
+                        : `Mark All Visible (${filteredRegister.length}) Present`}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleAttendanceAction({
+                          action: "bulk_mark",
+                          studentIds:
+                            attSelectedIds.length > 0 ? attSelectedIds : filteredRegisterIds,
+                          status: "ABSENT",
+                        }).then(() => setAttSelectedIds([]))
+                      }
+                      className="px-3.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold cursor-pointer"
+                    >
+                      {attSelectedIds.length > 0
+                        ? `Mark Selected (${attSelectedIds.length}) Absent`
+                        : `Mark All Visible (${filteredRegister.length}) Absent`}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {filteredRegister.length === 0 ? (
                 <p className="text-xs text-[#64748b] py-8 text-center">
-                  No enrolled students found. Add students in the Students tab first.
+                  No enrolled students match this filter.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-[#e2e8f0] text-[#64748b] font-bold uppercase tracking-wider">
+                        <th className="py-3 px-2 w-8">Sel</th>
                         <th className="py-3 px-2">Roll No</th>
                         <th className="py-3 px-2">Student Name</th>
                         <th className="py-3 px-2">Course & Batch</th>
@@ -1642,8 +1879,22 @@ export default function AdminDashboardPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#f1f5f9]">
-                      {attendanceRegister.map((row) => (
+                      {filteredRegister.map((row) => (
                         <tr key={row.id} className="hover:bg-[#faf9f6]">
+                          <td className="py-3 px-2">
+                            <input
+                              type="checkbox"
+                              aria-label={`Select ${row.fullName}`}
+                              checked={attSelectedIds.includes(row.id)}
+                              onChange={(e) =>
+                                setAttSelectedIds((prev) =>
+                                  e.target.checked
+                                    ? [...prev, row.id]
+                                    : prev.filter((id) => id !== row.id)
+                                )
+                              }
+                            />
+                          </td>
                           <td className="py-3 px-2 font-mono font-bold text-[#8c6a0f]">
                             {row.rollNo}
                           </td>
@@ -1961,9 +2212,28 @@ export default function AdminDashboardPage() {
               )}
 
               {teacherCreds && (
-                <div className="p-4 rounded-2xl bg-[#0a1128] text-white text-xs font-mono space-y-1">
-                  <div className="text-[#dfb743] font-sans font-bold uppercase text-[11px]">
-                    Faculty Login Credentials (/teacher/login)
+                <div className="p-4 rounded-2xl bg-[#0a1128] text-white text-xs font-mono space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[#dfb743] font-sans font-bold uppercase text-[11px]">
+                      Faculty Login Credentials (/teacher/login)
+                    </span>
+                    <a
+                      href={buildWhatsAppUrl(
+                        teacherCreds.phone,
+                        buildTeacherCredentialsMessage({
+                          name: teacherCreds.name,
+                          phone: teacherCreds.phone,
+                          password: teacherCreds.password,
+                          coursesText: teacherCreds.coursesText || "Assigned Courses",
+                        })
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-sans text-[11px] font-bold bg-[#16a34a] hover:bg-[#15803d] text-white px-2.5 py-1 rounded-lg"
+                    >
+                      <MessageCircle className="w-3 h-3" />
+                      <span>WhatsApp</span>
+                    </a>
                   </div>
                   <div>Name: {teacherCreds.name}</div>
                   <div>Mobile: {teacherCreds.phone}</div>
@@ -2086,6 +2356,18 @@ export default function AdminDashboardPage() {
                       </div>
 
                       <div className="flex items-center gap-2 flex-shrink-0">
+                        <a
+                          href={buildWhatsAppUrl(
+                            t.phone,
+                            `Namaste ${t.name}, please check SRS Faculty Portal updates at https://srscomputerinstitute.in/teacher/login`
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100"
+                          title="Message Faculty on WhatsApp"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                        </a>
                         <button
                           type="button"
                           onClick={() => handleResetTeacherPassword(t)}
@@ -2359,58 +2641,183 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* TAB 4: ENQUIRIES */}
+        {/* TAB 4: ENQUIRIES CRM & FOLLOW-UP */}
         {activeTab === "enquiries" && (
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm print:hidden">
-            <h2 className="font-heading font-extrabold text-lg text-[#0a1128] mb-1">
-              Recent Admission Enquiries
-            </h2>
-            <p className="text-xs text-[#64748b] mb-6">
-              Captured from website Admission & Free Demo enquiry forms
-            </p>
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm print:hidden space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="font-heading font-extrabold text-lg text-[#0a1128] mb-1">
+                  Admission Enquiry CRM & Follow-Up Tracker
+                </h2>
+                <p className="text-xs text-[#64748b]">
+                  Track leads from New → Called → Demo Scheduled → Admitted with 1-click free WhatsApp follow-up
+                </p>
+              </div>
 
-            {enquiries.length === 0 ? (
+              <select
+                aria-label="Filter enquiries by lead status"
+                value={enquiryStatusFilter}
+                onChange={(e) => setEnquiryStatusFilter(e.target.value)}
+                className="px-3 py-2 rounded-xl border border-[#cbd5e1] text-xs font-bold bg-white"
+              >
+                <option value="ALL">All Leads ({enquiries.length})</option>
+                <option value="NEW">New</option>
+                <option value="CALLED">Called</option>
+                <option value="DEMO_SCHEDULED">Demo Scheduled</option>
+                <option value="ADMITTED">Admitted</option>
+                <option value="CLOSED">Closed</option>
+              </select>
+            </div>
+
+            {enquiryFeedback.type !== "idle" && (
+              <div
+                className={`p-3 rounded-xl text-xs font-semibold ${
+                  enquiryFeedback.type === "success"
+                    ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
+                    : "bg-red-50 border border-red-200 text-red-700"
+                }`}
+              >
+                {enquiryFeedback.message}
+              </div>
+            )}
+
+            {filteredEnquiries.length === 0 ? (
               <p className="text-xs text-[#64748b] py-10 text-center">
-                No admission enquiries captured yet.
+                No admission enquiries found for this filter.
               </p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[#e2e8f0] text-[#64748b] font-bold uppercase tracking-wider">
-                      <th className="py-3 px-2">Student Name</th>
-                      <th className="py-3 px-2">Phone</th>
-                      <th className="py-3 px-2">Course</th>
-                      <th className="py-3 px-2">Message</th>
-                      <th className="py-3 px-2 text-right">Received</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#f1f5f9]">
-                    {enquiries.map((enq) => (
-                      <tr key={enq.id} className="hover:bg-[#faf9f6]">
-                        <td className="py-3 px-2 font-bold text-[#0a1128]">{enq.fullName}</td>
-                        <td className="py-3 px-2">
+              <div className="space-y-4">
+                {filteredEnquiries.map((enq) => {
+                  const draft = getEnquiryDraft(enq);
+                  return (
+                    <div
+                      key={enq.id}
+                      className="p-4 sm:p-5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] space-y-3"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-bold text-sm text-[#0a1128]">
+                              {enq.fullName}
+                            </span>
+                            <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#fcf9f0] text-[#8c6a0f] border border-[#c59b27]/30">
+                              {enq.course}
+                            </span>
+                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                              {draft.leadStatus}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748b]">
+                            <a
+                              href={`tel:${enq.phone}`}
+                              className="inline-flex items-center gap-1 font-mono font-bold text-[#0a1128] hover:underline"
+                            >
+                              <Phone className="w-3 h-3 text-[#c59b27]" />
+                              {enq.phone}
+                            </a>
+                            <span>•</span>
+                            <span>Received: {new Date(enq.createdAt).toLocaleDateString("en-IN")}</span>
+                            {enq.email && (
+                              <>
+                                <span>•</span>
+                                <span>{enq.email}</span>
+                              </>
+                            )}
+                          </div>
+                          {enq.message && (
+                            <p className="text-xs text-[#475569] italic">
+                              &ldquo;{enq.message}&rdquo;
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+                          <a
+                            href={buildWhatsAppUrl(
+                              enq.phone,
+                              buildEnquiryFollowUpMessage(enq.fullName, enq.course)
+                            )}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            <span>WhatsApp</span>
+                          </a>
                           <a
                             href={`tel:${enq.phone}`}
-                            className="inline-flex items-center gap-1 font-mono font-bold text-[#15803d] hover:underline"
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#cbd5e1] text-[#0a1128] text-xs font-bold hover:border-[#c59b27]"
                           >
-                            <Phone className="w-3 h-3" />
-                            {enq.phone}
+                            <Phone className="w-3.5 h-3.5" />
+                            <span>Call</span>
                           </a>
-                        </td>
-                        <td className="py-3 px-2 font-semibold text-[#8c6a0f]">
-                          {enq.course}
-                        </td>
-                        <td className="py-3 px-2 text-[#475569] max-w-xs truncate">
-                          {enq.message || "—"}
-                        </td>
-                        <td className="py-3 px-2 text-right text-[#64748b]">
-                          {new Date(enq.createdAt).toLocaleDateString("en-IN")}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteEnquiry(enq)}
+                            className="p-2 rounded-xl bg-white border border-[#cbd5e1] text-[#64748b] hover:text-red-600 cursor-pointer"
+                            title="Delete Enquiry"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-[#e2e8f0]">
+                        <select
+                          aria-label={`Lead status for ${enq.fullName}`}
+                          value={draft.leadStatus}
+                          onChange={(e) =>
+                            setEnquiryDrafts((prev) => ({
+                              ...prev,
+                              [enq.id]: { ...draft, leadStatus: e.target.value },
+                            }))
+                          }
+                          className="sm:col-span-3 px-3 py-2 rounded-xl border border-[#cbd5e1] bg-white text-xs font-bold"
+                        >
+                          <option value="NEW">NEW</option>
+                          <option value="CALLED">CALLED</option>
+                          <option value="DEMO_SCHEDULED">DEMO SCHEDULED</option>
+                          <option value="ADMITTED">ADMITTED</option>
+                          <option value="CLOSED">CLOSED</option>
+                        </select>
+
+                        <input
+                          type="date"
+                          aria-label={`Follow-up date for ${enq.fullName}`}
+                          value={draft.followUpDate}
+                          onChange={(e) =>
+                            setEnquiryDrafts((prev) => ({
+                              ...prev,
+                              [enq.id]: { ...draft, followUpDate: e.target.value },
+                            }))
+                          }
+                          className="sm:col-span-3 px-3 py-2 rounded-xl border border-[#cbd5e1] bg-white text-xs"
+                        />
+
+                        <input
+                          type="text"
+                          value={draft.counselorNote}
+                          onChange={(e) =>
+                            setEnquiryDrafts((prev) => ({
+                              ...prev,
+                              [enq.id]: { ...draft, counselorNote: e.target.value },
+                            }))
+                          }
+                          placeholder="Counselor follow-up notes..."
+                          className="sm:col-span-4 px-3 py-2 rounded-xl border border-[#cbd5e1] bg-white text-xs"
+                        />
+
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateEnquiry(enq)}
+                          className="sm:col-span-2 btn-primary py-2 px-3 text-xs justify-center"
+                        >
+                          Save CRM
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

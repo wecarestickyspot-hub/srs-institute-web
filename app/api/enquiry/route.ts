@@ -1,29 +1,77 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { Resend } from "resend";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rateCheck = checkRateLimit(`enquiry:${ip}`, 5, 15 * 60 * 1000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Too many requests. Please wait ${rateCheck.retryAfterSec} seconds or call +91 9057683380.`,
+        },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
-    const { fullName, phone, email, age, course, message } = body;
+    const { fullName, phone, email, age, course, message, website, submittedDelayMs } = body;
+
+    // Bot & automated spam traps (honeypot filled or instant programmatic submission)
+    if (typeof website === "string" && website.trim().length > 0) {
+      return NextResponse.json(
+        { success: false, message: "Invalid form submission detected." },
+        { status: 400 }
+      );
+    }
+    if (typeof submittedDelayMs === "number" && submittedDelayMs >= 0 && submittedDelayMs < 1200) {
+      return NextResponse.json(
+        { success: false, message: "Please take a moment to review your details before submitting." },
+        { status: 400 }
+      );
+    }
 
     const trimmedName = typeof fullName === "string" ? fullName.trim() : "";
     const trimmedPhone = typeof phone === "string" ? phone.trim() : "";
     const trimmedCourse = typeof course === "string" ? course.trim() : "";
 
-    if (!trimmedName || !trimmedPhone || !trimmedCourse) {
+    if (!trimmedName || trimmedName.length > 100 || !trimmedPhone || !trimmedCourse) {
       return NextResponse.json(
         { success: false, message: "Please provide your Full Name, Phone Number, and Course." },
         { status: 400 }
       );
     }
 
-    // Clean phone number: remove non-digit characters except leading +
+    // Clean phone number: extract digits and verify realistic Indian/standard mobile length
+    const digitsOnly = trimmedPhone.replace(/\D/g, "");
     const cleanPhone = trimmedPhone.replace(/[^\d+]/g, "");
-    if (cleanPhone.length < 10) {
+    if (digitsOnly.length < 10 || digitsOnly.length > 13 || cleanPhone.length < 10) {
       return NextResponse.json(
         { success: false, message: "Please enter a valid 10-digit mobile number." },
         { status: 400 }
+      );
+    }
+
+    // Prevent duplicate spam enquiries from the same phone & course within 10 minutes
+    const recentWindow = new Date(Date.now() - 10 * 60 * 1000);
+    const recentDuplicate = await prisma.enquiry.findFirst({
+      where: {
+        phone: cleanPhone,
+        course: trimmedCourse,
+        createdAt: { gte: recentWindow },
+      },
+      select: { id: true },
+    });
+    if (recentDuplicate) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Your enquiry for this course was already received recently. Our counselor will call you soon.",
+        },
+        { status: 429 }
       );
     }
 

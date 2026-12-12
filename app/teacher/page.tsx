@@ -133,9 +133,15 @@ export default function TeacherPortalPage() {
     text: string;
   }>({ type: "idle", text: "" });
 
-  // Student filters
+  // Student filters & bulk register controls
   const [studentSearch, setStudentSearch] = useState("");
   const [courseFilter, setCourseFilter] = useState("ALL");
+  const [batchFilter, setBatchFilter] = useState("ALL");
+  const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
+  const [exportMonth, setExportMonth] = useState(() =>
+    new Date().toISOString().slice(0, 7)
+  );
+  const [bulkMarking, setBulkMarking] = useState(false);
 
   // Project Form
   const [projForm, setProjForm] = useState({
@@ -242,6 +248,33 @@ export default function TeacherPortalPage() {
       text: json.message,
     });
     if (json.success) await refreshData();
+  };
+
+  const handleBulkMarkAttendance = async (
+    targetIds: string[],
+    status: "PRESENT" | "ABSENT"
+  ) => {
+    if (targetIds.length === 0) return;
+    setBulkMarking(true);
+    setFeedbackBanner({ type: "idle", text: "" });
+    try {
+      const res = await fetch("/api/teacher/attendance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentIds: targetIds, status }),
+      });
+      const json = await res.json();
+      setFeedbackBanner({
+        type: json.success ? "success" : "error",
+        text: json.message,
+      });
+      if (json.success) {
+        setSelectedStudentIds([]);
+        await refreshData();
+      }
+    } finally {
+      setBulkMarking(false);
+    }
   };
 
   const handlePublishProject = async (e: React.FormEvent) => {
@@ -443,16 +476,22 @@ export default function TeacherPortalPage() {
   }
 
   const { teacher, dailyPin, students, projects, notes, announcements, todayIST } = data;
+  const availableBatches = Array.from(new Set(students.map((s) => s.batchTiming))).sort();
   const filteredStudents = students.filter((s) => {
     const matchesCourse = courseFilter === "ALL" || s.courseSlug === courseFilter;
+    const matchesBatch = batchFilter === "ALL" || s.batchTiming === batchFilter;
     const q = studentSearch.trim().toLowerCase();
     const matchesSearch =
       !q ||
       s.fullName.toLowerCase().includes(q) ||
       s.rollNo.toLowerCase().includes(q) ||
       s.phone.includes(q);
-    return matchesCourse && matchesSearch;
+    return matchesCourse && matchesBatch && matchesSearch;
   });
+  const filteredStudentIds = filteredStudents.map((s) => s.id);
+  const allFilteredSelected =
+    filteredStudentIds.length > 0 &&
+    filteredStudentIds.every((id) => selectedStudentIds.includes(id));
 
   const pendingReviewsCount = projects.reduce(
     (acc, p) => acc + p.submissions.filter((sub) => sub.status === "SUBMITTED").length,
@@ -606,14 +645,35 @@ export default function TeacherPortalPage() {
 
               <div className="flex flex-wrap items-center gap-2">
                 <select
+                  aria-label="Filter students by course"
                   value={courseFilter}
-                  onChange={(e) => setCourseFilter(e.target.value)}
+                  onChange={(e) => {
+                    setCourseFilter(e.target.value);
+                    setSelectedStudentIds([]);
+                  }}
                   className="px-3 py-2 text-xs font-semibold rounded-xl border border-[#cbd5e1] bg-white"
                 >
                   <option value="ALL">All My Courses</option>
                   {teacher.assignedCourses.map((c) => (
                     <option key={c.slug} value={c.slug}>
                       {c.name}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  aria-label="Filter students by batch"
+                  value={batchFilter}
+                  onChange={(e) => {
+                    setBatchFilter(e.target.value);
+                    setSelectedStudentIds([]);
+                  }}
+                  className="px-3 py-2 text-xs font-semibold rounded-xl border border-[#cbd5e1] bg-white"
+                >
+                  <option value="ALL">All Batches</option>
+                  {availableBatches.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
                     </option>
                   ))}
                 </select>
@@ -625,11 +685,83 @@ export default function TeacherPortalPage() {
                     value={studentSearch}
                     onChange={(e) => setStudentSearch(e.target.value)}
                     placeholder="Search student..."
-                    className="pl-8 pr-3 py-2 text-xs rounded-xl border border-[#cbd5e1] w-44 outline-none focus:border-[#c59b27]"
+                    className="pl-8 pr-3 py-2 text-xs rounded-xl border border-[#cbd5e1] w-40 outline-none focus:border-[#c59b27]"
                   />
+                </div>
+
+                <div className="flex items-center gap-1.5 bg-[#faf9f6] border border-[#cbd5e1] rounded-xl px-2 py-1">
+                  <input
+                    type="month"
+                    aria-label="Attendance export month"
+                    value={exportMonth}
+                    onChange={(e) => setExportMonth(e.target.value)}
+                    className="text-xs bg-transparent outline-none text-[#0a1128]"
+                  />
+                  <a
+                    href={`/api/teacher/attendance/export?month=${encodeURIComponent(
+                      exportMonth
+                    )}&course=${encodeURIComponent(courseFilter)}&batch=${encodeURIComponent(
+                      batchFilter
+                    )}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0a1128] text-white text-[11px] font-bold hover:bg-[#1e293b]"
+                    title="Download Monthly Attendance Register (Excel/CSV)"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Export CSV</span>
+                  </a>
                 </div>
               </div>
             </div>
+
+            {filteredStudents.length > 0 && (
+              <div className="p-3.5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] flex flex-wrap items-center justify-between gap-3">
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-[#0a1128] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allFilteredSelected}
+                    onChange={(e) =>
+                      setSelectedStudentIds(e.target.checked ? filteredStudentIds : [])
+                    }
+                  />
+                  <span>
+                    Select All Filtered ({selectedStudentIds.length}/{filteredStudents.length})
+                  </span>
+                </label>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={bulkMarking}
+                    onClick={() =>
+                      handleBulkMarkAttendance(
+                        selectedStudentIds.length > 0 ? selectedStudentIds : filteredStudentIds,
+                        "PRESENT"
+                      )
+                    }
+                    className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    {selectedStudentIds.length > 0
+                      ? `Mark Selected (${selectedStudentIds.length}) Present`
+                      : `Mark All Filtered (${filteredStudents.length}) Present`}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={bulkMarking}
+                    onClick={() =>
+                      handleBulkMarkAttendance(
+                        selectedStudentIds.length > 0 ? selectedStudentIds : filteredStudentIds,
+                        "ABSENT"
+                      )
+                    }
+                    className="px-3.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    {selectedStudentIds.length > 0
+                      ? `Mark Selected (${selectedStudentIds.length}) Absent`
+                      : `Mark All Filtered (${filteredStudents.length}) Absent`}
+                  </button>
+                </div>
+              </div>
+            )}
 
             {filteredStudents.length === 0 ? (
               <div className="py-12 text-center bg-[#faf9f6] rounded-2xl border border-dashed border-[#cbd5e1]">
@@ -646,28 +778,43 @@ export default function TeacherPortalPage() {
                     key={stu.id}
                     className="p-4 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] font-extrabold text-[#8c6a0f] bg-[#fcf9f0] px-2 py-0.5 rounded border border-[#c59b27]/30">
-                          {stu.rollNo}
-                        </span>
-                        <span className="font-bold text-sm text-[#0a1128]">{stu.fullName}</span>
-                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
-                          {stu.status}
-                        </span>
+                    <div className="flex items-start gap-3">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${stu.fullName}`}
+                        checked={selectedStudentIds.includes(stu.id)}
+                        onChange={(e) =>
+                          setSelectedStudentIds((prev) =>
+                            e.target.checked
+                              ? [...prev, stu.id]
+                              : prev.filter((id) => id !== stu.id)
+                          )
+                        }
+                        className="mt-1.5"
+                      />
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-[11px] font-extrabold text-[#8c6a0f] bg-[#fcf9f0] px-2 py-0.5 rounded border border-[#c59b27]/30">
+                            {stu.rollNo}
+                          </span>
+                          <span className="font-bold text-sm text-[#0a1128]">{stu.fullName}</span>
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                            {stu.status}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#475569]">
+                          <strong>{stu.courseName}</strong> · {stu.batchTiming}
+                        </p>
+                        <p className="text-[11px] text-[#64748b] flex flex-wrap items-center gap-3">
+                          <span>Mobile: {stu.phone}</span>
+                          <span>•</span>
+                          <span>Joined: {stu.admissionDate}</span>
+                          <span>•</span>
+                          <span>
+                            Attendance: <strong>{stu.attendancePercent}%</strong> ({stu.presentCount} days)
+                          </span>
+                        </p>
                       </div>
-                      <p className="text-xs text-[#475569]">
-                        <strong>{stu.courseName}</strong> · {stu.batchTiming}
-                      </p>
-                      <p className="text-[11px] text-[#64748b] flex flex-wrap items-center gap-3">
-                        <span>Mobile: {stu.phone}</span>
-                        <span>•</span>
-                        <span>Joined: {stu.admissionDate}</span>
-                        <span>•</span>
-                        <span>
-                          Attendance: <strong>{stu.attendancePercent}%</strong> ({stu.presentCount} days)
-                        </span>
-                      </p>
                     </div>
 
                     <div className="flex items-center gap-2 flex-shrink-0">

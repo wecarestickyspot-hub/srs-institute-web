@@ -1,9 +1,6 @@
 import { coursesData } from "@/data/courses";
 
-export const EXTRA_COURSES = [
-  { slug: "python-programming", name: "Python Programming" },
-  { slug: "rscit-computer-course", name: "RSCIT Computer Course" },
-];
+export const EXTRA_COURSES: { slug: string; name: string }[] = [];
 
 export const ALL_COURSE_OPTIONS = [
   ...coursesData.map((c) => ({ slug: c.slug, name: c.name })),

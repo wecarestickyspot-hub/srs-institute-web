@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { authenticateTeacher } from "@/lib/portal-auth";
 import { resolveCourse } from "@/lib/courses-helper";
 import { getTodayIST } from "@/lib/session";
+import { sendPushToCourseStudents } from "@/lib/push";
 
 export async function POST(req: Request) {
   try {
@@ -68,6 +69,13 @@ export async function POST(req: Request) {
         uploadedById: teacher.id,
         uploaderName: teacher.name,
       },
+    });
+
+    void sendPushToCourseStudents(note.courseSlug, {
+      title: `New Daily Notes: ${note.courseName}`,
+      body: note.topic ? `${note.title} — ${note.topic}` : note.title,
+      url: "/student",
+      tag: `srs-note-${note.courseSlug}`,
     });
 
     return NextResponse.json({

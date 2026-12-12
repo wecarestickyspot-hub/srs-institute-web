@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authenticateTeacher } from "@/lib/portal-auth";
+import { sendPushToStudent } from "@/lib/push";
 
 export async function PATCH(
   req: Request,
@@ -58,6 +59,13 @@ export async function PATCH(
         status,
         teacherFeedback,
       },
+    });
+
+    void sendPushToStudent(submission.student.id, {
+      title: `Project Review: ${status}`,
+      body: teacherFeedback || `Faculty reviewed your project submission (${status}).`,
+      url: "/student",
+      tag: `srs-submission-${submission.id}`,
     });
 
     return NextResponse.json({

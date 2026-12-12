@@ -43,7 +43,7 @@ export async function GET(request: Request) {
       }),
       prisma.enquiry.findMany({
         orderBy: { createdAt: "desc" },
-        take: 50,
+        take: 100,
       }),
       prisma.certificate.count(),
       prisma.enquiry.count(),

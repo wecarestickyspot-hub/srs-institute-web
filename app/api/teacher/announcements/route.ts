@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authenticateTeacher } from "@/lib/portal-auth";
 import { resolveCourse } from "@/lib/courses-helper";
+import { sendPushToCourseStudents } from "@/lib/push";
 
 export async function POST(req: Request) {
   try {
@@ -40,6 +41,13 @@ export async function POST(req: Request) {
         message,
         authorName: teacher.name,
       },
+    });
+
+    void sendPushToCourseStudents(announcement.courseSlug, {
+      title: `${announcement.courseName} Notice`,
+      body: announcement.message.slice(0, 120),
+      url: "/student",
+      tag: `srs-notice-${announcement.courseSlug}`,
     });
 
     return NextResponse.json({

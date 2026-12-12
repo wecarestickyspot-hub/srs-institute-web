@@ -20,15 +20,21 @@ model Certificate {
 
 // Public admission & demo enquiries
 model Enquiry {
-  id          String   @id @default(cuid())
-  fullName    String
-  phone       String
-  email       String?
-  age         Int?
-  course      String
-  message     String?
-  emailFailed Boolean  @default(false)
-  createdAt   DateTime @default(now())
+  id            String   @id @default(cuid())
+  fullName      String
+  phone         String
+  email         String?
+  age           Int?
+  course        String
+  message       String?
+  emailFailed   Boolean  @default(false)
+  leadStatus    String   @default("NEW") // NEW | CALLED | DEMO_SCHEDULED | ADMITTED | CLOSED
+  followUpDate  String?  // Optional IST "YYYY-MM-DD" follow-up reminder
+  counselorNote String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+
+  @@index([leadStatus])
 }
 
 // Institute Teachers / Faculty (Created by Admin; private teacher portal)
@@ -190,4 +196,20 @@ model CourseAnnouncement {
   createdAt  DateTime @default(now())
 
   @@index([courseSlug])
+}
+
+// Web Push Notification Subscriptions (Authenticated Students & Teachers)
+model PushSubscription {
+  id         String   @id @default(cuid())
+  endpoint   String   @unique
+  p256dh     String
+  auth       String
+  role       String   // "STUDENT" | "TEACHER"
+  userId     String
+  courseSlug String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([role, courseSlug])
+  @@index([role, userId])
 }

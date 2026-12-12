@@ -140,7 +140,7 @@ export default function AboutPage() {
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-[#64748b]">Google Rating:</span>
-                    <span className="font-bold text-[#0a1128]">5.0 ★ (120+ Reviews)</span>
+                    <span className="font-bold text-[#0a1128]">4.9 ★ (120+ Reviews)</span>
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-[#64748b]">Campus Location:</span>

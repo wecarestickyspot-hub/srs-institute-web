@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { coursesData } from "@/data/courses";
 import {
   GraduationCap,
@@ -25,7 +25,13 @@ export default function AdmissionSection({
     age: "",
     course: defaultCourse || "",
     message: "",
+    website: "",
   });
+  const loadedAtRef = useRef<number>(0);
+
+  useEffect(() => {
+    loadedAtRef.current = Date.now();
+  }, []);
 
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<{
@@ -71,7 +77,10 @@ export default function AdmissionSection({
       const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          submittedDelayMs: loadedAtRef.current ? Date.now() - loadedAtRef.current : 5000,
+        }),
       });
 
       const data = await res.json();
@@ -89,6 +98,7 @@ export default function AdmissionSection({
           age: "",
           course: defaultCourse || "",
           message: "",
+          website: "",
         });
       } else {
         setStatus({
@@ -162,6 +172,19 @@ export default function AdmissionSection({
 
           {/* The Form */}
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Invisible honeypot field against automated spam bots */}
+            <div className="hidden" aria-hidden="true">
+              <label htmlFor="websiteField">Website</label>
+              <input
+                id="websiteField"
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={formData.website}
+                onChange={handleChange}
+              />
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {/* Full Name */}
               <div>

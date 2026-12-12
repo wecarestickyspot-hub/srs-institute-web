@@ -73,7 +73,7 @@ export default function Hero() {
                 href="/courses"
                 className="btn-secondary w-full sm:w-auto text-sm font-bold py-3.5 px-6"
               >
-                <span>Explore All 18 Courses</span>
+                <span>Explore All 19 Courses</span>
                 <ArrowRight className="w-4 h-4 text-[#8c6a0f]" />
               </Link>
 

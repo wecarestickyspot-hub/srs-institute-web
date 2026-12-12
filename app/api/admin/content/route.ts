@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminSessionFromRequest, getTodayIST } from "@/lib/session";
 import { resolveCourse } from "@/lib/courses-helper";
+import { sendPushToCourseStudents } from "@/lib/push";
 
 export async function GET(req: Request) {
   try {
@@ -114,6 +115,13 @@ export async function POST(req: Request) {
         },
       });
 
+      void sendPushToCourseStudents(note.courseSlug, {
+        title: `New Daily Notes: ${note.courseName}`,
+        body: note.topic ? `${note.title} — ${note.topic}` : note.title,
+        url: "/student",
+        tag: `srs-note-${note.courseSlug}`,
+      });
+
       return NextResponse.json({
         success: true,
         message: `Daily note "${note.title}" uploaded for ${note.courseName}!`,
@@ -164,6 +172,13 @@ export async function POST(req: Request) {
         },
       });
 
+      void sendPushToCourseStudents(project.courseSlug, {
+        title: `New Project: ${project.courseName}`,
+        body: project.title,
+        url: "/student",
+        tag: `srs-project-${project.courseSlug}`,
+      });
+
       return NextResponse.json({
         success: true,
         message: `Project "${project.title}" published for ${project.courseName}!`,
@@ -187,6 +202,13 @@ export async function POST(req: Request) {
           message,
           authorName: "SRS Institute Admin",
         },
+      });
+
+      void sendPushToCourseStudents(announcement.courseSlug, {
+        title: `${announcement.courseName} Notice`,
+        body: announcement.message.slice(0, 120),
+        url: "/student",
+        tag: `srs-notice-${announcement.courseSlug}`,
       });
 
       return NextResponse.json({
