@@ -1,7 +1,15 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authenticateTeacher } from "@/lib/portal-auth";
-import { getTodayIST, isDailyPinCurrentlyActive } from "@/lib/session";
+import { getTodayIST } from "@/lib/session";
+import {
+  DEFAULT_CAMPUS_LAT,
+  DEFAULT_CAMPUS_LNG,
+  DEFAULT_CAMPUS_RADIUS_METERS,
+  DEFAULT_CLOSE_HOUR_IST,
+  DEFAULT_OPEN_HOUR_IST,
+  getCampusScheduleStatusIST,
+} from "@/lib/geo";
 import { ALL_COURSE_OPTIONS } from "@/lib/courses-helper";
 
 export async function GET(req: Request) {
@@ -17,7 +25,7 @@ export async function GET(req: Request) {
     const todayIST = getTodayIST();
     const courseFilter = teacher.assignedCourses;
 
-    const [students, projects, notes, announcements, dailyPin] = await Promise.all([
+    const [students, projects, notes, announcements, campusConfig] = await Promise.all([
       // Strict Faculty Isolation: ONLY students explicitly assigned to this teacher
       prisma.student.findMany({
         where: { teacherId: teacher.id },
@@ -89,7 +97,20 @@ export async function GET(req: Request) {
         orderBy: { createdAt: "desc" },
         take: 30,
       }),
-      prisma.dailyAttendancePin.findUnique({ where: { date: todayIST } }),
+      prisma.campusAttendanceConfig.upsert({
+        where: { id: "default" },
+        update: {},
+        create: {
+          id: "default",
+          isEnabled: true,
+          latitude: DEFAULT_CAMPUS_LAT,
+          longitude: DEFAULT_CAMPUS_LNG,
+          radiusMeters: DEFAULT_CAMPUS_RADIUS_METERS,
+          openHourIST: DEFAULT_OPEN_HOUR_IST,
+          closeHourIST: DEFAULT_CLOSE_HOUR_IST,
+          allowSunday: false,
+        },
+      }),
     ]);
 
     const formattedStudents = students.map((s) => {
@@ -119,6 +140,8 @@ export async function GET(req: Request) {
       teacher.assignedCourses.includes(c.slug)
     );
 
+    const schedule = getCampusScheduleStatusIST(campusConfig);
+
     const response = NextResponse.json({
       success: true,
       todayIST,
@@ -129,14 +152,12 @@ export async function GET(req: Request) {
         designation: teacher.designation,
         assignedCourses: assignedCourseObjects,
       },
-      dailyPin:
-        dailyPin && isDailyPinCurrentlyActive(dailyPin)
-          ? {
-              pinCode: dailyPin.pinCode,
-              isActive: true,
-              expiresAt: dailyPin.expiresAt,
-            }
-          : { pinCode: null, isActive: false, expiresAt: null },
+      campusAttendance: {
+        isEnabled: campusConfig.isEnabled,
+        scheduleOpen: schedule.open,
+        scheduleReason: schedule.reason,
+        radiusMeters: campusConfig.radiusMeters,
+      },
       students: formattedStudents,
       projects,
       notes,

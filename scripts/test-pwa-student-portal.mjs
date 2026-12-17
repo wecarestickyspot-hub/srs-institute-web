@@ -16,7 +16,8 @@ function extractCookie(setCookieHeaders, name) {
 async function runTests() {
   const createdStudentIds = [];
   const createdCertIds = [];
-  let createdTodayPin = false;
+  let originalCampusConfig = null;
+  let createdCampusConfig = false;
 
   try {
     console.log("🔍 1. Testing PWA Manifest, Icons, Service Worker & Privacy Headers...");
@@ -119,30 +120,32 @@ async function runTests() {
       throw new Error("Password is not securely salted & hashed in database!");
     }
 
-    console.log("📌 4. Generating Today's Classroom PIN...");
-    const todayIST = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Kolkata",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(new Date());
-    const existingPinBefore = await prisma.dailyAttendancePin.findUnique({
-      where: { date: todayIST },
+    console.log("📍 4. Configuring Campus GPS Attendance Window for Automated Check...");
+    originalCampusConfig = await prisma.campusAttendanceConfig.findUnique({
+      where: { id: "default" },
     });
+    if (!originalCampusConfig) createdCampusConfig = true;
 
-    const pinRes = await fetch(`${BASE_URL}/api/admin/attendance`, {
+    const gpsCfgRes = await fetch(`${BASE_URL}/api/admin/attendance`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Cookie: adminCookie },
-      body: JSON.stringify({ action: "generate_pin" }),
+      body: JSON.stringify({
+        action: "update_gps_config",
+        isEnabled: true,
+        latitude: 27.610538,
+        longitude: 75.139902,
+        radiusMeters: 120,
+        openHourIST: 0,
+        closeHourIST: 24,
+        allowSunday: true,
+      }),
     });
-    const pinJson = await pinRes.json();
-    if (!pinJson.success || !/^\d{4}$/.test(pinJson.dailyPin?.pinCode)) {
-      throw new Error("Failed to generate 4-digit daily PIN");
+    const gpsCfgJson = await gpsCfgRes.json();
+    if (!gpsCfgJson.success || !gpsCfgJson.campusConfig?.isEnabled) {
+      throw new Error("Failed to configure Campus GPS attendance settings");
     }
-    if (!existingPinBefore) createdTodayPin = true;
-    const todayPin = pinJson.dailyPin.pinCode;
 
-    console.log("📱 5. Testing Student A Mobile+Password Login & Attendance Flow...");
+    console.log("📱 5. Testing Student A Mobile+Password Login & Campus GPS Attendance Flow...");
     const stuLoginRes = await fetch(`${BASE_URL}/api/student/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -160,55 +163,55 @@ async function runTests() {
       throw new Error(`SECURITY FAIL: Student accessed admin API (${crossRoleRes.status})`);
     }
 
-    // Wrong PIN check
-    const wrongPin = todayPin === "9999" ? "1111" : "9999";
-    const wrongAttRes = await fetch(`${BASE_URL}/api/student/attendance`, {
+    // Outside campus check (~5km away MUST be blocked with 403)
+    const farAttRes = await fetch(`${BASE_URL}/api/student/attendance`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Cookie: stuACookie },
-      body: JSON.stringify({ pin: wrongPin }),
+      body: JSON.stringify({ latitude: 27.655, longitude: 75.1399 }),
     });
-    if (wrongAttRes.status !== 400) {
-      throw new Error(`Expected 400 for wrong PIN, got ${wrongAttRes.status}`);
+    if (farAttRes.status !== 403) {
+      throw new Error(`Expected 403 when outside campus radius, got ${farAttRes.status}`);
     }
 
-    // Correct PIN check
+    // Inside campus check (~10m from SRS Sakpura Mohlla campus -> 200 PRESENT)
     const goodAttRes = await fetch(`${BASE_URL}/api/student/attendance`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Cookie: stuACookie },
-      body: JSON.stringify({ pin: todayPin }),
+      body: JSON.stringify({ latitude: 27.6106, longitude: 75.1399 }),
     });
     if (goodAttRes.status !== 200) {
-      throw new Error(`Expected 200 for valid PIN attendance, got ${goodAttRes.status}`);
+      throw new Error(`Expected 200 for in-campus GPS attendance, got ${goodAttRes.status}`);
     }
 
     // Duplicate attendance same day check
     const dupAttRes = await fetch(`${BASE_URL}/api/student/attendance`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Cookie: stuACookie },
-      body: JSON.stringify({ pin: todayPin }),
+      body: JSON.stringify({ latitude: 27.6106, longitude: 75.1399 }),
     });
     if (dupAttRes.status !== 409) {
       throw new Error(`Expected 409 duplicate rejection, got ${dupAttRes.status}`);
     }
 
-    // Expired PIN auto-pause check using Student B
+    // Paused GPS check using Student B
     const stuBLoginRes = await fetch(`${BASE_URL}/api/student/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ phone: phoneB, password: passB }),
     });
     const stuBCookie = extractCookie(stuBLoginRes.headers.getSetCookie(), "srs_student_session");
-    await prisma.dailyAttendancePin.update({
-      where: { date: todayIST },
-      data: { expiresAt: new Date(Date.now() - 60_000), isActive: true },
+    await fetch(`${BASE_URL}/api/admin/attendance`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: adminCookie },
+      body: JSON.stringify({ action: "update_gps_config", isEnabled: false }),
     });
-    const expiredAttRes = await fetch(`${BASE_URL}/api/student/attendance`, {
+    const pausedAttRes = await fetch(`${BASE_URL}/api/student/attendance`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Cookie: stuBCookie },
-      body: JSON.stringify({ pin: todayPin }),
+      body: JSON.stringify({ latitude: 27.6106, longitude: 75.1399 }),
     });
-    if (expiredAttRes.status !== 400) {
-      throw new Error(`Expired PIN was not auto-paused! Got status ${expiredAttRes.status}`);
+    if (pausedAttRes.status !== 403) {
+      throw new Error(`Paused GPS attendance was not blocked! Got status ${pausedAttRes.status}`);
     }
 
     console.log("🛡️ 6. Testing Strict IDOR & Cookie Tampering Isolation...");
@@ -285,18 +288,7 @@ async function runTests() {
       throw new Error("Public /api/verify failed to verify newly generated certificate!");
     }
 
-    // Restore original PIN if existed before test
-    if (existingPinBefore) {
-      await prisma.dailyAttendancePin.update({
-        where: { date: todayIST },
-        data: {
-          pinCode: existingPinBefore.pinCode,
-          isActive: existingPinBefore.isActive,
-        },
-      });
-    }
-
-    console.log("\n✅ ALL PWA, SECURITY, ATTENDANCE, IDOR & 1-CLICK CERTIFICATE TESTS PASSED!");
+    console.log("\n✅ ALL PWA, SECURITY, CAMPUS GPS ATTENDANCE, IDOR & 1-CLICK CERTIFICATE TESTS PASSED!");
   } finally {
     if (createdCertIds.length > 0) {
       await prisma.certificate.deleteMany({ where: { certId: { in: createdCertIds } } });
@@ -304,14 +296,42 @@ async function runTests() {
     if (createdStudentIds.length > 0) {
       await prisma.student.deleteMany({ where: { id: { in: createdStudentIds } } });
     }
-    if (createdTodayPin) {
-      const todayIST = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Kolkata",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      }).format(new Date());
-      await prisma.dailyAttendancePin.deleteMany({ where: { date: todayIST } });
+    if (originalCampusConfig) {
+      await prisma.campusAttendanceConfig.update({
+        where: { id: "default" },
+        data: {
+          isEnabled: originalCampusConfig.isEnabled,
+          latitude: originalCampusConfig.latitude,
+          longitude: originalCampusConfig.longitude,
+          radiusMeters: originalCampusConfig.radiusMeters,
+          openHourIST: originalCampusConfig.openHourIST,
+          closeHourIST: originalCampusConfig.closeHourIST,
+          allowSunday: originalCampusConfig.allowSunday,
+        },
+      });
+    } else if (createdCampusConfig) {
+      await prisma.campusAttendanceConfig.upsert({
+        where: { id: "default" },
+        update: {
+          isEnabled: true,
+          latitude: 27.610538,
+          longitude: 75.139902,
+          radiusMeters: 120,
+          openHourIST: 9,
+          closeHourIST: 19,
+          allowSunday: false,
+        },
+        create: {
+          id: "default",
+          isEnabled: true,
+          latitude: 27.610538,
+          longitude: 75.139902,
+          radiusMeters: 120,
+          openHourIST: 9,
+          closeHourIST: 19,
+          allowSunday: false,
+        },
+      });
     }
     await prisma.$disconnect();
   }

@@ -42,6 +42,7 @@ import {
   Download,
   Trash2,
   MessageCircle,
+  MapPin,
 } from "lucide-react";
 
 interface CertificateItem {
@@ -269,14 +270,29 @@ export default function AdminDashboardPage() {
     null
   );
 
-  // Attendance Tab State
-  const [dailyPin, setDailyPin] = useState<{
-    pinCode: string;
-    isActive: boolean;
-    autoMode?: string;
-    expiresAt?: string | null;
-  } | null>(null);
-  const [pinValidityMode, setPinValidityMode] = useState("COACHING_CLOSE");
+  // Attendance Tab State (Campus GPS Geofence)
+  const [campusConfig, setCampusConfig] = useState<{
+    isEnabled: boolean;
+    latitude: number;
+    longitude: number;
+    radiusMeters: number;
+    openHourIST: number;
+    closeHourIST: number;
+    allowSunday: boolean;
+    scheduleOpen?: boolean;
+    scheduleReason?: string;
+  }>({
+    isEnabled: true,
+    latitude: 27.610538,
+    longitude: 75.139902,
+    radiusMeters: 120,
+    openHourIST: 9,
+    closeHourIST: 19,
+    allowSunday: false,
+    scheduleOpen: true,
+    scheduleReason: "",
+  });
+  const [gpsDetecting, setGpsDetecting] = useState(false);
   const [attendanceRegister, setAttendanceRegister] = useState<AttendanceRegisterRow[]>([]);
   const [attendanceMsg, setAttendanceMsg] = useState("");
   const [attCourseFilter, setAttCourseFilter] = useState("ALL");
@@ -360,7 +376,7 @@ export default function AdminDashboardPage() {
           setStudents(stuJson.students || []);
         }
         if (attJson.success) {
-          setDailyPin(attJson.dailyPin || null);
+          if (attJson.campusConfig) setCampusConfig(attJson.campusConfig);
           setAttendanceRegister(attJson.register || []);
         }
         if (teachJson.success) {
@@ -600,6 +616,40 @@ export default function AdminDashboardPage() {
       setAttendanceMsg(result.message);
       await loadAllData(searchQuery, studentSearch, studentFilter);
     }
+  };
+
+  const handleUseCurrentGpsForCampus = () => {
+    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
+      setAttendanceMsg("Browser geolocation is not supported on this device.");
+      return;
+    }
+    setGpsDetecting(true);
+    setAttendanceMsg("");
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const nextLat = Number(pos.coords.latitude.toFixed(6));
+        const nextLng = Number(pos.coords.longitude.toFixed(6));
+        setCampusConfig((prev) => ({
+          ...prev,
+          latitude: nextLat,
+          longitude: nextLng,
+        }));
+        await handleAttendanceAction({
+          action: "update_gps_config",
+          ...campusConfig,
+          latitude: nextLat,
+          longitude: nextLng,
+        });
+        setGpsDetecting(false);
+      },
+      () => {
+        setGpsDetecting(false);
+        setAttendanceMsg(
+          "Could not access location. Allow Location permission or enter Latitude/Longitude manually."
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
   };
 
   // Manual Certificate Registration
@@ -1630,112 +1680,188 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* TAB 2: DAILY ATTENDANCE & CLASSROOM PIN */}
+        {/* TAB 2: AUTOMATIC CAMPUS GPS ATTENDANCE */}
         {activeTab === "attendance" && (
           <div className="space-y-6 print:hidden">
-            {/* Classroom Daily PIN Banner */}
-            <div className="bg-[#0a1128] text-white rounded-3xl p-6 sm:p-8 border border-[#c59b27]/40 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-widest text-[#dfb743]">
-                  Classroom Anti-Fake Attendance Control · {todayIST}
-                </span>
-                <h2 className="font-heading font-extrabold text-xl sm:text-2xl mt-1">
-                  Today&apos;s Classroom Attendance PIN
-                </h2>
-                <p className="text-xs text-[#cbd5e1] mt-1 max-w-xl">
-                  Generate a 4-digit PIN and share it in the classroom lab. Only logged-in enrolled students who enter today&apos;s active PIN can mark themselves Present.
-                </p>
-                {attendanceMsg && (
-                  <p className="mt-2 text-xs font-bold text-emerald-300">{attendanceMsg}</p>
-                )}
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
-                <div className="px-6 py-4 rounded-2xl bg-white/10 border border-[#c59b27]/40 text-center w-full sm:w-auto">
-                  <span className="block text-[10px] uppercase tracking-widest text-[#cbd5e1]">
-                    {dailyPin?.isActive ? "Active Classroom PIN" : "PIN Status"}
+            {/* Automatic Campus GPS Banner */}
+            <div className="bg-[#0a1128] text-white rounded-3xl p-6 sm:p-8 border border-[#c59b27]/40 shadow-xl space-y-6">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-[#dfb743]">
+                    Zero Daily PIN · Automatic Campus Geofence · {todayIST}
                   </span>
-                  <span className="font-mono font-black text-3xl tracking-[0.25em] text-[#dfb743]">
-                    {dailyPin ? dailyPin.pinCode : "----"}
-                  </span>
-                  <span
-                    className={`block text-[10px] font-bold mt-1 ${
-                      dailyPin?.isActive ? "text-emerald-400" : "text-amber-300"
-                    }`}
-                  >
-                    {dailyPin
-                      ? dailyPin.isActive
-                        ? `OPEN · AUTO-PAUSES ${
-                            dailyPin.expiresAt
-                              ? new Date(dailyPin.expiresAt).toLocaleTimeString("en-IN", {
-                                  timeZone: "Asia/Kolkata",
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })
-                              : "AT 7:00 PM"
-                          }`
-                        : "PAUSED / EXPIRED"
-                      : "NOT GENERATED TODAY"}
-                  </span>
+                  <h2 className="font-heading font-extrabold text-xl sm:text-2xl mt-1">
+                    Campus GPS Auto-Attendance Settings
+                  </h2>
+                  <p className="text-xs text-[#cbd5e1] mt-1 max-w-2xl">
+                    Students tap once inside the institute to mark attendance automatically when within campus radius and coaching hours — no daily PIN generation needed.
+                  </p>
+                  {attendanceMsg && (
+                    <p className="mt-2 text-xs font-bold text-emerald-300">{attendanceMsg}</p>
+                  )}
                 </div>
 
-                <div className="flex flex-col gap-2 w-full sm:w-auto">
-                  <select
-                    aria-label="PIN Auto-Pause Timer"
-                    value={pinValidityMode}
-                    onChange={(e) => setPinValidityMode(e.target.value)}
-                    className="px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-bold outline-none"
+                <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+                  <span
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold ${
+                      campusConfig.scheduleOpen
+                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
+                        : "bg-amber-500/20 text-amber-200 border border-amber-400/30"
+                    }`}
                   >
-                    <option value="COACHING_CLOSE" className="text-[#0a1128]">
-                      Auto-Pause at Coaching Close (7:00 PM)
-                    </option>
-                    <option value="MINUTES_15" className="text-[#0a1128]">
-                      Quick Batch Timer: 15 Minutes
-                    </option>
-                    <option value="MINUTES_30" className="text-[#0a1128]">
-                      Quick Batch Timer: 30 Minutes
-                    </option>
-                    <option value="MINUTES_60" className="text-[#0a1128]">
-                      Quick Batch Timer: 1 Hour
-                    </option>
-                    <option value="MINUTES_120" className="text-[#0a1128]">
-                      Quick Batch Timer: 2 Hours
-                    </option>
-                  </select>
-
+                    {campusConfig.scheduleOpen ? "CHECK-IN OPEN NOW" : "CHECK-IN CLOSED / PAUSED"}
+                  </span>
                   <button
                     type="button"
                     onClick={() =>
                       handleAttendanceAction({
-                        action: "generate_pin",
-                        autoMode: pinValidityMode,
+                        action: "update_gps_config",
+                        isEnabled: !campusConfig.isEnabled,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer"
+                  >
+                    {campusConfig.isEnabled ? (
+                      <>
+                        <PauseCircle className="w-4 h-4 text-amber-300" />
+                        <span>Pause GPS Check-In</span>
+                      </>
+                    ) : (
+                      <>
+                        <PlayCircle className="w-4 h-4 text-emerald-300" />
+                        <span>Enable GPS Check-In</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-white/5 p-4 rounded-2xl border border-white/10">
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-[#cbd5e1] mb-1">
+                    Campus Latitude
+                  </label>
+                  <input
+                    type="number"
+                    step="0.000001"
+                    value={campusConfig.latitude}
+                    onChange={(e) =>
+                      setCampusConfig({ ...campusConfig, latitude: Number(e.target.value) })
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-mono outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-[#cbd5e1] mb-1">
+                    Campus Longitude
+                  </label>
+                  <input
+                    type="number"
+                    step="0.000001"
+                    value={campusConfig.longitude}
+                    onChange={(e) =>
+                      setCampusConfig({ ...campusConfig, longitude: Number(e.target.value) })
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-mono outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-[#cbd5e1] mb-1">
+                    Allowed Campus Radius
+                  </label>
+                  <select
+                    aria-label="Allowed Campus Radius"
+                    value={campusConfig.radiusMeters}
+                    onChange={(e) =>
+                      setCampusConfig({ ...campusConfig, radiusMeters: Number(e.target.value) })
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-bold outline-none"
+                  >
+                    <option value={50} className="text-[#0a1128]">50 Meters (Strict)</option>
+                    <option value={80} className="text-[#0a1128]">80 Meters</option>
+                    <option value={120} className="text-[#0a1128]">120 Meters (Recommended)</option>
+                    <option value={200} className="text-[#0a1128]">200 Meters</option>
+                    <option value={350} className="text-[#0a1128]">350 Meters</option>
+                    <option value={500} className="text-[#0a1128]">500 Meters</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-[#cbd5e1] mb-1">
+                    Open Hour (IST)
+                  </label>
+                  <select
+                    aria-label="Campus Open Hour IST"
+                    value={campusConfig.openHourIST}
+                    onChange={(e) =>
+                      setCampusConfig({ ...campusConfig, openHourIST: Number(e.target.value) })
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-bold outline-none"
+                  >
+                    {[6, 7, 8, 9, 10, 11].map((h) => (
+                      <option key={h} value={h} className="text-[#0a1128]">
+                        {h}:00 AM
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-[#cbd5e1] mb-1">
+                    Close Hour (IST)
+                  </label>
+                  <select
+                    aria-label="Campus Close Hour IST"
+                    value={campusConfig.closeHourIST}
+                    onChange={(e) =>
+                      setCampusConfig({ ...campusConfig, closeHourIST: Number(e.target.value) })
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-bold outline-none"
+                  >
+                    {[16, 17, 18, 19, 20, 21, 22].map((h) => (
+                      <option key={h} value={h} className="text-[#0a1128]">
+                        {h - 12}:00 PM
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <label className="inline-flex items-center gap-2 text-xs text-[#cbd5e1] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={campusConfig.allowSunday}
+                    onChange={(e) =>
+                      setCampusConfig({ ...campusConfig, allowSunday: e.target.checked })
+                    }
+                  />
+                  <span>Allow Sunday Check-In</span>
+                </label>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={gpsDetecting}
+                    onClick={handleUseCurrentGpsForCampus}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer"
+                  >
+                    <MapPin className="w-4 h-4 text-[#dfb743]" />
+                    <span>
+                      {gpsDetecting ? "Reading GPS..." : "Use My Current Location as Campus"}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleAttendanceAction({
+                        action: "update_gps_config",
+                        ...campusConfig,
                       })
                     }
                     className="btn-primary py-2.5 px-5 text-xs uppercase tracking-wider justify-center"
                   >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    <span>{dailyPin ? "Rotate New PIN" : "Generate Today's PIN"}</span>
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Save GPS Settings</span>
                   </button>
-
-                  {dailyPin && (
-                    <button
-                      type="button"
-                      onClick={() => handleAttendanceAction({ action: "toggle_pin" })}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer"
-                    >
-                      {dailyPin.isActive ? (
-                        <>
-                          <PauseCircle className="w-4 h-4 text-amber-300" />
-                          <span>Pause Check-In</span>
-                        </>
-                      ) : (
-                        <>
-                          <PlayCircle className="w-4 h-4 text-emerald-300" />
-                          <span>Resume Check-In</span>
-                        </>
-                      )}
-                    </button>
-                  )}
                 </div>
               </div>
             </div>

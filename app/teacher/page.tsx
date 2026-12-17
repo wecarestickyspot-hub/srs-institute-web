@@ -110,10 +110,11 @@ interface TeacherPortalData {
     designation: string;
     assignedCourses: CourseOption[];
   };
-  dailyPin: {
-    pinCode: string | null;
-    isActive: boolean;
-    expiresAt: string | null;
+  campusAttendance?: {
+    isEnabled: boolean;
+    scheduleOpen: boolean;
+    scheduleReason: string;
+    radiusMeters: number;
   };
   students: TeacherStudent[];
   projects: ProjectItem[];
@@ -475,7 +476,7 @@ export default function TeacherPortalPage() {
     );
   }
 
-  const { teacher, dailyPin, students, projects, notes, announcements, todayIST } = data;
+  const { teacher, campusAttendance, students, projects, notes, announcements, todayIST } = data;
   const availableBatches = Array.from(new Set(students.map((s) => s.batchTiming))).sort();
   const filteredStudents = students.filter((s) => {
     const matchesCourse = courseFilter === "ALL" || s.courseSlug === courseFilter;
@@ -524,14 +525,19 @@ export default function TeacherPortalPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            {dailyPin.isActive && dailyPin.pinCode && (
-              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-xs">
-                <span className="text-emerald-200 font-semibold">Class PIN:</span>
-                <span className="font-mono font-black text-white tracking-widest">
-                  {dailyPin.pinCode}
-                </span>
-              </div>
-            )}
+            <div
+              className={`hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs ${
+                campusAttendance?.scheduleOpen
+                  ? "bg-emerald-500/20 border-emerald-400/30 text-emerald-200"
+                  : "bg-white/10 border-white/20 text-[#cbd5e1]"
+              }`}
+            >
+              <span className="font-semibold">
+                {campusAttendance?.scheduleOpen
+                  ? `GPS Check-In Open (${campusAttendance.radiusMeters}m)`
+                  : "GPS Check-In Closed"}
+              </span>
+            </div>
 
             <button
               type="button"
@@ -606,11 +612,17 @@ export default function TeacherPortalPage() {
               </span>
             ))}
           </div>
-          {dailyPin.isActive && dailyPin.pinCode && (
-            <span className="sm:hidden text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-              Today&apos;s Class PIN: <strong className="font-mono">{dailyPin.pinCode}</strong>
-            </span>
-          )}
+          <span
+            className={`sm:hidden text-xs font-bold px-3 py-1 rounded-full border ${
+              campusAttendance?.scheduleOpen
+                ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+                : "text-slate-700 bg-slate-100 border-slate-200"
+            }`}
+          >
+            {campusAttendance?.scheduleOpen
+              ? `GPS Attendance Open (${campusAttendance.radiusMeters}m)`
+              : "GPS Attendance Closed"}
+          </span>
         </div>
 
         {feedbackBanner.type !== "idle" && (

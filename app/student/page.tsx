@@ -17,10 +17,10 @@ import {
   FolderGit2,
   KeyRound,
   LogOut,
+  MapPin,
   Send,
   ShieldCheck,
   Sparkles,
-  UserCheck,
   XCircle,
 } from "lucide-react";
 import { PwaInstallPrompt } from "@/components/PwaManager";
@@ -108,7 +108,15 @@ interface AnnouncementItem {
 
 interface StudentDashboardData {
   todayIST: string;
-  pinSessionOpen: boolean;
+  campusAttendance?: {
+    isEnabled: boolean;
+    scheduleOpen: boolean;
+    scheduleReason: string;
+    radiusMeters: number;
+    openHourIST: number;
+    closeHourIST: number;
+    allowSunday: boolean;
+  };
   student: StudentProfile;
   courseDetails: CourseInfo | null;
   attendanceStats: {
@@ -144,8 +152,7 @@ export default function StudentPortalPage() {
     text: string;
   }>({ type: "idle", text: "" });
 
-  // Attendance PIN state
-  const [pin, setPin] = useState("");
+  // Campus GPS Attendance state
   const [markingAttendance, setMarkingAttendance] = useState(false);
   const [attendanceMsg, setAttendanceMsg] = useState<{
     type: "idle" | "success" | "error";
@@ -172,12 +179,6 @@ export default function StudentPortalPage() {
       if (json.success) {
         setData(json);
       }
-      if (typeof window !== "undefined") {
-        const qPin = new URLSearchParams(window.location.search).get("pin");
-        if (qPin && /^\d{4}$/.test(qPin)) {
-          setPin((prev) => prev || qPin);
-        }
-      }
     } catch {
       // handled via null data state
     } finally {
@@ -198,12 +199,6 @@ export default function StudentPortalPage() {
         if (!ignore && json.success) {
           setData(json);
         }
-        if (!ignore && typeof window !== "undefined") {
-          const qPin = new URLSearchParams(window.location.search).get("pin");
-          if (qPin && /^\d{4}$/.test(qPin)) {
-            setPin((prev) => prev || qPin);
-          }
-        }
       } catch {
         // handled via null data state
       } finally {
@@ -216,12 +211,11 @@ export default function StudentPortalPage() {
     };
   }, [router]);
 
-  const handleMarkAttendance = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!/^\d{4}$/.test(pin.trim())) {
+  const handleMarkAttendance = async () => {
+    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
       setAttendanceMsg({
         type: "error",
-        text: "Please enter the 4-digit Classroom Attendance PIN shown in class.",
+        text: "GPS Location is not supported in this browser. Please ask your faculty to mark attendance.",
       });
       return;
     }
@@ -230,27 +224,45 @@ export default function StudentPortalPage() {
     setAttendanceMsg({ type: "idle", text: "" });
 
     try {
+      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 12000,
+          maximumAge: 0,
+        });
+      });
+
       const res = await fetch("/api/student/attendance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pin: pin.trim() }),
+        body: JSON.stringify({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          accuracy: position.coords.accuracy,
+        }),
       });
       const result = await res.json();
       if (result.success) {
         setAttendanceMsg({ type: "success", text: result.message });
-        setPin("");
         await loadStudentData();
       } else {
         setAttendanceMsg({
           type: "error",
-          text: result.message || "Could not verify PIN.",
+          text: result.message || "Could not verify campus location.",
         });
       }
-    } catch {
-      setAttendanceMsg({
-        type: "error",
-        text: "Network error. Please try again.",
-      });
+    } catch (err: unknown) {
+      let msg = "Unable to verify location. Please allow GPS Location permission and try again.";
+      if (err && typeof err === "object" && "code" in err) {
+        const code = Number((err as { code: number }).code);
+        if (code === 1) {
+          msg =
+            "Location permission denied. Please allow Location access in your browser site settings for SRS Student App.";
+        } else if (code === 3) {
+          msg = "GPS signal timed out. Move near a window or turn on phone Location (High Accuracy) and retry.";
+        }
+      }
+      setAttendanceMsg({ type: "error", text: msg });
     } finally {
       setMarkingAttendance(false);
     }
@@ -532,7 +544,11 @@ export default function StudentPortalPage() {
                         Verified via{" "}
                         {attendanceStats.todayRecord.markedBy === "ADMIN"
                           ? "Institute Admin"
-                          : "Classroom PIN"}{" "}
+                          : attendanceStats.todayRecord.markedBy === "TEACHER"
+                          ? "Faculty Teacher"
+                          : attendanceStats.todayRecord.markedBy === "STUDENT_GPS"
+                          ? "Campus GPS Check-In"
+                          : "Classroom Check-In"}{" "}
                         at{" "}
                         {new Date(attendanceStats.todayRecord.markedAt).toLocaleTimeString(
                           "en-IN",
@@ -550,12 +566,21 @@ export default function StudentPortalPage() {
                   Your course is marked <strong>{student.status}</strong>. Daily attendance check-in is closed. View your certificate in the Certificate tab!
                 </div>
               ) : (
-                <form onSubmit={handleMarkAttendance} className="space-y-4">
-                  <p className="text-xs sm:text-sm text-[#475569]">
-                    {data.pinSessionOpen
-                      ? "Classroom attendance is OPEN. Enter today's 4-digit PIN displayed by your trainer in class."
-                      : "Wait for your trainer to activate today's 4-digit Classroom PIN in class."}
-                  </p>
+                <div className="space-y-4">
+                  <div className="p-4 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] flex items-start gap-3">
+                    <MapPin className="w-5 h-5 text-[#c59b27] flex-shrink-0 mt-0.5" />
+                    <div className="text-xs sm:text-sm text-[#475569] space-y-1">
+                      <p className="font-bold text-[#0a1128]">
+                        {data.campusAttendance?.scheduleOpen
+                          ? `Automatic Campus Check-In Open (within ${data.campusAttendance.radiusMeters}m of SRS Sikar Campus)`
+                          : data.campusAttendance?.scheduleReason ||
+                            "Campus check-in runs automatically during coaching hours."}
+                      </p>
+                      <p className="text-[11px] text-[#64748b]">
+                        No PIN required — tap the button below inside SRS Computer Institute to automatically verify your campus presence via GPS.
+                      </p>
+                    </div>
+                  </div>
 
                   {attendanceMsg.type === "error" && (
                     <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
@@ -570,28 +595,20 @@ export default function StudentPortalPage() {
                     </div>
                   )}
 
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={4}
-                      value={pin}
-                      onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                      placeholder="Enter 4-digit Class PIN"
-                      aria-label="4-digit Classroom Attendance PIN"
-                      className="form-input font-mono text-lg font-extrabold tracking-[0.4em] text-center sm:max-w-xs"
-                      disabled={markingAttendance}
-                    />
-                    <button
-                      type="submit"
-                      disabled={markingAttendance}
-                      className="btn-primary py-3.5 px-7 font-bold text-xs uppercase tracking-wider justify-center"
-                    >
-                      <UserCheck className="w-4 h-4" />
-                      <span>{markingAttendance ? "Verifying PIN..." : "Mark Present Now"}</span>
-                    </button>
-                  </div>
-                </form>
+                  <button
+                    type="button"
+                    onClick={handleMarkAttendance}
+                    disabled={markingAttendance || data.campusAttendance?.scheduleOpen === false}
+                    className="btn-primary w-full sm:w-auto py-3.5 px-7 font-bold text-xs uppercase tracking-wider justify-center disabled:opacity-50"
+                  >
+                    <MapPin className="w-4 h-4" />
+                    <span>
+                      {markingAttendance
+                        ? "Checking Campus GPS..."
+                        : "Tap to Mark Present (Campus GPS)"}
+                    </span>
+                  </button>
+                </div>
               )}
 
               {/* Mini Metrics Row */}

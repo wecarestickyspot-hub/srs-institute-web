@@ -5,8 +5,15 @@ import {
   STUDENT_COOKIE_NAME,
   getStudentSessionFromRequest,
   getTodayIST,
-  isDailyPinCurrentlyActive,
 } from "@/lib/session";
+import {
+  DEFAULT_CAMPUS_LAT,
+  DEFAULT_CAMPUS_LNG,
+  DEFAULT_CAMPUS_RADIUS_METERS,
+  DEFAULT_CLOSE_HOUR_IST,
+  DEFAULT_OPEN_HOUR_IST,
+  getCampusScheduleStatusIST,
+} from "@/lib/geo";
 
 export async function GET(req: Request) {
   try {
@@ -74,11 +81,21 @@ export async function GET(req: Request) {
     const todayAttendance =
       student.attendances.find((a) => a.date === todayIST) || null;
 
-    const [dailyPin, certificate, dailyNotes, projects, announcements] =
+    const [campusConfig, certificate, dailyNotes, projects, announcements] =
       await Promise.all([
-        prisma.dailyAttendancePin.findUnique({
-          where: { date: todayIST },
-          select: { isActive: true, expiresAt: true },
+        prisma.campusAttendanceConfig.upsert({
+          where: { id: "default" },
+          update: {},
+          create: {
+            id: "default",
+            isEnabled: true,
+            latitude: DEFAULT_CAMPUS_LAT,
+            longitude: DEFAULT_CAMPUS_LNG,
+            radiusMeters: DEFAULT_CAMPUS_RADIUS_METERS,
+            openHourIST: DEFAULT_OPEN_HOUR_IST,
+            closeHourIST: DEFAULT_CLOSE_HOUR_IST,
+            allowSunday: false,
+          },
         }),
         student.certId
           ? prisma.certificate.findUnique({
@@ -184,11 +201,20 @@ export async function GET(req: Request) {
       mySubmission: p.submissions[0] || null,
     }));
 
+    const schedule = getCampusScheduleStatusIST(campusConfig);
+
     const response = NextResponse.json({
       success: true,
       todayIST,
-      pinSessionOpen: isDailyPinCurrentlyActive(dailyPin),
-      pinExpiresAt: dailyPin?.expiresAt || null,
+      campusAttendance: {
+        isEnabled: campusConfig.isEnabled,
+        scheduleOpen: schedule.open,
+        scheduleReason: schedule.reason,
+        radiusMeters: campusConfig.radiusMeters,
+        openHourIST: campusConfig.openHourIST,
+        closeHourIST: campusConfig.closeHourIST,
+        allowSunday: campusConfig.allowSunday,
+      },
       student: {
         rollNo: student.rollNo,
         fullName: student.fullName,

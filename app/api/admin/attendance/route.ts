@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
-import { randomInt } from "crypto";
 import { prisma } from "@/lib/prisma";
+import { getAdminSessionFromRequest, getTodayIST } from "@/lib/session";
 import {
-  computePinExpiryIST,
-  getAdminSessionFromRequest,
-  getTodayIST,
-  isDailyPinCurrentlyActive,
-} from "@/lib/session";
-import { sendPushToAllActiveStudents } from "@/lib/push";
+  DEFAULT_CAMPUS_LAT,
+  DEFAULT_CAMPUS_LNG,
+  DEFAULT_CAMPUS_RADIUS_METERS,
+  DEFAULT_CLOSE_HOUR_IST,
+  DEFAULT_OPEN_HOUR_IST,
+  getCampusScheduleStatusIST,
+} from "@/lib/geo";
 
 export async function GET(req: Request) {
   try {
@@ -22,8 +23,21 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const targetDate = searchParams.get("date")?.trim() || getTodayIST();
 
-    const [initialPin, students] = await Promise.all([
-      prisma.dailyAttendancePin.findUnique({ where: { date: targetDate } }),
+    const [campusConfig, students] = await Promise.all([
+      prisma.campusAttendanceConfig.upsert({
+        where: { id: "default" },
+        update: {},
+        create: {
+          id: "default",
+          isEnabled: true,
+          latitude: DEFAULT_CAMPUS_LAT,
+          longitude: DEFAULT_CAMPUS_LNG,
+          radiusMeters: DEFAULT_CAMPUS_RADIUS_METERS,
+          openHourIST: DEFAULT_OPEN_HOUR_IST,
+          closeHourIST: DEFAULT_CLOSE_HOUR_IST,
+          allowSunday: false,
+        },
+      }),
       prisma.student.findMany({
         where: { status: { in: ["ACTIVE", "COMPLETED"] } },
         orderBy: { fullName: "asc" },
@@ -49,14 +63,7 @@ export async function GET(req: Request) {
       }),
     ]);
 
-    let dailyPin = initialPin;
-    // Auto-pause expired PIN cleanly in DB
-    if (dailyPin && dailyPin.isActive && !isDailyPinCurrentlyActive(dailyPin)) {
-      dailyPin = await prisma.dailyAttendancePin.update({
-        where: { id: dailyPin.id },
-        data: { isActive: false },
-      });
-    }
+    const scheduleStatus = getCampusScheduleStatusIST(campusConfig);
 
     const register = students.map((s) => ({
       id: s.id,
@@ -73,15 +80,11 @@ export async function GET(req: Request) {
     return NextResponse.json({
       success: true,
       date: targetDate,
-      dailyPin: dailyPin
-        ? {
-            pinCode: dailyPin.pinCode,
-            isActive: isDailyPinCurrentlyActive(dailyPin),
-            autoMode: dailyPin.autoMode,
-            expiresAt: dailyPin.expiresAt,
-            updatedAt: dailyPin.updatedAt,
-          }
-        : null,
+      campusConfig: {
+        ...campusConfig,
+        scheduleOpen: scheduleStatus.open,
+        scheduleReason: scheduleStatus.reason,
+      },
       register,
     });
   } catch (error) {
@@ -107,71 +110,75 @@ export async function POST(req: Request) {
     const action = body.action;
     const todayIST = getTodayIST();
 
-    if (action === "generate_pin") {
-      const pinCode = String(randomInt(1000, 10000));
-      const { autoMode, expiresAt } = computePinExpiryIST(
-        typeof body.autoMode === "string" ? body.autoMode : "COACHING_CLOSE"
-      );
-      const dailyPin = await prisma.dailyAttendancePin.upsert({
-        where: { date: todayIST },
-        update: { pinCode, isActive: true, autoMode, expiresAt },
-        create: { date: todayIST, pinCode, isActive: true, autoMode, expiresAt },
+    if (action === "update_gps_config") {
+      const existingCfg = await prisma.campusAttendanceConfig.upsert({
+        where: { id: "default" },
+        update: {},
+        create: {
+          id: "default",
+          isEnabled: true,
+          latitude: DEFAULT_CAMPUS_LAT,
+          longitude: DEFAULT_CAMPUS_LNG,
+          radiusMeters: DEFAULT_CAMPUS_RADIUS_METERS,
+          openHourIST: DEFAULT_OPEN_HOUR_IST,
+          closeHourIST: DEFAULT_CLOSE_HOUR_IST,
+          allowSunday: false,
+        },
       });
 
-      const expiryText = new Intl.DateTimeFormat("en-IN", {
-        timeZone: "Asia/Kolkata",
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(expiresAt);
+      const isEnabled =
+        typeof body.isEnabled === "boolean" ? body.isEnabled : existingCfg.isEnabled;
+      const latitude =
+        typeof body.latitude === "number" && Number.isFinite(body.latitude) && Math.abs(body.latitude) <= 90
+          ? body.latitude
+          : existingCfg.latitude;
+      const longitude =
+        typeof body.longitude === "number" && Number.isFinite(body.longitude) && Math.abs(body.longitude) <= 180
+          ? body.longitude
+          : existingCfg.longitude;
+      const rawRadius = Number(body.radiusMeters);
+      const radiusMeters =
+        Number.isInteger(rawRadius) && rawRadius >= 30 && rawRadius <= 2000
+          ? rawRadius
+          : existingCfg.radiusMeters;
+      const rawOpen = Number(body.openHourIST);
+      const openHourIST =
+        Number.isInteger(rawOpen) && rawOpen >= 0 && rawOpen <= 23
+          ? rawOpen
+          : existingCfg.openHourIST;
+      const rawClose = Number(body.closeHourIST);
+      const closeHourIST =
+        Number.isInteger(rawClose) && rawClose >= 1 && rawClose <= 24 && rawClose > openHourIST
+          ? rawClose
+          : existingCfg.closeHourIST;
+      const allowSunday =
+        typeof body.allowSunday === "boolean" ? body.allowSunday : existingCfg.allowSunday;
 
-      void sendPushToAllActiveStudents({
-        title: "Classroom Attendance Open",
-        body: `Today's attendance PIN is active until ${expiryText} IST. Mark attendance in the SRS Student App.`,
-        url: "/student",
-        tag: "srs-attendance-pin",
+      const updated = await prisma.campusAttendanceConfig.update({
+        where: { id: "default" },
+        data: {
+          isEnabled,
+          latitude,
+          longitude,
+          radiusMeters,
+          openHourIST,
+          closeHourIST,
+          allowSunday,
+        },
       });
+
+      const schedule = getCampusScheduleStatusIST(updated);
 
       return NextResponse.json({
         success: true,
-        message: `Today's Classroom PIN (${dailyPin.pinCode}) active — auto-pauses at ${expiryText} IST.`,
-        dailyPin,
-      });
-    }
-
-    if (action === "toggle_pin") {
-      const existing = await prisma.dailyAttendancePin.findUnique({
-        where: { date: todayIST },
-      });
-      if (!existing) {
-        const pinCode = String(randomInt(1000, 10000));
-        const { autoMode, expiresAt } = computePinExpiryIST("COACHING_CLOSE");
-        const created = await prisma.dailyAttendancePin.create({
-          data: { date: todayIST, pinCode, isActive: true, autoMode, expiresAt },
-        });
-        return NextResponse.json({
-          success: true,
-          message: `Classroom PIN (${created.pinCode}) activated.`,
-          dailyPin: created,
-        });
-      }
-
-      const currentlyActive = isDailyPinCurrentlyActive(existing);
-      const nextActive = !currentlyActive;
-      const { autoMode, expiresAt } = nextActive
-        ? computePinExpiryIST(existing.autoMode || "COACHING_CLOSE")
-        : { autoMode: existing.autoMode, expiresAt: existing.expiresAt };
-
-      const updated = await prisma.dailyAttendancePin.update({
-        where: { date: todayIST },
-        data: { isActive: nextActive, autoMode, expiresAt },
-      });
-
-      return NextResponse.json({
-        success: true,
-        message: updated.isActive
-          ? "Classroom attendance PIN resumed."
-          : "Classroom attendance PIN paused.",
-        dailyPin: updated,
+        message: updated.isEnabled
+          ? `Campus GPS attendance updated (${updated.radiusMeters}m radius).`
+          : "Campus GPS attendance paused.",
+        campusConfig: {
+          ...updated,
+          scheduleOpen: schedule.open,
+          scheduleReason: schedule.reason,
+        },
       });
     }
 

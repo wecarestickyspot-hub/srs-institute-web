@@ -1,19 +1,16 @@
 import { NextResponse } from "next/server";
-import { timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/prisma";
-import {
-  getStudentSessionFromRequest,
-  getTodayIST,
-  isDailyPinCurrentlyActive,
-} from "@/lib/session";
+import { getStudentSessionFromRequest, getTodayIST } from "@/lib/session";
 import { checkRateLimit, resetRateLimit } from "@/lib/rate-limit";
-
-function safePinMatches(provided: string, expected: string): boolean {
-  const a = Buffer.from(provided, "utf8");
-  const b = Buffer.from(expected, "utf8");
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
-}
+import {
+  DEFAULT_CAMPUS_LAT,
+  DEFAULT_CAMPUS_LNG,
+  DEFAULT_CAMPUS_RADIUS_METERS,
+  DEFAULT_CLOSE_HOUR_IST,
+  DEFAULT_OPEN_HOUR_IST,
+  calculateDistanceMeters,
+  getCampusScheduleStatusIST,
+} from "@/lib/geo";
 
 export async function POST(req: Request) {
   try {
@@ -25,7 +22,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // Strict IDOR protection: verify student record exclusively by verified session.studentId
     const student = await prisma.student.findUnique({
       where: { id: session.studentId },
       select: { id: true, status: true, tokenVersion: true },
@@ -52,31 +48,42 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const rawPin = typeof body.pin === "string" ? body.pin.trim() : "";
+    const latitude = typeof body.latitude === "number" ? body.latitude : Number(body.latitude);
+    const longitude = typeof body.longitude === "number" ? body.longitude : Number(body.longitude);
 
-    if (!/^\d{4}$/.test(rawPin)) {
+    if (
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      longitude < -180 ||
+      longitude > 180 ||
+      (latitude === 0 && longitude === 0)
+    ) {
       return NextResponse.json(
-        { success: false, message: "Please enter the 4-digit Classroom Attendance PIN." },
+        {
+          success: false,
+          message: "Valid GPS location is required. Please enable Location access and try again.",
+        },
         { status: 400 }
       );
     }
 
     const todayIST = getTodayIST();
-    const pinRateKey = `attendance-pin:${student.id}:${todayIST}`;
-    const limit = checkRateLimit(pinRateKey, 6, 15 * 60 * 1000);
+    const rateKey = `attendance-gps:${student.id}:${todayIST}`;
+    const limit = checkRateLimit(rateKey, 15, 15 * 60 * 1000);
     if (!limit.allowed) {
       return NextResponse.json(
         {
           success: false,
-          message: `Too many wrong PIN attempts. Please wait ${Math.ceil(
+          message: `Too many location checks. Please wait ${Math.ceil(
             limit.retryAfterSec / 60
-          )} minutes or ask your trainer in class.`,
+          )} minutes or ask your faculty in class.`,
         },
         { status: 429 }
       );
     }
 
-    // Check if already marked today BEFORE checking PIN
     const existing = await prisma.attendance.findUnique({
       where: {
         studentId_date: {
@@ -97,52 +104,63 @@ export async function POST(req: Request) {
       );
     }
 
-    // Verify today's classroom PIN
-    const dailyPin = await prisma.dailyAttendancePin.findUnique({
-      where: { date: todayIST },
+    const config = await prisma.campusAttendanceConfig.upsert({
+      where: { id: "default" },
+      update: {},
+      create: {
+        id: "default",
+        isEnabled: true,
+        latitude: DEFAULT_CAMPUS_LAT,
+        longitude: DEFAULT_CAMPUS_LNG,
+        radiusMeters: DEFAULT_CAMPUS_RADIUS_METERS,
+        openHourIST: DEFAULT_OPEN_HOUR_IST,
+        closeHourIST: DEFAULT_CLOSE_HOUR_IST,
+        allowSunday: false,
+      },
     });
 
-    if (!dailyPin || !isDailyPinCurrentlyActive(dailyPin)) {
-      if (dailyPin && dailyPin.isActive) {
-        await prisma.dailyAttendancePin.update({
-          where: { id: dailyPin.id },
-          data: { isActive: false },
-        });
-      }
+    const schedule = getCampusScheduleStatusIST(config);
+    if (!schedule.open) {
       return NextResponse.json(
         {
           success: false,
-          message:
-            "Classroom attendance window is closed or auto-paused for today. Please ask your trainer in class.",
+          message: schedule.reason,
         },
-        { status: 400 }
+        { status: 403 }
       );
     }
 
-    if (!safePinMatches(rawPin, dailyPin.pinCode)) {
+    const distanceMeters = Math.round(
+      calculateDistanceMeters(latitude, longitude, config.latitude, config.longitude)
+    );
+
+    if (distanceMeters > config.radiusMeters) {
       return NextResponse.json(
         {
           success: false,
-          message: "Incorrect Classroom PIN. Please check the PIN on your classroom board.",
+          distanceMeters,
+          allowedRadiusMeters: config.radiusMeters,
+          message: `You appear to be ~${distanceMeters}m away from SRS Computer Institute campus (allowed range: ${config.radiusMeters}m). Please mark attendance inside the institute.`,
         },
-        { status: 400 }
+        { status: 403 }
       );
     }
 
-    resetRateLimit(pinRateKey);
+    resetRateLimit(rateKey);
 
     const record = await prisma.attendance.create({
       data: {
         studentId: student.id,
         date: todayIST,
         status: "PRESENT",
-        markedBy: "STUDENT_PIN",
+        markedBy: "STUDENT_GPS",
       },
     });
 
     return NextResponse.json({
       success: true,
-      message: "Present marked for today! Keep up the great attendance.",
+      distanceMeters,
+      message: `Present marked automatically (${distanceMeters}m from campus)! Keep up the great attendance.`,
       record,
     });
   } catch (error: unknown) {
@@ -152,7 +170,7 @@ export async function POST(req: Request) {
         { status: 409 }
       );
     }
-    console.error("Student attendance error:", error);
+    console.error("Student GPS attendance error:", error);
     return NextResponse.json(
       { success: false, message: "Could not mark attendance. Please try again." },
       { status: 500 }
