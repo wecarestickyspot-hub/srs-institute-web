@@ -14,6 +14,11 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search")?.trim();
+    const rawPage = Number.parseInt(searchParams.get("page") || "1", 10);
+    const rawLimit = Number.parseInt(searchParams.get("limit") || "10", 10);
+    const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+    const limit =
+      Number.isFinite(rawLimit) && rawLimit >= 5 && rawLimit <= 50 ? rawLimit : 10;
     const todayIST = getTodayIST();
 
     const whereClause = search
@@ -28,6 +33,7 @@ export async function GET(request: Request) {
 
     const [
       certificates,
+      filteredCertificatesCount,
       enquiries,
       totalCertificates,
       totalEnquiries,
@@ -39,8 +45,10 @@ export async function GET(request: Request) {
       prisma.certificate.findMany({
         where: whereClause,
         orderBy: { createdAt: "desc" },
-        take: 50,
+        skip: (page - 1) * limit,
+        take: limit,
       }),
+      prisma.certificate.count({ where: whereClause }),
       prisma.enquiry.findMany({
         orderBy: { createdAt: "desc" },
         take: 100,
@@ -53,10 +61,18 @@ export async function GET(request: Request) {
       prisma.teacher.count(),
     ]);
 
+    const totalPages = Math.max(1, Math.ceil(filteredCertificatesCount / limit));
+
     return NextResponse.json({
       success: true,
       todayIST,
       certificates,
+      certPagination: {
+        page,
+        limit,
+        total: filteredCertificatesCount,
+        totalPages,
+      },
       enquiries,
       stats: {
         totalCertificates,

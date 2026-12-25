@@ -305,6 +305,13 @@ export default function AdminDashboardPage() {
   // Certificates Registry State
   const [certificates, setCertificates] = useState<CertificateItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [certPage, setCertPage] = useState(1);
+  const [certPagination, setCertPagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+  });
   const [formData, setFormData] = useState({
     certId: "",
     studentName: "",
@@ -335,15 +342,16 @@ export default function AdminDashboardPage() {
   }>({ type: "idle", message: "" });
 
   const loadAllData = useCallback(
-    async (certSearch = "", stuSearch = "", stuStatus = "ALL") => {
+    async (certSearch = "", stuSearch = "", stuStatus = "ALL", pageNum = 1) => {
       setFetching(true);
       try {
+        const adminParams = new URLSearchParams();
+        adminParams.set("page", String(pageNum));
+        adminParams.set("limit", "10");
+        if (certSearch) adminParams.set("search", certSearch);
+
         const [adminRes, stuRes, attRes, teachRes, contentRes] = await Promise.all([
-          fetch(
-            certSearch
-              ? `/api/admin?search=${encodeURIComponent(certSearch)}`
-              : "/api/admin"
-          ),
+          fetch(`/api/admin?${adminParams.toString()}`),
           fetch(
             `/api/admin/students?search=${encodeURIComponent(
               stuSearch
@@ -369,6 +377,10 @@ export default function AdminDashboardPage() {
 
         if (adminJson.success) {
           setCertificates(adminJson.certificates || []);
+          if (adminJson.certPagination) {
+            setCertPagination(adminJson.certPagination);
+            setCertPage(adminJson.certPagination.page);
+          }
           setEnquiries(adminJson.enquiries || []);
           if (adminJson.stats) setStats(adminJson.stats);
           if (adminJson.todayIST) setTodayIST(adminJson.todayIST);
@@ -697,7 +709,8 @@ export default function AdminDashboardPage() {
           grade: "A+",
         });
         setCustomCertCourse("");
-        await loadAllData(searchQuery, studentSearch, studentFilter);
+        setCertPage(1);
+        await loadAllData(searchQuery, studentSearch, studentFilter, 1);
       } else {
         setFormStatus({
           type: "error",
@@ -2185,13 +2198,13 @@ export default function AdminDashboardPage() {
                     <option value="" disabled>
                       -- Select Course --
                     </option>
+                    <option value="__CUSTOM__">Custom Course (Type Manually...)</option>
                     {coursesData.map((c) => (
                       <option key={c.slug} value={c.name}>
                         {c.name}
                       </option>
                     ))}
                     <option value="RSCIT Computer Course">RSCIT Computer Course</option>
-                    <option value="__CUSTOM__">Custom Course (Type Manually...)</option>
                   </select>
                   {formData.course === "__CUSTOM__" && (
                     <input
@@ -2269,8 +2282,10 @@ export default function AdminDashboardPage() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => {
-                      setSearchQuery(e.target.value);
-                      loadAllData(e.target.value, studentSearch, studentFilter);
+                      const q = e.target.value;
+                      setSearchQuery(q);
+                      setCertPage(1);
+                      loadAllData(q, studentSearch, studentFilter, 1);
                     }}
                     placeholder="Search by ID or name..."
                     className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#cbd5e1] focus:border-[#c59b27] outline-none"
@@ -2330,6 +2345,56 @@ export default function AdminDashboardPage() {
                       ))}
                     </tbody>
                   </table>
+                </div>
+              )}
+
+              {certPagination.total > 0 && (
+                <div className="mt-5 pt-4 border-t border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <span className="text-[#64748b] font-medium">
+                    Showing{" "}
+                    <strong className="text-[#0a1128]">
+                      {(certPagination.page - 1) * certPagination.limit + 1}
+                    </strong>
+                    –
+                    <strong className="text-[#0a1128]">
+                      {Math.min(
+                        certPagination.page * certPagination.limit,
+                        certPagination.total
+                      )}
+                    </strong>{" "}
+                    of <strong className="text-[#0a1128]">{certPagination.total}</strong>{" "}
+                    certificates
+                  </span>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={certPage <= 1 || fetching}
+                      onClick={() => {
+                        const prev = Math.max(1, certPage - 1);
+                        setCertPage(prev);
+                        loadAllData(searchQuery, studentSearch, studentFilter, prev);
+                      }}
+                      className="px-3.5 py-1.5 rounded-xl border border-[#cbd5e1] bg-white font-bold text-[#0a1128] hover:border-[#c59b27] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                      ← Prev
+                    </button>
+                    <span className="px-3 py-1.5 rounded-xl bg-[#faf9f6] border border-[#e2e8f0] font-bold text-[#0a1128]">
+                      Page {certPagination.page} / {certPagination.totalPages}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={certPage >= certPagination.totalPages || fetching}
+                      onClick={() => {
+                        const next = Math.min(certPagination.totalPages, certPage + 1);
+                        setCertPage(next);
+                        loadAllData(searchQuery, studentSearch, studentFilter, next);
+                      }}
+                      className="px-3.5 py-1.5 rounded-xl border border-[#cbd5e1] bg-white font-bold text-[#0a1128] hover:border-[#c59b27] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                      Next →
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
