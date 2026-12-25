@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { PwaInstallPrompt } from "@/components/PwaManager";
 import PushAlertsCard from "@/components/PushAlertsCard";
+import StudentAttendanceCalendar from "@/components/StudentAttendanceCalendar";
 import PrintableCertificate, { CertificateDetails } from "@/components/PrintableCertificate";
 
 interface CourseInfo {
@@ -621,12 +622,12 @@ export default function StudentPortalPage() {
                     Days Present
                   </span>
                 </div>
-                <div className="p-3 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] text-center">
-                  <span className="text-xl sm:text-2xl font-extrabold text-[#0a1128]">
-                    {attendanceStats.totalMarked}
+                <div className="p-3 rounded-2xl bg-red-50 border border-red-200 text-center">
+                  <span className="text-xl sm:text-2xl font-extrabold text-red-700">
+                    {attendanceStats.absentDays}
                   </span>
-                  <span className="block text-[10px] sm:text-xs font-bold uppercase text-[#64748b] mt-0.5">
-                    Classes Logged
+                  <span className="block text-[10px] sm:text-xs font-bold uppercase text-red-700 mt-0.5">
+                    Days Absent
                   </span>
                 </div>
                 <div className="p-3 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] text-center">
@@ -990,76 +991,13 @@ export default function StudentPortalPage() {
           </section>
         )}
 
-        {/* TAB 4: ATTENDANCE HISTORY */}
+        {/* TAB 4: MONTHLY ATTENDANCE CALENDAR & ABSENT DATES */}
         {activeTab === "attendance" && (
-          <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-              <div>
-                <h2 className="font-heading font-extrabold text-xl text-[#0a1128]">
-                  My Attendance History
-                </h2>
-                <p className="text-xs text-[#64748b] mt-0.5">
-                  Showing your private check-in records only ({attendances.length} entries)
-                </p>
-              </div>
-              <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                {attendanceStats.presentDays} Present · {attendanceStats.absentDays} Absent
-              </span>
-            </div>
-
-            {attendances.length === 0 ? (
-              <div className="py-12 text-center bg-[#faf9f6] rounded-2xl border border-dashed border-[#cbd5e1]">
-                <CalendarCheck className="w-10 h-10 text-[#94a3b8] mx-auto mb-2" />
-                <p className="text-sm font-bold text-[#0a1128]">No attendance records yet</p>
-                <p className="text-xs text-[#64748b] mt-1">
-                  Enter today&apos;s Classroom PIN on the Home tab when attending class.
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[#e2e8f0] text-[#64748b] font-bold uppercase tracking-wider">
-                      <th className="py-3 px-2">Date (IST)</th>
-                      <th className="py-3 px-2">Status</th>
-                      <th className="py-3 px-2">Verification Method</th>
-                      <th className="py-3 px-2 text-right">Time</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#f1f5f9]">
-                    {attendances.map((a) => (
-                      <tr key={a.id} className="hover:bg-[#faf9f6]">
-                        <td className="py-3 px-2 font-mono font-bold text-[#0a1128]">
-                          {a.date}
-                        </td>
-                        <td className="py-3 px-2">
-                          <span
-                            className={`px-2.5 py-1 rounded-full font-bold text-[10px] uppercase ${
-                              a.status === "PRESENT"
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                : "bg-red-50 text-red-700 border border-red-200"
-                            }`}
-                          >
-                            {a.status}
-                          </span>
-                        </td>
-                        <td className="py-3 px-2 text-[#475569]">
-                          {a.markedBy === "ADMIN" ? "Institute Admin" : "Classroom PIN"}
-                        </td>
-                        <td className="py-3 px-2 text-right text-[#64748b]">
-                          {new Date(a.markedAt).toLocaleTimeString("en-IN", {
-                            timeZone: "Asia/Kolkata",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+          <StudentAttendanceCalendar
+            attendances={attendances}
+            admissionDate={student.admissionDate}
+            todayIST={todayIST}
+          />
         )}
 
         {/* TAB 3: CERTIFICATE & SECURITY SETTINGS */}

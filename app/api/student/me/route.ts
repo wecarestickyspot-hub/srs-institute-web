@@ -52,7 +52,7 @@ export async function GET(req: Request) {
         },
         attendances: {
           orderBy: { date: "desc" },
-          take: 120,
+          take: 400,
           select: {
             id: true,
             date: true,
@@ -170,12 +170,45 @@ export async function GET(req: Request) {
         }),
       ]);
 
-    const presentDays = student.attendances.filter(
-      (a) => a.status === "PRESENT"
-    ).length;
-    const absentDays = student.attendances.filter(
-      (a) => a.status === "ABSENT"
-    ).length;
+    // Compute accurate Mon–Sat attendance excluding Sundays (Coaching Off)
+    const attendanceMap = new Map<string, string>();
+    for (const a of student.attendances) {
+      attendanceMap.set(a.date, a.status);
+    }
+
+    let presentDays = 0;
+    let absentDays = 0;
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(student.admissionDate)) {
+      const [ay, am, ad] = student.admissionDate.split("-").map(Number);
+      const [ty, tm, td] = todayIST.split("-").map(Number);
+      const cursor = new Date(Date.UTC(ay, am - 1, ad));
+      const end = new Date(Date.UTC(ty, tm - 1, td));
+
+      while (cursor.getTime() <= end.getTime()) {
+        const isoDate = `${cursor.getUTCFullYear()}-${String(
+          cursor.getUTCMonth() + 1
+        ).padStart(2, "0")}-${String(cursor.getUTCDate()).padStart(2, "0")}`;
+        const weekday = cursor.getUTCDay(); // 0 = Sunday (Coaching Off)
+
+        if (weekday !== 0) {
+          const recStatus = attendanceMap.get(isoDate);
+          if (recStatus === "PRESENT") {
+            presentDays += 1;
+          } else if (recStatus === "ABSENT") {
+            absentDays += 1;
+          } else if (isoDate < todayIST) {
+            absentDays += 1;
+          }
+        }
+
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
+      }
+    } else {
+      presentDays = student.attendances.filter((a) => a.status === "PRESENT").length;
+      absentDays = student.attendances.filter((a) => a.status === "ABSENT").length;
+    }
+
     const totalMarked = presentDays + absentDays;
     const attendancePercent =
       totalMarked > 0 ? Math.round((presentDays / totalMarked) * 100) : 0;
