@@ -316,6 +316,7 @@ export default function AdminDashboardPage() {
     }),
     grade: "A+",
   });
+  const [customCertCourse, setCustomCertCourse] = useState("");
   const [loadingCertForm, setLoadingCertForm] = useState(false);
   const [formStatus, setFormStatus] = useState<{
     type: "idle" | "success" | "error";
@@ -655,7 +656,12 @@ export default function AdminDashboardPage() {
   // Manual Certificate Registration
   const handleManualCertSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.certId.trim() || !formData.studentName.trim() || !formData.course) {
+    const resolvedCourse =
+      formData.course === "__CUSTOM__"
+        ? customCertCourse.trim()
+        : formData.course.trim();
+
+    if (!formData.certId.trim() || !formData.studentName.trim() || !resolvedCourse) {
       setFormStatus({ type: "error", message: "Please fill out all required fields." });
       return;
     }
@@ -668,7 +674,7 @@ export default function AdminDashboardPage() {
         body: JSON.stringify({
           certId: formData.certId.trim().toUpperCase(),
           studentName: formData.studentName.trim(),
-          course: formData.course,
+          course: resolvedCourse,
           issueDate: formData.issueDate.trim(),
           grade: formData.grade,
         }),
@@ -690,6 +696,7 @@ export default function AdminDashboardPage() {
           }),
           grade: "A+",
         });
+        setCustomCertCourse("");
         await loadAllData(searchQuery, studentSearch, studentFilter);
       } else {
         setFormStatus({
@@ -2167,7 +2174,11 @@ export default function AdminDashboardPage() {
                   <select
                     required
                     value={formData.course}
-                    onChange={(e) => setFormData({ ...formData, course: e.target.value })}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFormData({ ...formData, course: val });
+                      if (val !== "__CUSTOM__") setCustomCertCourse("");
+                    }}
                     className="form-input"
                     disabled={loadingCertForm}
                   >
@@ -2179,10 +2190,21 @@ export default function AdminDashboardPage() {
                         {c.name}
                       </option>
                     ))}
-                    <option value="Python Programming">Python Programming</option>
                     <option value="RSCIT Computer Course">RSCIT Computer Course</option>
-                    <option value="Other Certification">Other Certification</option>
+                    <option value="__CUSTOM__">Custom Course (Type Manually...)</option>
                   </select>
+                  {formData.course === "__CUSTOM__" && (
+                    <input
+                      type="text"
+                      required
+                      value={customCertCourse}
+                      onChange={(e) => setCustomCertCourse(e.target.value)}
+                      placeholder="Type custom course name (e.g. ADCA, Diploma in Computer Applications)"
+                      aria-label="Custom Course Name"
+                      className="form-input mt-2.5"
+                      disabled={loadingCertForm}
+                    />
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
