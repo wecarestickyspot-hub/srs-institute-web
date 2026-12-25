@@ -14,6 +14,7 @@ import {
   Wrench,
   ShieldCheck,
   Phone,
+  MessageCircle,
 } from "lucide-react";
 
 interface PageProps {
@@ -127,7 +128,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
                   {course.badge}
                 </span>
                 <span className="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  Admissions Open
+                  {course.batchStart || "Admissions Open"}
                 </span>
               </div>
 
@@ -172,6 +173,19 @@ export default async function CourseDetailPage({ params }: PageProps) {
                   className="btn-primary w-full py-3.5 text-center justify-center font-bold text-xs uppercase tracking-wider"
                 >
                   Apply for Free Demo Class
+                </a>
+                <a
+                  href={`https://wa.me/919057683380?text=${encodeURIComponent(
+                    `Hello SRS Institute! I want to enquire about ${course.name}${
+                      course.batchStart ? ` (${course.batchStart})` : ""
+                    }.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary w-full py-3 text-center justify-center font-bold text-xs border-emerald-300 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-[#16a34a]" />
+                  <span>Enquire on WhatsApp</span>
                 </a>
                 <a
                   href="tel:+919057683380"
@@ -233,7 +247,11 @@ export default async function CourseDetailPage({ params }: PageProps) {
               <div>
                 <h2 className="font-heading font-extrabold text-xl text-[#0a1128] mb-5 flex items-center gap-2">
                   <BookOpen className="w-5 h-5 text-[#c59b27]" />
-                  <span>Detailed Course Syllabus</span>
+                  <span>
+                    {course.slug === "ai-powered-development-automation"
+                      ? "Course Overview & Key Modules"
+                      : "Detailed Course Syllabus"}
+                  </span>
                 </h2>
                 <div className="space-y-4">
                   {course.curriculum.map((mod, idx) => (

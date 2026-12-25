@@ -29,7 +29,7 @@ export default function CoursesPage() {
 
           <div className="max-w-3xl">
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#0a1128] tracking-tight mb-4">
-              Explore All 18+ Computer & IT Courses
+              Explore All 20 Computer & IT Courses
             </h1>
             <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
               From beginner computer fundamentals to advanced Data Science, Full Stack Web Development, and Cyber Security. Every course includes 100% practical lab practice on modern machines and verifiable certifications.

@@ -2,9 +2,11 @@ export interface Course {
   slug: string;
   name: string;
   category: "Web & Software" | "Data & AI" | "Design & Multimedia" | "Accounting & Finance" | "Engineering & CAD" | "Foundations";
-  level: "Beginner" | "Intermediate" | "Advanced";
+  level: "Beginner" | "Intermediate" | "Advanced" | "Beginner to Advanced";
   duration: string;
   badge: string;
+  batchStart?: string;
+  isPopular?: boolean;
   shortDesc: string;
   fullDesc: string;
   highlights: string[];
@@ -16,6 +18,81 @@ export interface Course {
 }
 
 export const coursesData: Course[] = [
+  {
+    slug: "ai-powered-development-automation",
+    name: "AI-Powered Development & Automation",
+    category: "Data & AI",
+    level: "Beginner to Advanced",
+    duration: "3 Months (90 Days)",
+    badge: "Popular",
+    batchStart: "Batches Starting 1st January",
+    isPopular: true,
+    shortDesc: "Master Claude, Claude Code, OpenAI Codex, ChatGPT, Google Antigravity, Gemini, MCP & n8n to build real apps & automations.",
+    fullDesc: "A 90-day career-focused AI program (2 hours/day · 30% theory, 70% practical) for both complete beginners and existing developers. Learn Prompt Engineering, AI Research, and modern AI coding workflows using Claude & Claude Code, OpenAI Codex, ChatGPT, Google Antigravity, and Gemini—building live web apps, MCP/n8n automations, and deployed SaaS products with a GitHub portfolio.",
+    highlights: [
+      "New Batch Starting 1st January · 2 Hours/Class (5 Days/Week)",
+      "Core AI Tools: Claude / Claude Code, OpenAI Codex, ChatGPT, Google Antigravity & Gemini",
+      "70% Practical Lab Workflow: Build Websites, APIs, Automations & SaaS",
+      "Separate Beginner & Developer Tracks + Verified Certificate"
+    ],
+    tools: [
+      "Claude & Claude Code",
+      "OpenAI Codex",
+      "ChatGPT",
+      "Google Antigravity",
+      "Gemini & NotebookLM",
+      "MCP & n8n",
+      "React / Next.js",
+      "Supabase & PostgreSQL",
+      "Git, GitHub & Vercel"
+    ],
+    curriculum: [
+      {
+        module: "Overview 1: AI Foundations, Prompting & Research",
+        topics: [
+          "Generative AI, LLMs & structured prompt engineering",
+          "ChatGPT, Claude Projects, Gemini Gems & NotebookLM research",
+          "Multimodal document, image & workflow productivity"
+        ]
+      },
+      {
+        module: "Overview 2: AI Coding Agents (OpenAI Codex, Claude Code & Antigravity)",
+        topics: [
+          "Repository analysis, debugging & multi-file coding with OpenAI Codex",
+          "Agentic app development & browser verification in Google Antigravity",
+          "CLI coding, CLAUDE.md skills & codebase workflows with Claude Code"
+        ]
+      },
+      {
+        module: "Overview 3: Full-Stack Web Apps, APIs & Databases",
+        topics: [
+          "Gemini API, JSON structured output & tool calling",
+          "Frontend building with HTML, CSS, JavaScript, React & Next.js",
+          "Backend REST APIs, Supabase/PostgreSQL CRUD & authentication"
+        ]
+      },
+      {
+        module: "Overview 4: Agentic Automation (MCP, n8n) & Live Deployment",
+        topics: [
+          "AI Agents, Model Context Protocol (MCP) & n8n workflows",
+          "Automated testing, security auditing & GitHub portfolio",
+          "SaaS project development & live deployment on Vercel"
+        ]
+      }
+    ],
+    whoShouldJoin: [
+      "Complete beginners starting coding & AI from scratch (Beginner Track)",
+      "College students & developers upgrading to AI coding agents (Developer Track)",
+      "Freelancers, creators & business owners building apps and automations"
+    ],
+    careerRoles: [
+      "AI-Assisted Full-Stack Developer",
+      "AI Automation & Workflow Specialist",
+      "Prompt & AI Application Builder",
+      "Junior Software Developer"
+    ],
+    icon: "Cpu"
+  },
   {
     slug: "web-design",
     name: "Web Design & UI Fundamentals",
@@ -534,6 +611,7 @@ export const coursesData: Course[] = [
 
 export const courseCategories = [
   "All",
+  "Popular",
   "Web & Software",
   "Data & AI",
   "Design & Multimedia",

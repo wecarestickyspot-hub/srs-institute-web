@@ -55,7 +55,7 @@ export default function ContactSection({ standalone = false }: { standalone?: bo
                   +91 9057683380
                 </a>
                 <a
-                  href="https://wa.me/919057683380?text=Hello%20SRS%20Institute!%20I%20would%20like%20to%20visit%20the%20campus."
+                  href="https://wa.me/919057683380?text=Hello%20SRS%20Institute!%20I%20would%20like%20to%20visit%20the%20campus%20and%20enquire%20about%20courses%20(including%20the%201st%20January%20AI-Powered%20Development%20%26%20Automation%20batch)."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs text-[#15803d] font-bold mt-1 inline-flex items-center gap-1 hover:underline"

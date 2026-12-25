@@ -17,7 +17,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AdmissionPage() {
+export default async function AdmissionPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ course?: string }>;
+}) {
+  const params = await searchParams;
+  const defaultCourse = typeof params?.course === "string" ? params.course : "";
   return (
     <main className="flex-grow bg-[#faf9f6]">
       {/* Page Header */}
@@ -111,7 +117,7 @@ export default function AdmissionPage() {
       </section>
 
       {/* Main Interactive Form Component */}
-      <AdmissionSection standalone={true} />
+      <AdmissionSection standalone={true} defaultCourse={defaultCourse} />
 
       {/* Helpline Support Footer */}
       <section className="py-12 bg-white border-t border-[#e2e8f0]">
@@ -131,7 +137,7 @@ export default function AdmissionPage() {
               <span>Call Helpline: +91 9057683380</span>
             </a>
             <a
-              href="https://wa.me/919057683380?text=Hello%20SRS%20Institute!%20I%20want%20to%20know%20more%20about%20admissions."
+              href="https://wa.me/919057683380?text=Hello%20SRS%20Institute!%20I%20want%20to%20enquire%20about%20courses%20including%20the%20new%20AI-Powered%20Development%20%26%20Automation%20batch%20(Claude%2C%20OpenAI%2C%20ChatGPT%2C%20Antigravity)%20starting%201st%20January."
               target="_blank"
               rel="noopener noreferrer"
               className="btn-secondary text-xs font-bold py-3 px-6"

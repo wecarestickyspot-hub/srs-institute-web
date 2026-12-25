@@ -25,7 +25,7 @@ export default function Hero() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#c59b27] opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#c59b27]"></span>
               </span>
-              <span>New Batches Open · Sakpura Mohlla, Sikar</span>
+              <span>New AI Course Batch Starts 1st January · Sakpura Mohlla, Sikar</span>
             </div>
 
             {/* Main Headline */}
@@ -73,7 +73,7 @@ export default function Hero() {
                 href="/courses"
                 className="btn-secondary w-full sm:w-auto text-sm font-bold py-3.5 px-6"
               >
-                <span>Explore All 19 Courses</span>
+                <span>Explore All 20 Courses</span>
                 <ArrowRight className="w-4 h-4 text-[#8c6a0f]" />
               </Link>
 
@@ -88,7 +88,7 @@ export default function Hero() {
             {/* Quick Stats Counter */}
             <div className="grid grid-cols-3 gap-6 pt-8 mt-8 border-t border-[#e2e8f0] w-full max-w-lg">
               <div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#0a1128]">18+</div>
+                <div className="text-2xl sm:text-3xl font-extrabold text-[#0a1128]">20+</div>
                 <div className="text-xs text-[#64748b] font-medium mt-0.5 uppercase tracking-wider">
                   Specialized Courses
                 </div>
@@ -145,23 +145,48 @@ export default function Hero() {
                 </span>
                 <div className="flex flex-col gap-2.5">
                   {[
-                    { title: "Data Analytics & Power BI", tag: "Hot Career", duration: "6-12 Months", badgeBg: "bg-amber-50 text-amber-800 border-amber-200" },
-                    { title: "Full Stack Web Development", tag: "Job Ready", duration: "7-8 Months", badgeBg: "bg-blue-50 text-blue-800 border-blue-200" },
-                    { title: "Tally Prime with GST Returns", tag: "Accounting", duration: "2-3 Months", badgeBg: "bg-emerald-50 text-emerald-800 border-emerald-200" },
-                    { title: "UI / UX Design & Figma", tag: "Creative", duration: "6-12 Months", badgeBg: "bg-purple-50 text-purple-800 border-purple-200" },
-                  ].map((item, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center justify-between p-3 rounded-xl bg-[#faf9f6] border border-[#f1f5f9] hover:border-[#c59b27]/30 transition-colors"
+                    {
+                      title: "AI-Powered Dev & Automation",
+                      slug: "ai-powered-development-automation",
+                      tag: "Starts 1st Jan",
+                      duration: "Claude · OpenAI · ChatGPT · Antigravity",
+                      badgeBg: "bg-emerald-50 text-emerald-800 border-emerald-200",
+                    },
+                    {
+                      title: "Data Analytics & Power BI",
+                      slug: "data-analytics",
+                      tag: "Hot Career",
+                      duration: "6-12 Months",
+                      badgeBg: "bg-amber-50 text-amber-800 border-amber-200",
+                    },
+                    {
+                      title: "Full Stack Web Development",
+                      slug: "full-stack-development",
+                      tag: "Job Ready",
+                      duration: "7-8 Months",
+                      badgeBg: "bg-blue-50 text-blue-800 border-blue-200",
+                    },
+                    {
+                      title: "Tally Prime with GST Returns",
+                      slug: "tally-erp-gst",
+                      tag: "Accounting",
+                      duration: "2-3 Months",
+                      badgeBg: "bg-emerald-50 text-emerald-800 border-emerald-200",
+                    },
+                  ].map((item) => (
+                    <Link
+                      key={item.slug}
+                      href={`/courses/${item.slug}`}
+                      className="flex items-center justify-between p-3 rounded-xl bg-[#faf9f6] border border-[#f1f5f9] hover:border-[#c59b27]/40 transition-colors"
                     >
                       <div>
                         <div className="font-bold text-xs text-[#0f172a]">{item.title}</div>
                         <div className="text-[11px] text-[#64748b] mt-0.5">{item.duration}</div>
                       </div>
-                      <span className={`text-[10px] font-bold uppercase px-2.5 py-1 rounded-full border ${item.badgeBg}`}>
+                      <span className={`text-[10px] font-bold uppercase px-2.5 py-1 rounded-full border flex-shrink-0 ${item.badgeBg}`}>
                         {item.tag}
                       </span>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               </div>

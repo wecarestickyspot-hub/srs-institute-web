@@ -108,13 +108,13 @@ export default function Footer() {
             </h4>
             <ul className="flex flex-col gap-2.5 text-sm">
               {[
+                { name: "AI Dev & Automation (1st Jan)", slug: "ai-powered-development-automation" },
                 { name: "Data Analytics", slug: "data-analytics" },
                 { name: "Full Stack Dev", slug: "full-stack-development" },
                 { name: "Tally Prime with GST", slug: "tally-erp-gst" },
                 { name: "UI / UX Design", slug: "ui-ux-design" },
                 { name: "Digital Marketing", slug: "digital-marketing" },
-                { name: "Data Science & AI", slug: "data-science" },
-                { name: "Advanced Excel", slug: "advanced-excel" },
+                { name: "Python Programming", slug: "python-programming" },
               ].map((c) => (
                 <li key={c.slug}>
                   <Link
@@ -136,7 +136,7 @@ export default function Footer() {
             </h4>
             <ul className="flex flex-col gap-2.5 text-sm">
               {[
-                { name: "All 18 Courses", href: "/courses" },
+                { name: "All 20 Courses", href: "/courses" },
                 { name: "About Institute", href: "/about" },
                 { name: "Verify Certificate", href: "/verify" },
                 { name: "Admission Enquiry", href: "/admission" },

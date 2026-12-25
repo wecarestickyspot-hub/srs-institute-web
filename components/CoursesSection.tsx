@@ -55,7 +55,10 @@ export default function CoursesSection({ isFullPage = false }: { isFullPage?: bo
   const filteredCourses = useMemo(() => {
     return coursesData.filter((c) => {
       const matchesCategory =
-        selectedCategory === "All" || c.category === selectedCategory;
+        selectedCategory === "All" ||
+        (selectedCategory === "Popular"
+          ? Boolean(c.isPopular || c.badge.toLowerCase().includes("popular"))
+          : c.category === selectedCategory);
       const matchesSearch =
         searchQuery.trim() === "" ||
         c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -169,8 +172,14 @@ export default function CoursesSection({ isFullPage = false }: { isFullPage?: bo
                       <div className="w-12 h-12 rounded-xl bg-[#fcf9f0] border border-[#c59b27]/30 flex items-center justify-center text-[#c59b27] group-hover:bg-[#c59b27] group-hover:text-white transition-all duration-300 shadow-sm">
                         <IconComponent className="w-6 h-6" />
                       </div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#f8fafc] text-[#64748b] border border-[#e2e8f0]">
-                        {c.badge}
+                      <span
+                        className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border ${
+                          c.batchStart
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            : "bg-[#f8fafc] text-[#64748b] border-[#e2e8f0]"
+                        }`}
+                      >
+                        {c.batchStart ? "Popular · Starts 1st Jan" : c.badge}
                       </span>
                     </div>
 

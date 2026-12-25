@@ -170,6 +170,31 @@ export default function AdmissionSection({
             </div>
           )}
 
+          {/* New AI Batch Spotlight */}
+          <div className="mb-6 p-4 rounded-2xl bg-[#fcf9f0] border border-[#c59b27]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs text-[#0a1128]">
+              <span className="inline-block font-extrabold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 mr-2">
+                Batches Start 1st Jan
+              </span>
+              <strong>AI-Powered Development & Automation</strong> — Learn Claude, OpenAI Codex, ChatGPT & Google Antigravity.
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setFormData((prev) => ({
+                  ...prev,
+                  course: "AI-Powered Development & Automation",
+                  message:
+                    prev.message ||
+                    "Interested in the new AI-Powered Development & Automation batch starting 1st January (Claude, OpenAI, ChatGPT, Antigravity).",
+                }))
+              }
+              className="text-xs font-bold text-[#8c6a0f] bg-white border border-[#c59b27]/40 hover:bg-[#c59b27] hover:text-white px-3 py-1.5 rounded-xl transition-colors flex-shrink-0 cursor-pointer"
+            >
+              Select AI Batch →
+            </button>
+          </div>
+
           {/* The Form */}
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Invisible honeypot field against automated spam bots */}
@@ -246,7 +271,8 @@ export default function AdmissionSection({
                   </option>
                   {coursesData.map((c) => (
                     <option key={c.slug} value={c.name}>
-                      {c.name} ({c.duration})
+                      {c.name} ({c.duration}
+                      {c.batchStart ? " · Starts 1st Jan" : ""})
                     </option>
                   ))}
                 </select>
@@ -313,7 +339,7 @@ export default function AdmissionSection({
                 rows={3}
                 value={formData.message}
                 onChange={handleChange}
-                placeholder="Tell us about your learning background, preferred morning/evening batch, or career expectations..."
+                placeholder="Tell us about your background, preferred batch timing, or query (e.g. 1st Jan AI Batch: Claude, OpenAI, ChatGPT, Antigravity)..."
                 className="form-input resize-none"
                 disabled={loading}
               />

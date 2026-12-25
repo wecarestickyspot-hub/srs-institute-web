@@ -7,7 +7,7 @@ export default function WhatsAppFloat() {
   const [showTooltip, setShowTooltip] = useState(true);
 
   const whatsappMessage = encodeURIComponent(
-    "Hello SRS Computer Institute! I would like to inquire about course admissions, fees, and batch timings."
+    "Hello SRS Computer Institute! I would like to enquire about courses & admissions (including the new AI-Powered Development & Automation batch starting 1st January — Claude, OpenAI, ChatGPT, Antigravity)."
   );
 
   return (
@@ -15,7 +15,7 @@ export default function WhatsAppFloat() {
       {/* Tooltip prompt bubble */}
       {showTooltip && (
         <div className="hidden sm:flex items-center gap-2 bg-white text-[#0f172a] text-xs font-semibold py-2 px-3.5 rounded-2xl shadow-xl border border-[#c59b27]/30 animate-drawer">
-          <span>Need course guidance? Chat with us!</span>
+          <span>New AI Batch Starts 1st Jan! Chat with us</span>
           <button
             type="button"
             onClick={() => setShowTooltip(false)}
