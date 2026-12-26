@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authenticateTeacher } from "@/lib/portal-auth";
 import { resolveCourse } from "@/lib/courses-helper";
-import { sendPushToCourseStudents } from "@/lib/push";
+import { sendPushToAllActiveStudents, sendPushToCourseStudents } from "@/lib/push";
 
 export async function GET(req: Request) {
   try {
@@ -44,9 +44,12 @@ export async function POST(req: Request) {
 
     const body = await req.json();
     const date = typeof body.date === "string" ? body.date.trim() : "";
+    const scope = body.scope === "ALL" ? "ALL" : "TEACHER";
     const reason =
       typeof body.reason === "string" && body.reason.trim()
         ? body.reason.trim().slice(0, 120)
+        : scope === "ALL"
+        ? "Institute Closed — Holiday"
         : "Faculty on leave — Class Off";
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -60,7 +63,7 @@ export async function POST(req: Request) {
     let courseName: string | null = null;
     const rawCourse = typeof body.courseSlug === "string" ? body.courseSlug.trim() : "";
 
-    if (rawCourse && rawCourse !== "ALL") {
+    if (scope === "TEACHER" && rawCourse && rawCourse !== "ALL") {
       const resolved = resolveCourse(rawCourse);
       if (!teacher.assignedCourses.includes(resolved.slug)) {
         return NextResponse.json(
@@ -72,34 +75,42 @@ export async function POST(req: Request) {
       courseName = resolved.name;
     }
 
-    const existing = await prisma.holiday.findFirst({
-      where: {
-        date,
-        scope: "TEACHER",
-        teacherId: teacher.id,
-        courseSlug,
-      },
-    });
+    const whereMatch =
+      scope === "ALL"
+        ? { date, scope: "ALL", courseSlug: null, teacherId: null }
+        : { date, scope: "TEACHER", teacherId: teacher.id, courseSlug };
+
+    const existing = await prisma.holiday.findFirst({ where: whereMatch });
 
     const holiday = existing
       ? await prisma.holiday.update({
           where: { id: existing.id },
-          data: { reason },
+          data: {
+            reason,
+            ...(scope === "ALL" ? { teacherName: teacher.name, createdByRole: "TEACHER" } : {}),
+          },
         })
       : await prisma.holiday.create({
           data: {
             date,
             reason,
-            scope: "TEACHER",
-            courseSlug,
-            courseName,
-            teacherId: teacher.id,
+            scope,
+            courseSlug: scope === "ALL" ? null : courseSlug,
+            courseName: scope === "ALL" ? null : courseName,
+            teacherId: scope === "ALL" ? null : teacher.id,
             teacherName: teacher.name,
             createdByRole: "TEACHER",
           },
         });
 
-    if (courseSlug) {
+    if (scope === "ALL") {
+      void sendPushToAllActiveStudents({
+        title: `Institute Holiday: ${date}`,
+        body: `${reason} — No absent will be counted for this date.`,
+        url: "/student",
+        tag: `srs-holiday-${date}`,
+      });
+    } else if (courseSlug) {
       void sendPushToCourseStudents(courseSlug, {
         title: `Class Off (${courseName}): ${date}`,
         body: `${reason} — No absent will be counted.`,
@@ -110,7 +121,10 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: `Class Off saved for ${date}${courseName ? ` (${courseName})` : " (All your students)"}.`,
+      message:
+        scope === "ALL"
+          ? `Whole Institute Holiday saved for ${date} (${reason}).`
+          : `Class Off saved for ${date}${courseName ? ` (${courseName})` : " (All your students)"}.`,
       holiday,
     });
   } catch (error) {
@@ -142,13 +156,16 @@ export async function DELETE(req: Request) {
     }
 
     const existing = await prisma.holiday.findUnique({ where: { id } });
-    if (
-      !existing ||
-      existing.teacherId !== teacher.id ||
-      existing.createdByRole !== "TEACHER"
-    ) {
+    const canDelete =
+      existing &&
+      (existing.scope === "ALL" || existing.teacherId === teacher.id);
+
+    if (!canDelete) {
       return NextResponse.json(
-        { success: false, message: "You can remove only your own Class Off entries." },
+        {
+          success: false,
+          message: "You can remove only Whole Institute Holidays or your own Class Off entries.",
+        },
         { status: 403 }
       );
     }
@@ -157,7 +174,10 @@ export async function DELETE(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: "Class Off entry removed.",
+      message:
+        existing.scope === "ALL"
+          ? "Institute Holiday removed."
+          : "Class Off entry removed.",
     });
   } catch (error) {
     console.error("Teacher holidays DELETE error:", error);

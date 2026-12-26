@@ -52,10 +52,11 @@ const ADMIN_REASON_PRESETS = [
 ];
 
 const TEACHER_REASON_PRESETS = [
+  "Institute Closed",
   "Faculty on Leave",
   "Class Rescheduled",
-  "Lab Maintenance",
-  "Special Event",
+  "Diwali",
+  "Holi",
 ];
 
 function formatBadgeDate(dateStr: string): { day: string; monthYear: string } {
@@ -122,7 +123,8 @@ export default function HolidayManagerCard({
           : {
               date,
               reason: reason.trim(),
-              courseSlug: courseSlug || "ALL",
+              scope: scope === "ALL" ? "ALL" : "TEACHER",
+              courseSlug: scope === "ALL" ? undefined : courseSlug || "ALL",
             };
 
       const res = await fetch(endpoint, {
@@ -200,36 +202,40 @@ export default function HolidayManagerCard({
         onSubmit={handleSave}
         className="p-4 sm:p-5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] space-y-4"
       >
-        {/* Scope Pills (Admin Only) */}
-        {mode === "ADMIN" && (
-          <div className="flex flex-wrap gap-2">
-            {[
-              { id: "ALL" as const, label: "Whole Institute Holiday", icon: Building2 },
-              { id: "COURSE" as const, label: "Specific Course Off", icon: GraduationCap },
-              { id: "TEACHER" as const, label: "Faculty / Teacher Off", icon: Users },
-            ].map((opt) => {
-              const Icon = opt.icon;
-              const active = scope === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setScope(opt.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
-                    active
-                      ? opt.id === "ALL"
-                        ? "bg-sky-600 text-white border-sky-600 shadow-sm"
-                        : "bg-[#0a1128] text-[#dfb743] border-[#0a1128] shadow-sm"
-                      : "bg-white text-[#475569] border-[#cbd5e1] hover:border-[#c59b27]"
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+        {/* Scope Pills (Admin & Teacher) */}
+        <div className="flex flex-wrap gap-2">
+          {(mode === "ADMIN"
+            ? [
+                { id: "ALL" as const, label: "Whole Institute Holiday", icon: Building2 },
+                { id: "COURSE" as const, label: "Specific Course Off", icon: GraduationCap },
+                { id: "TEACHER" as const, label: "Faculty / Teacher Off", icon: Users },
+              ]
+            : [
+                { id: "TEACHER" as const, label: "Only My Class / Course Off", icon: Users },
+                { id: "ALL" as const, label: "Whole Institute Holiday", icon: Building2 },
+              ]
+          ).map((opt) => {
+            const Icon = opt.icon;
+            const active = scope === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setScope(opt.id)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                  active
+                    ? opt.id === "ALL"
+                      ? "bg-sky-600 text-white border-sky-600 shadow-sm"
+                      : "bg-[#0a1128] text-[#dfb743] border-[#0a1128] shadow-sm"
+                    : "bg-white text-[#475569] border-[#cbd5e1] hover:border-[#c59b27]"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
           <div className="sm:col-span-3">
@@ -245,7 +251,7 @@ export default function HolidayManagerCard({
             />
           </div>
 
-          {(mode === "TEACHER" || scope === "COURSE") && (
+          {((mode === "TEACHER" && scope === "TEACHER") || scope === "COURSE") && (
             <div className="sm:col-span-4">
               <label className="block text-[10px] font-bold uppercase tracking-wider text-[#475569] mb-1">
                 {mode === "TEACHER" ? "Apply To Course" : "Select Course"}
@@ -291,9 +297,7 @@ export default function HolidayManagerCard({
           )}
 
           <div
-            className={
-              mode === "ADMIN" && scope === "ALL" ? "sm:col-span-6" : "sm:col-span-5"
-            }
+            className={scope === "ALL" ? "sm:col-span-6" : "sm:col-span-5"}
           >
             <label className="block text-[10px] font-bold uppercase tracking-wider text-[#475569] mb-1">
               Reason (Shown to Students)
@@ -318,7 +322,7 @@ export default function HolidayManagerCard({
               <span>
                 {saving
                   ? "Saving..."
-                  : mode === "ADMIN" && scope === "ALL"
+                  : scope === "ALL"
                   ? "Mark Holiday"
                   : "Mark Class Off"}
               </span>
@@ -373,7 +377,8 @@ export default function HolidayManagerCard({
             const isInstitute = h.scope === "ALL";
             const canDelete =
               mode === "ADMIN" ||
-              (h.createdByRole === "TEACHER" && h.teacherId === currentTeacherId);
+              h.scope === "ALL" ||
+              h.teacherId === currentTeacherId;
 
             return (
               <div
@@ -410,7 +415,11 @@ export default function HolidayManagerCard({
                       </span>
                       <span className="text-[11px] font-semibold text-[#64748b] truncate">
                         {isInstitute
-                          ? "Whole Institute"
+                          ? `Whole Institute${
+                              h.createdByRole === "TEACHER" && h.teacherName
+                                ? ` · by ${h.teacherName}`
+                                : ""
+                            }`
                           : h.scope === "COURSE"
                           ? h.courseName || h.courseSlug
                           : `${h.teacherName || "Faculty"}${
