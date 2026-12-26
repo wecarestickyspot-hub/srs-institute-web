@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   CalendarCheck,
+  CalendarOff,
   ChevronLeft,
   ChevronRight,
   AlertCircle,
@@ -18,8 +19,18 @@ export interface StudentAttendanceRecord {
   markedAt: string;
 }
 
+export interface StudentHolidayRecord {
+  id: string;
+  date: string;
+  reason: string;
+  scope: string; // "ALL" | "COURSE" | "TEACHER"
+  courseName?: string | null;
+  teacherName?: string | null;
+}
+
 interface StudentAttendanceCalendarProps {
   attendances: StudentAttendanceRecord[];
+  holidays?: StudentHolidayRecord[];
   admissionDate: string;
   todayIST: string;
 }
@@ -28,6 +39,8 @@ type DayCellStatus =
   | "PRESENT"
   | "ABSENT_EXPLICIT"
   | "ABSENT_MISSED"
+  | "HOLIDAY"
+  | "CLASS_OFF"
   | "SUNDAY_OFF"
   | "TODAY_PENDING"
   | "FUTURE"
@@ -36,10 +49,11 @@ type DayCellStatus =
 interface CalendarDay {
   dateStr: string;
   dayNum: number;
-  weekdayIndex: number; // 0 = Sun ... 6 = Sat
+  weekdayIndex: number;
   weekdayShort: string;
   status: DayCellStatus;
   record: StudentAttendanceRecord | null;
+  holiday: StudentHolidayRecord | null;
 }
 
 const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -81,6 +95,7 @@ function verificationLabel(markedBy: string): string {
 
 export default function StudentAttendanceCalendar({
   attendances,
+  holidays = [],
   admissionDate,
   todayIST,
 }: StudentAttendanceCalendarProps) {
@@ -101,6 +116,11 @@ export default function StudentAttendanceCalendar({
       recordMap.set(a.date, a);
     }
 
+    const holidayMap = new Map<string, StudentHolidayRecord>();
+    for (const h of holidays) {
+      holidayMap.set(h.date, h);
+    }
+
     const validAdmission = /^\d{4}-\d{2}-\d{2}$/.test(admissionDate)
       ? admissionDate
       : `${selectedMonth}-01`;
@@ -110,6 +130,7 @@ export default function StudentAttendanceCalendar({
     let explicitAbsentCount = 0;
     let missedAbsentCount = 0;
     let sundayCount = 0;
+    let holidayOffCount = 0;
     let totalMonthWorkingDays = 0;
     let elapsedWorkingDays = 0;
 
@@ -118,12 +139,16 @@ export default function StudentAttendanceCalendar({
       const weekdayIndex = new Date(Date.UTC(year, month - 1, dayNum)).getUTCDay();
       const weekdayShort = WEEKDAY_LABELS[weekdayIndex];
       const record = recordMap.get(dateStr) || null;
+      const holiday = holidayMap.get(dateStr) || null;
 
       let status: DayCellStatus;
 
       if (weekdayIndex === 0) {
         status = "SUNDAY_OFF";
         sundayCount += 1;
+      } else if (holiday) {
+        status = holiday.scope === "ALL" ? "HOLIDAY" : "CLASS_OFF";
+        holidayOffCount += 1;
       } else {
         totalMonthWorkingDays += 1;
         if (record?.status === "PRESENT") {
@@ -141,7 +166,6 @@ export default function StudentAttendanceCalendar({
         } else if (dateStr === todayIST) {
           status = "TODAY_PENDING";
         } else {
-          // Past Mon–Sat working day since admission with no PRESENT check-in
           status = "ABSENT_MISSED";
           missedAbsentCount += 1;
           elapsedWorkingDays += 1;
@@ -155,6 +179,7 @@ export default function StudentAttendanceCalendar({
         weekdayShort,
         status,
         record,
+        holiday,
       });
     }
 
@@ -164,6 +189,9 @@ export default function StudentAttendanceCalendar({
 
     const absentDays = days.filter(
       (d) => d.status === "ABSENT_EXPLICIT" || d.status === "ABSENT_MISSED"
+    );
+    const holidayDays = days.filter(
+      (d) => d.status === "HOLIDAY" || d.status === "CLASS_OFF"
     );
 
     const monthLogDays = [...days]
@@ -177,13 +205,15 @@ export default function StudentAttendanceCalendar({
       presentCount,
       totalAbsent,
       sundayCount,
+      holidayOffCount,
       totalMonthWorkingDays,
       elapsedWorkingDays,
       percent,
       absentDays,
+      holidayDays,
       monthLogDays,
     };
-  }, [attendances, admissionDate, selectedMonth, todayIST]);
+  }, [attendances, holidays, admissionDate, selectedMonth, todayIST]);
 
   const canGoNext = selectedMonth < currentMonth;
   const canGoPrev = selectedMonth > minMonth;
@@ -198,7 +228,7 @@ export default function StudentAttendanceCalendar({
             <span>Monthly Attendance Tracker</span>
           </h2>
           <p className="text-xs text-[#64748b] mt-0.5">
-            Sundays are excluded (Coaching Off) · Track every Present & Absent date clearly
+            Sundays, Institute Holidays &amp; Class-Off dates are excluded automatically
           </p>
         </div>
 
@@ -237,7 +267,7 @@ export default function StudentAttendanceCalendar({
             </span>
           </span>
           <span className="block text-[10px] font-bold uppercase tracking-wider text-[#64748b] mt-1">
-            Working Days (Mon–Sat)
+            Working Days
           </span>
         </div>
 
@@ -255,11 +285,16 @@ export default function StudentAttendanceCalendar({
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-center">
-          <span className="text-2xl font-black text-slate-700">{calendar.sundayCount}</span>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 mt-1 flex items-center justify-center gap-1">
-            <Sun className="w-3 h-3 text-amber-600" />
-            <span>Sundays Off</span>
+        <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-center">
+          <span className="text-2xl font-black text-sky-700">
+            {calendar.sundayCount + calendar.holidayOffCount}
+          </span>
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-sky-800 mt-1 flex items-center justify-center gap-1">
+            <Sun className="w-3 h-3 text-sky-600" />
+            <span>Off / Holidays</span>
+          </span>
+          <span className="block text-[10px] text-sky-700/80 mt-0.5">
+            {calendar.sundayCount} Sun · {calendar.holidayOffCount} Off
           </span>
         </div>
 
@@ -282,6 +317,36 @@ export default function StudentAttendanceCalendar({
           </div>
         </div>
       </div>
+
+      {/* Holidays & Class Off Spotlight */}
+      {calendar.holidayDays.length > 0 && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-sky-50 via-blue-50/60 to-amber-50/50 border border-sky-200 space-y-2.5">
+          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-sky-900">
+            <CalendarOff className="w-4 h-4 text-sky-600 flex-shrink-0" />
+            <span>
+              Institute Holidays &amp; Class Off in {formatMonthLabel(selectedMonth)} (
+              {calendar.holidayDays.length})
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {calendar.holidayDays.map((d) => (
+              <span
+                key={d.dateStr}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border text-[11px] font-bold ${
+                  d.status === "HOLIDAY"
+                    ? "border-sky-200 text-sky-800"
+                    : "border-amber-200 text-amber-800"
+                }`}
+              >
+                <span>{formatShortDate(d.dateStr)}</span>
+                <span className="opacity-75 font-semibold">
+                  · {d.holiday?.reason} ({d.status === "HOLIDAY" ? "Holiday" : "Class Off"})
+                </span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Exact Absent Dates Spotlight */}
       {calendar.absentDays.length > 0 ? (
@@ -330,10 +395,13 @@ export default function StudentAttendanceCalendar({
               <span className="w-2.5 h-2.5 rounded-sm bg-red-500 inline-block" /> Absent
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-slate-300 inline-block" /> Sunday Off
+              <span className="w-2.5 h-2.5 rounded-sm bg-sky-500 inline-block" /> Holiday
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block" /> Today Pending
+              <span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block" /> Class Off
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm bg-slate-300 inline-block" /> Sun Off
             </span>
           </div>
         </div>
@@ -371,12 +439,20 @@ export default function StudentAttendanceCalendar({
               titleText = `${d.dateStr}: Absent (${
                 d.status === "ABSENT_EXPLICIT" ? "Marked Absent" : "Missed Working Day"
               })`;
+            } else if (d.status === "HOLIDAY") {
+              classes = "bg-sky-50 border-sky-300 text-sky-900";
+              badgeText = "HOL";
+              titleText = `${d.dateStr}: Institute Holiday — ${d.holiday?.reason}`;
+            } else if (d.status === "CLASS_OFF") {
+              classes = "bg-amber-50 border-amber-300 text-amber-900";
+              badgeText = "OFF";
+              titleText = `${d.dateStr}: Class Off — ${d.holiday?.reason}`;
             } else if (d.status === "SUNDAY_OFF") {
               classes = "bg-slate-100 border-slate-200 text-slate-500";
-              badgeText = "OFF";
+              badgeText = "SUN";
               titleText = `${d.dateStr}: Sunday (Coaching Off)`;
             } else if (d.status === "TODAY_PENDING") {
-              classes = "bg-amber-50 border-amber-300 text-amber-800";
+              classes = "bg-[#fcf9f0] border-[#c59b27]/60 text-[#8c6a0f]";
               badgeText = "WAIT";
               titleText = `${d.dateStr}: Pending today — check in from Home tab`;
             } else if (d.status === "BEFORE_ADMISSION") {
@@ -429,7 +505,11 @@ export default function StudentAttendanceCalendar({
                   <tr
                     key={d.dateStr}
                     className={
-                      d.status === "SUNDAY_OFF"
+                      d.status === "HOLIDAY"
+                        ? "bg-sky-50/50"
+                        : d.status === "CLASS_OFF"
+                        ? "bg-amber-50/40"
+                        : d.status === "SUNDAY_OFF"
                         ? "bg-slate-50/70"
                         : d.status === "ABSENT_EXPLICIT" || d.status === "ABSENT_MISSED"
                         ? "bg-red-50/40"
@@ -448,12 +528,20 @@ export default function StudentAttendanceCalendar({
                         <span className="px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase bg-red-100 text-red-700">
                           ABSENT
                         </span>
+                      ) : d.status === "HOLIDAY" ? (
+                        <span className="px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase bg-sky-100 text-sky-800 border border-sky-200">
+                          HOLIDAY
+                        </span>
+                      ) : d.status === "CLASS_OFF" ? (
+                        <span className="px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase bg-amber-100 text-amber-800 border border-amber-200">
+                          CLASS OFF
+                        </span>
                       ) : d.status === "SUNDAY_OFF" ? (
                         <span className="px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase bg-slate-200 text-slate-700">
                           SUNDAY OFF
                         </span>
                       ) : (
-                        <span className="px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase bg-amber-100 text-amber-800">
+                        <span className="px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase bg-[#fcf9f0] text-[#8c6a0f] border border-[#c59b27]/30">
                           PENDING TODAY
                         </span>
                       )}
@@ -465,6 +553,10 @@ export default function StudentAttendanceCalendar({
                         ? `Marked Absent (${verificationLabel(d.record?.markedBy || "")})`
                         : d.status === "ABSENT_MISSED"
                         ? "Missed Working Day (Not Marked)"
+                        : d.status === "HOLIDAY"
+                        ? `Institute Holiday: ${d.holiday?.reason}`
+                        : d.status === "CLASS_OFF"
+                        ? `Class Off: ${d.holiday?.reason}`
                         : d.status === "SUNDAY_OFF"
                         ? "Weekly Holiday — Coaching Closed"
                         : "Check in via Campus GPS on Home tab"}

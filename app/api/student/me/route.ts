@@ -14,6 +14,7 @@ import {
   DEFAULT_OPEN_HOUR_IST,
   getCampusScheduleStatusIST,
 } from "@/lib/geo";
+import { buildHolidayMapForStudent, findMatchingHolidayForStudent } from "@/lib/holidays";
 
 export async function GET(req: Request) {
   try {
@@ -43,6 +44,7 @@ export async function GET(req: Request) {
         status: true,
         certId: true,
         tokenVersion: true,
+        teacherId: true,
         teacher: {
           select: {
             id: true,
@@ -81,7 +83,7 @@ export async function GET(req: Request) {
     const todayAttendance =
       student.attendances.find((a) => a.date === todayIST) || null;
 
-    const [campusConfig, certificate, dailyNotes, projects, announcements] =
+    const [campusConfig, certificate, dailyNotes, projects, announcements, holidays] =
       await Promise.all([
         prisma.campusAttendanceConfig.upsert({
           where: { id: "default" },
@@ -168,7 +170,33 @@ export async function GET(req: Request) {
           orderBy: { createdAt: "desc" },
           take: 10,
         }),
+        // Holidays & Class Off applicable to this student
+        prisma.holiday.findMany({
+          where: {
+            OR: [
+              { scope: "ALL" },
+              { scope: "COURSE", courseSlug: student.courseSlug },
+              ...(student.teacherId
+                ? [{ scope: "TEACHER", teacherId: student.teacherId }]
+                : []),
+            ],
+          },
+          orderBy: { date: "desc" },
+          take: 200,
+        }),
       ]);
+
+    const holidayMap = buildHolidayMapForStudent(
+      holidays,
+      student.courseSlug,
+      student.teacherId
+    );
+    const todayHoliday = findMatchingHolidayForStudent(
+      holidays,
+      todayIST,
+      student.courseSlug,
+      student.teacherId
+    );
 
     // Compute accurate Mon–Sat attendance excluding Sundays (Coaching Off)
     const attendanceMap = new Map<string, string>();
@@ -191,7 +219,7 @@ export async function GET(req: Request) {
         ).padStart(2, "0")}-${String(cursor.getUTCDate()).padStart(2, "0")}`;
         const weekday = cursor.getUTCDay(); // 0 = Sunday (Coaching Off)
 
-        if (weekday !== 0) {
+        if (weekday !== 0 && !holidayMap.has(isoDate)) {
           const recStatus = attendanceMap.get(isoDate);
           if (recStatus === "PRESENT") {
             presentDays += 1;
@@ -279,6 +307,8 @@ export async function GET(req: Request) {
         todayRecord: todayAttendance,
       },
       attendances: student.attendances,
+      holidays: Array.from(holidayMap.values()),
+      todayHoliday,
       dailyNotes,
       projects: formattedProjects,
       announcements,

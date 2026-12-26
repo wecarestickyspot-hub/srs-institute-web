@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import HolidayManagerCard, { ManagedHolidayItem } from "@/components/HolidayManagerCard";
 import {
   Bell,
   BookOpen,
@@ -117,6 +118,7 @@ interface TeacherPortalData {
     radiusMeters: number;
   };
   students: TeacherStudent[];
+  holidays?: ManagedHolidayItem[];
   projects: ProjectItem[];
   notes: NoteItem[];
   announcements: AnnouncementItem[];
@@ -644,6 +646,7 @@ export default function TeacherPortalPage() {
 
         {/* TAB 1: MY ASSIGNED STUDENTS ONLY */}
         {activeTab === "students" && (
+          <div className="space-y-6">
           <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -861,6 +864,16 @@ export default function TeacherPortalPage() {
               </div>
             )}
           </section>
+
+          <HolidayManagerCard
+            mode="TEACHER"
+            todayIST={todayIST}
+            holidays={data.holidays || []}
+            courses={teacher.assignedCourses}
+            currentTeacherId={teacher.id}
+            onChanged={refreshData}
+          />
+        </div>
         )}
 
         {/* TAB 2: COURSE PROJECTS & SUBMISSIONS */}

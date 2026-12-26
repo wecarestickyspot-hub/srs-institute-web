@@ -25,7 +25,7 @@ export async function GET(req: Request) {
     const todayIST = getTodayIST();
     const courseFilter = teacher.assignedCourses;
 
-    const [students, projects, notes, announcements, campusConfig] = await Promise.all([
+    const [students, projects, notes, announcements, campusConfig, holidays] = await Promise.all([
       // Strict Faculty Isolation: ONLY students explicitly assigned to this teacher
       prisma.student.findMany({
         where: { teacherId: teacher.id },
@@ -111,6 +111,13 @@ export async function GET(req: Request) {
           allowSunday: false,
         },
       }),
+      prisma.holiday.findMany({
+        where: {
+          OR: [{ scope: "ALL" }, { teacherId: teacher.id }],
+        },
+        orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+        take: 100,
+      }),
     ]);
 
     const formattedStudents = students.map((s) => {
@@ -159,6 +166,7 @@ export async function GET(req: Request) {
         radiusMeters: campusConfig.radiusMeters,
       },
       students: formattedStudents,
+      holidays,
       projects,
       notes,
       announcements: courseFilter.length > 0 ? announcements : [],

@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { coursesData } from "@/data/courses";
 import PrintableCertificate, { CertificateDetails } from "@/components/PrintableCertificate";
+import HolidayManagerCard, { ManagedHolidayItem } from "@/components/HolidayManagerCard";
 import { ALL_COURSE_OPTIONS } from "@/lib/courses-helper";
 import {
   buildEnquiryFollowUpMessage,
@@ -294,6 +295,7 @@ export default function AdminDashboardPage() {
   });
   const [gpsDetecting, setGpsDetecting] = useState(false);
   const [attendanceRegister, setAttendanceRegister] = useState<AttendanceRegisterRow[]>([]);
+  const [holidays, setHolidays] = useState<ManagedHolidayItem[]>([]);
   const [attendanceMsg, setAttendanceMsg] = useState("");
   const [attCourseFilter, setAttCourseFilter] = useState("ALL");
   const [attBatchFilter, setAttBatchFilter] = useState("ALL");
@@ -350,7 +352,7 @@ export default function AdminDashboardPage() {
         adminParams.set("limit", "10");
         if (certSearch) adminParams.set("search", certSearch);
 
-        const [adminRes, stuRes, attRes, teachRes, contentRes] = await Promise.all([
+        const [adminRes, stuRes, attRes, teachRes, contentRes, holRes] = await Promise.all([
           fetch(`/api/admin?${adminParams.toString()}`),
           fetch(
             `/api/admin/students?search=${encodeURIComponent(
@@ -360,6 +362,7 @@ export default function AdminDashboardPage() {
           fetch("/api/admin/attendance"),
           fetch("/api/admin/teachers"),
           fetch("/api/admin/content"),
+          fetch("/api/admin/holidays"),
         ]);
 
         if (adminRes.status === 401 || stuRes.status === 401) {
@@ -367,12 +370,13 @@ export default function AdminDashboardPage() {
           return;
         }
 
-        const [adminJson, stuJson, attJson, teachJson, contentJson] = await Promise.all([
+        const [adminJson, stuJson, attJson, teachJson, contentJson, holJson] = await Promise.all([
           adminRes.json(),
           stuRes.json(),
           attRes.json(),
           teachRes.json(),
           contentRes.json(),
+          holRes.json(),
         ]);
 
         if (adminJson.success) {
@@ -399,6 +403,9 @@ export default function AdminDashboardPage() {
           setAdminNotes(contentJson.notes || []);
           setAdminProjects(contentJson.projects || []);
           setAdminNotices(contentJson.announcements || []);
+        }
+        if (holJson.success) {
+          setHolidays(holJson.holidays || []);
         }
       } catch (err) {
         console.error("Dashboard load error:", err);
@@ -1885,6 +1892,18 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
             </div>
+
+            {/* Premium Institute Holiday & Class-Off Manager */}
+            <HolidayManagerCard
+              mode="ADMIN"
+              todayIST={todayIST}
+              holidays={holidays}
+              courses={coursesData.map((c) => ({ slug: c.slug, name: c.name }))}
+              teachers={teachers.map((t) => ({ id: t.id, name: t.name }))}
+              onChanged={() =>
+                loadAllData(searchQuery, studentSearch, studentFilter, certPage)
+              }
+            />
 
             {/* Today's Register */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm">

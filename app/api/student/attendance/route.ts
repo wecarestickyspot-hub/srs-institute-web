@@ -11,6 +11,7 @@ import {
   calculateDistanceMeters,
   getCampusScheduleStatusIST,
 } from "@/lib/geo";
+import { findMatchingHolidayForStudent } from "@/lib/holidays";
 
 export async function POST(req: Request) {
   try {
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
 
     const student = await prisma.student.findUnique({
       where: { id: session.studentId },
-      select: { id: true, status: true, tokenVersion: true },
+      select: { id: true, status: true, tokenVersion: true, courseSlug: true, teacherId: true },
     });
 
     if (!student || student.tokenVersion !== session.tokenVersion) {
@@ -101,6 +102,29 @@ export async function POST(req: Request) {
           message: `Attendance for today (${todayIST}) is already marked as ${existing.status}.`,
         },
         { status: 409 }
+      );
+    }
+
+    // Block check-in gracefully if today is an Institute Holiday or Student's Class Off
+    const todayHolidays = await prisma.holiday.findMany({
+      where: { date: todayIST },
+    });
+    const matchedHoliday = findMatchingHolidayForStudent(
+      todayHolidays,
+      todayIST,
+      student.courseSlug,
+      student.teacherId
+    );
+    if (matchedHoliday) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            matchedHoliday.scope === "ALL"
+              ? `Today is an Institute Holiday (${matchedHoliday.reason}). No attendance required!`
+              : `Your class is OFF today (${matchedHoliday.reason}). No absent will be counted.`,
+        },
+        { status: 403 }
       );
     }
 

@@ -9,6 +9,7 @@ import {
   Bell,
   BookOpen,
   CalendarCheck,
+  CalendarOff,
   CheckCircle2,
   Clock,
   Download,
@@ -25,7 +26,9 @@ import {
 } from "lucide-react";
 import { PwaInstallPrompt } from "@/components/PwaManager";
 import PushAlertsCard from "@/components/PushAlertsCard";
-import StudentAttendanceCalendar from "@/components/StudentAttendanceCalendar";
+import StudentAttendanceCalendar, {
+  StudentHolidayRecord,
+} from "@/components/StudentAttendanceCalendar";
 import PrintableCertificate, { CertificateDetails } from "@/components/PrintableCertificate";
 
 interface CourseInfo {
@@ -129,6 +132,8 @@ interface StudentDashboardData {
     todayRecord: AttendanceEntry | null;
   };
   attendances: AttendanceEntry[];
+  holidays?: StudentHolidayRecord[];
+  todayHoliday?: StudentHolidayRecord | null;
   dailyNotes?: DailyNoteItem[];
   projects?: CourseProjectItem[];
   announcements?: AnnouncementItem[];
@@ -560,6 +565,53 @@ export default function StudentPortalPage() {
                   </div>
                   <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-emerald-700 border border-emerald-200 self-start sm:self-center">
                     Recorded for {todayIST}
+                  </span>
+                </div>
+              ) : data.todayHoliday ? (
+                <div
+                  className={`p-5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                    data.todayHoliday.scope === "ALL"
+                      ? "bg-gradient-to-r from-sky-50 to-blue-50 border-sky-200"
+                      : "bg-gradient-to-r from-amber-50 to-[#fcf9f0] border-amber-200"
+                  }`}
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div
+                      className={`w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 ${
+                        data.todayHoliday.scope === "ALL"
+                          ? "bg-sky-600 text-white"
+                          : "bg-amber-500 text-white"
+                      }`}
+                    >
+                      <CalendarOff className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p
+                        className={`font-extrabold text-sm ${
+                          data.todayHoliday.scope === "ALL" ? "text-sky-950" : "text-amber-950"
+                        }`}
+                      >
+                        {data.todayHoliday.scope === "ALL"
+                          ? "Institute Holiday Today"
+                          : "Class Off Today"}
+                      </p>
+                      <p
+                        className={`text-xs mt-0.5 ${
+                          data.todayHoliday.scope === "ALL" ? "text-sky-800" : "text-amber-800"
+                        }`}
+                      >
+                        {data.todayHoliday.reason} · No absent will be counted for {todayIST}.
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-white border self-start sm:self-center ${
+                      data.todayHoliday.scope === "ALL"
+                        ? "text-sky-700 border-sky-200"
+                        : "text-amber-700 border-amber-200"
+                    }`}
+                  >
+                    {data.todayHoliday.scope === "ALL" ? "HOLIDAY" : "CLASS OFF"}
                   </span>
                 </div>
               ) : student.status !== "ACTIVE" ? (
@@ -995,6 +1047,7 @@ export default function StudentPortalPage() {
         {activeTab === "attendance" && (
           <StudentAttendanceCalendar
             attendances={attendances}
+            holidays={data.holidays || []}
             admissionDate={student.admissionDate}
             todayIST={todayIST}
           />
