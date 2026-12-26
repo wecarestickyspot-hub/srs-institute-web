@@ -56,6 +56,7 @@ interface StudentProfile {
   courseName: string;
   batchTiming: string;
   admissionDate: string;
+  trackingStartDate?: string;
   totalClasses: number;
   status: string;
   assignedTeacher?: {
@@ -1049,6 +1050,7 @@ export default function StudentPortalPage() {
             attendances={attendances}
             holidays={data.holidays || []}
             admissionDate={student.admissionDate}
+            trackingStartDate={student.trackingStartDate}
             todayIST={todayIST}
           />
         )}

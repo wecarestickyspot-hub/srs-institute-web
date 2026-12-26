@@ -32,6 +32,7 @@ interface StudentAttendanceCalendarProps {
   attendances: StudentAttendanceRecord[];
   holidays?: StudentHolidayRecord[];
   admissionDate: string;
+  trackingStartDate?: string;
   todayIST: string;
 }
 
@@ -97,9 +98,16 @@ export default function StudentAttendanceCalendar({
   attendances,
   holidays = [],
   admissionDate,
+  trackingStartDate,
   todayIST,
 }: StudentAttendanceCalendarProps) {
   const currentMonth = todayIST.slice(0, 7);
+  const effectiveStart =
+    trackingStartDate && /^\d{4}-\d{2}-\d{2}$/.test(trackingStartDate)
+      ? trackingStartDate
+      : /^\d{4}-\d{2}-\d{2}$/.test(admissionDate)
+      ? admissionDate
+      : `${currentMonth}-01`;
   const minMonth = /^\d{4}-\d{2}-\d{2}$/.test(admissionDate)
     ? admissionDate.slice(0, 7)
     : shiftMonth(currentMonth, -12);
@@ -121,9 +129,7 @@ export default function StudentAttendanceCalendar({
       holidayMap.set(h.date, h);
     }
 
-    const validAdmission = /^\d{4}-\d{2}-\d{2}$/.test(admissionDate)
-      ? admissionDate
-      : `${selectedMonth}-01`;
+    const validAdmission = effectiveStart;
 
     const days: CalendarDay[] = [];
     let presentCount = 0;
@@ -213,7 +219,7 @@ export default function StudentAttendanceCalendar({
       holidayDays,
       monthLogDays,
     };
-  }, [attendances, holidays, admissionDate, selectedMonth, todayIST]);
+  }, [attendances, holidays, admissionDate, effectiveStart, selectedMonth, todayIST]);
 
   const canGoNext = selectedMonth < currentMonth;
   const canGoPrev = selectedMonth > minMonth;
@@ -229,6 +235,11 @@ export default function StudentAttendanceCalendar({
           </h2>
           <p className="text-xs text-[#64748b] mt-0.5">
             Sundays, Institute Holidays &amp; Class-Off dates are excluded automatically
+            {effectiveStart > admissionDate && (
+              <span className="block text-[11px] font-semibold text-[#8c6a0f] mt-0.5">
+                Joined: {admissionDate} · App attendance tracked from {effectiveStart} (earlier dates not marked absent)
+              </span>
+            )}
           </p>
         </div>
 
@@ -457,7 +468,7 @@ export default function StudentAttendanceCalendar({
               titleText = `${d.dateStr}: Pending today — check in from Home tab`;
             } else if (d.status === "BEFORE_ADMISSION") {
               classes = "bg-white border-dashed border-[#e2e8f0] text-[#cbd5e1]";
-              titleText = `${d.dateStr}: Before admission date (${admissionDate})`;
+              titleText = `${d.dateStr}: Not tracked (before app tracking started on ${effectiveStart})`;
             }
 
             return (

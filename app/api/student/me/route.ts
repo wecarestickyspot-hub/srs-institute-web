@@ -40,6 +40,7 @@ export async function GET(req: Request) {
         courseName: true,
         batchTiming: true,
         admissionDate: true,
+        createdAt: true,
         totalClasses: true,
         status: true,
         certId: true,
@@ -198,7 +199,20 @@ export async function GET(req: Request) {
       student.teacherId
     );
 
-    // Compute accurate Mon–Sat attendance excluding Sundays (Coaching Off)
+    // Compute app enrollment date (IST) so older pre-app students NEVER get false ABSENT before app existed
+    const appEnrolledIST = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(student.createdAt);
+    const trackingStartDate =
+      /^\d{4}-\d{2}-\d{2}$/.test(student.admissionDate) &&
+      student.admissionDate > appEnrolledIST
+        ? student.admissionDate
+        : appEnrolledIST;
+
+    // Compute accurate Mon–Sat attendance excluding Sundays & Holidays (ONLY from trackingStartDate onwards)
     const attendanceMap = new Map<string, string>();
     for (const a of student.attendances) {
       attendanceMap.set(a.date, a.status);
@@ -207,8 +221,16 @@ export async function GET(req: Request) {
     let presentDays = 0;
     let absentDays = 0;
 
-    if (/^\d{4}-\d{2}-\d{2}$/.test(student.admissionDate)) {
-      const [ay, am, ad] = student.admissionDate.split("-").map(Number);
+    // Count explicit records placed before trackingStartDate (if teacher/admin backfilled)
+    for (const a of student.attendances) {
+      if (a.date < trackingStartDate) {
+        if (a.status === "PRESENT") presentDays += 1;
+        else if (a.status === "ABSENT") absentDays += 1;
+      }
+    }
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trackingStartDate)) {
+      const [ay, am, ad] = trackingStartDate.split("-").map(Number);
       const [ty, tm, td] = todayIST.split("-").map(Number);
       const cursor = new Date(Date.UTC(ay, am - 1, ad));
       const end = new Date(Date.UTC(ty, tm - 1, td));
@@ -286,6 +308,7 @@ export async function GET(req: Request) {
         courseName: student.courseName,
         batchTiming: student.batchTiming,
         admissionDate: student.admissionDate,
+        trackingStartDate,
         totalClasses: student.totalClasses,
         status: student.status,
         assignedTeacher: student.teacher,
