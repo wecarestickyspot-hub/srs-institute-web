@@ -2823,11 +2823,13 @@ export default function AdminDashboardPage() {
                         onChange={(e) => {
                           const list = e.target.files;
                           if (!list || list.length === 0) return;
+                          const picked = Array.from(list);
+                          e.target.value = "";
                           if (contentMode === "note") {
                             setContentFiles((prev) => {
                               const keys = new Set(prev.map((f) => `${f.name}-${f.size}`));
                               const merged = [...prev];
-                              for (const f of Array.from(list)) {
+                              for (const f of picked) {
                                 const k = `${f.name}-${f.size}`;
                                 if (!keys.has(k) && merged.length < 20) {
                                   keys.add(k);
@@ -2837,12 +2839,16 @@ export default function AdminDashboardPage() {
                               return merged;
                             });
                           } else {
-                            setContentFiles([list[0]]);
+                            setContentFiles([picked[0]]);
                           }
-                          e.target.value = "";
                         }}
                         className="form-input text-[11px] py-1.5"
                       />
+                      {contentMode === "note" && (
+                        <p className="text-[10px] text-[#64748b]">
+                          Tip: Windows/Mac par <strong>Ctrl/Cmd + Click</strong> se multiple files (.md, .txt, .pdf, .py, etc.) select kar sakte hain, ya ek-ek karke dobara choose karke add kar sakte hain.
+                        </p>
+                      )}
                       {contentFiles.length > 0 && (
                         <div className="space-y-1">
                           {contentFiles.map((file, idx) => {
