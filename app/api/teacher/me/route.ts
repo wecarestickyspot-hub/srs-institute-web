@@ -91,6 +91,9 @@ export async function GET(req: Request) {
         },
         orderBy: [{ noteDate: "desc" }, { createdAt: "desc" }],
         take: 100,
+        include: {
+          attachments: { orderBy: { order: "asc" } },
+        },
       }),
       prisma.courseAnnouncement.findMany({
         where: { courseSlug: { in: courseFilter } },

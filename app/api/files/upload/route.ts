@@ -6,6 +6,7 @@ import {
   authenticateTeacher,
 } from "@/lib/portal-auth";
 import { resolveCourse } from "@/lib/courses-helper";
+import { inferNoteMimeType } from "@/lib/note-categories";
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4 MB limit safe for serverless & PostgreSQL
 
@@ -100,7 +101,7 @@ export async function POST(req: Request) {
     const saved = await prisma.uploadedFile.create({
       data: {
         fileName: safeFileName,
-        mimeType: file.type || "application/octet-stream",
+        mimeType: inferNoteMimeType(safeFileName, file.type),
         fileSize: file.size,
         data: buffer,
         courseSlug,

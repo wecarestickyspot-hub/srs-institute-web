@@ -121,6 +121,7 @@ export async function GET(req: Request) {
             id: true,
             title: true,
             topic: true,
+            category: true,
             description: true,
             noteDate: true,
             courseSlug: true,
@@ -130,6 +131,17 @@ export async function GET(req: Request) {
             externalUrl: true,
             uploaderName: true,
             createdAt: true,
+            attachments: {
+              orderBy: { order: "asc" },
+              select: {
+                id: true,
+                fileId: true,
+                fileName: true,
+                fileSize: true,
+                mimeType: true,
+                order: true,
+              },
+            },
           },
         }),
         // Only projects for THIS student's enrolled course, with ONLY THIS student's submission

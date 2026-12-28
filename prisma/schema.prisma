@@ -198,23 +198,40 @@ model ProjectSubmission {
 
 // Daily Class Notes / Study Material per Course
 model DailyNote {
-  id             String   @id @default(cuid())
+  id             String                @id @default(cuid())
   title          String
   topic          String?
+  category       String?               // Sub-category e.g. "Python", "NumPy", "Pandas", "Photoshop", "CorelDRAW"
   description    String?
-  noteDate       String   // IST date string "YYYY-MM-DD"
+  noteDate       String                // IST date string "YYYY-MM-DD"
   courseSlug     String
   courseName     String
-  attachmentId   String?
+  attachmentId   String?               // Legacy primary attachment (backward compatible)
   attachmentName String?
   externalUrl    String?
-  uploadedByRole String   // "ADMIN" | "TEACHER"
+  uploadedByRole String                // "ADMIN" | "TEACHER"
   uploadedById   String
   uploaderName   String
-  createdAt      DateTime @default(now())
+  createdAt      DateTime              @default(now())
+  attachments    DailyNoteAttachment[]
 
   @@index([courseSlug])
+  @@index([category])
   @@index([noteDate])
+}
+
+// Multiple downloadable files attached to a DailyNote (.md, .txt, .pdf, .py, etc.)
+model DailyNoteAttachment {
+  id       String    @id @default(cuid())
+  noteId   String
+  note     DailyNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  fileId   String
+  fileName String
+  fileSize Int       @default(0)
+  mimeType String    @default("application/octet-stream")
+  order    Int       @default(0)
+
+  @@index([noteId])
 }
 
 // Course / Batch Announcements

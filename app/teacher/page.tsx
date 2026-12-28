@@ -16,11 +16,22 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
+  Tag,
   Trash2,
   Upload,
   Users,
+  X,
   XCircle,
 } from "lucide-react";
+import {
+  CUSTOM_NOTE_CATEGORY,
+  formatFileSize,
+  getFileBadge,
+  getNoteCategoryPresets,
+  NOTE_FILE_ACCEPT,
+  normalizeNoteAttachments,
+  NoteAttachmentItem,
+} from "@/lib/note-categories";
 
 interface CourseOption {
   slug: string;
@@ -82,12 +93,14 @@ interface NoteItem {
   id: string;
   title: string;
   topic: string | null;
+  category: string | null;
   description: string | null;
   noteDate: string;
   courseSlug: string;
   courseName: string;
   attachmentId: string | null;
   attachmentName: string | null;
+  attachments?: NoteAttachmentItem[];
   externalUrl: string | null;
   uploadedById: string;
   uploaderName: string;
@@ -165,11 +178,14 @@ export default function TeacherPortalPage() {
     courseSlug: "",
     title: "",
     topic: "",
+    category: "",
+    customCategory: "",
     description: "",
     noteDate: "",
     externalUrl: "",
   });
-  const [noteFile, setNoteFile] = useState<File | null>(null);
+  const [noteFiles, setNoteFiles] = useState<File[]>([]);
+  const [noteCategoryFilter, setNoteCategoryFilter] = useState<string>("ALL");
   const [savingNote, setSavingNote] = useState(false);
 
   // Announcement & Password
@@ -353,21 +369,34 @@ export default function TeacherPortalPage() {
     setSavingNote(true);
     setFeedbackBanner({ type: "idle", text: "" });
     try {
-      let attachmentId: string | undefined;
-      let attachmentName: string | undefined;
-      if (noteFile) {
-        const uploaded = await uploadAttachment(noteFile, noteForm.courseSlug);
-        attachmentId = uploaded.id;
-        attachmentName = uploaded.fileName;
+      const uploadedAttachments: NoteAttachmentItem[] = [];
+      for (const file of noteFiles) {
+        const uploaded = await uploadAttachment(file, noteForm.courseSlug);
+        uploadedAttachments.push({
+          fileId: uploaded.id,
+          fileName: uploaded.fileName,
+          fileSize: file.size,
+          mimeType: file.type || "application/octet-stream",
+        });
       }
+
+      const finalCategory =
+        noteForm.category === CUSTOM_NOTE_CATEGORY
+          ? noteForm.customCategory.trim()
+          : noteForm.category.trim();
 
       const res = await fetch("/api/teacher/notes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...noteForm,
-          attachmentId,
-          attachmentName,
+          courseSlug: noteForm.courseSlug,
+          title: noteForm.title,
+          topic: finalCategory || noteForm.topic,
+          category: finalCategory || undefined,
+          description: noteForm.description,
+          noteDate: noteForm.noteDate,
+          externalUrl: noteForm.externalUrl,
+          attachments: uploadedAttachments,
         }),
       });
       const json = await res.json();
@@ -382,8 +411,9 @@ export default function TeacherPortalPage() {
           topic: "",
           description: "",
           externalUrl: "",
+          customCategory: "",
         }));
-        setNoteFile(null);
+        setNoteFiles([]);
         await refreshData();
       }
     } catch (err: unknown) {
@@ -1157,184 +1187,378 @@ export default function TeacherPortalPage() {
         )}
 
         {/* TAB 3: DAILY CLASS NOTES UPLOAD */}
-        {activeTab === "notes" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <form
-              onSubmit={handleUploadNote}
-              className="lg:col-span-5 bg-white rounded-3xl p-6 border border-[#c59b27]/30 shadow-lg space-y-4"
-            >
-              <h2 className="font-heading font-extrabold text-lg text-[#0a1128]">
-                Upload Daily Class Notes
-              </h2>
-              <p className="text-xs text-[#64748b]">
-                Uploaded notes automatically appear inside the Student App for students enrolled in that course.
-              </p>
+        {activeTab === "notes" && (() => {
+          const categoryPresets = getNoteCategoryPresets(noteForm.courseSlug);
+          const categoryCounts = new Map<string, number>();
+          for (const n of notes) {
+            const cat = (n.category || n.topic || "General").trim() || "General";
+            categoryCounts.set(cat, (categoryCounts.get(cat) || 0) + 1);
+          }
+          const categoryList = Array.from(categoryCounts.entries()).sort((a, b) =>
+            a[0].localeCompare(b[0])
+          );
+          const filteredNotes = notes.filter((n) => {
+            if (noteCategoryFilter === "ALL") return true;
+            const cat = (n.category || n.topic || "General").trim() || "General";
+            return cat === noteCategoryFilter;
+          });
 
-              <div>
-                <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
-                  Course *
-                </label>
-                <select
-                  required
-                  value={noteForm.courseSlug}
-                  onChange={(e) =>
-                    setNoteForm({ ...noteForm, courseSlug: e.target.value })
-                  }
-                  className="form-input text-xs"
-                >
-                  {teacher.assignedCourses.map((c) => (
-                    <option key={c.slug} value={c.slug}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+          const handleAddNoteFiles = (incoming: FileList | null) => {
+            if (!incoming || incoming.length === 0) return;
+            const newFiles = Array.from(incoming);
+            setNoteFiles((prev) => {
+              const existingKeys = new Set(prev.map((f) => `${f.name}-${f.size}`));
+              const merged = [...prev];
+              for (const f of newFiles) {
+                const key = `${f.name}-${f.size}`;
+                if (!existingKeys.has(key) && merged.length < 20) {
+                  existingKeys.add(key);
+                  merged.push(f);
+                }
+              }
+              return merged;
+            });
+          };
 
-              <div className="grid grid-cols-2 gap-3">
+          return (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <form
+                onSubmit={handleUploadNote}
+                className="lg:col-span-5 bg-white rounded-3xl p-6 border border-[#c59b27]/30 shadow-lg space-y-4"
+              >
+                <h2 className="font-heading font-extrabold text-lg text-[#0a1128]">
+                  Upload Daily Class Notes
+                </h2>
+                <p className="text-xs text-[#64748b]">
+                  Select a category (e.g. Python, NumPy, Pandas, Photoshop, CorelDRAW) and attach multiple <strong>.MD, .TXT, PDF, or code files</strong> at once.
+                </p>
+
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
-                    Note Title *
+                    Course *
                   </label>
-                  <input
-                    type="text"
+                  <select
                     required
-                    value={noteForm.title}
-                    onChange={(e) => setNoteForm({ ...noteForm, title: e.target.value })}
-                    placeholder="e.g. Day 12: SQL Joins"
-                    className="form-input text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
-                    Class Date
-                  </label>
-                  <input
-                    type="date"
-                    value={noteForm.noteDate}
+                    value={noteForm.courseSlug}
                     onChange={(e) =>
-                      setNoteForm({ ...noteForm, noteDate: e.target.value })
+                      setNoteForm({
+                        ...noteForm,
+                        courseSlug: e.target.value,
+                        category: "",
+                        customCategory: "",
+                      })
                     }
                     className="form-input text-xs"
+                  >
+                    {teacher.assignedCourses.map((c) => (
+                      <option key={c.slug} value={c.slug}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
+                    Subject / Tool Category *
+                  </label>
+                  <select
+                    required
+                    value={noteForm.category}
+                    onChange={(e) =>
+                      setNoteForm({ ...noteForm, category: e.target.value })
+                    }
+                    className="form-input text-xs"
+                  >
+                    <option value="">-- Select Category (e.g. Python, Pandas, Photoshop) --</option>
+                    <option value={CUSTOM_NOTE_CATEGORY}>
+                      + Custom Category (Type Manually...)
+                    </option>
+                    {categoryPresets.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                  {noteForm.category === CUSTOM_NOTE_CATEGORY && (
+                    <input
+                      type="text"
+                      required
+                      value={noteForm.customCategory}
+                      onChange={(e) =>
+                        setNoteForm({ ...noteForm, customCategory: e.target.value })
+                      }
+                      placeholder="Type category e.g. Scikit-Learn, Motion Graphics"
+                      className="form-input text-xs mt-2"
+                    />
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
+                      Note Title *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={noteForm.title}
+                      onChange={(e) => setNoteForm({ ...noteForm, title: e.target.value })}
+                      placeholder="e.g. NumPy Arrays Cheat Sheet"
+                      className="form-input text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
+                      Class Date
+                    </label>
+                    <input
+                      type="date"
+                      value={noteForm.noteDate}
+                      onChange={(e) =>
+                        setNoteForm({ ...noteForm, noteDate: e.target.value })
+                      }
+                      className="form-input text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
+                    Topic Summary / Notes Text
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={noteForm.description}
+                    onChange={(e) =>
+                      setNoteForm({ ...noteForm, description: e.target.value })
+                    }
+                    placeholder="Key points or homework exercises..."
+                    className="form-input text-xs"
                   />
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
-                  Topic Summary / Notes Text
-                </label>
-                <textarea
-                  rows={3}
-                  value={noteForm.description}
-                  onChange={(e) =>
-                    setNoteForm({ ...noteForm, description: e.target.value })
-                  }
-                  placeholder="Key points or homework exercises..."
-                  className="form-input text-xs"
-                />
-              </div>
+                <div className="space-y-2">
+                  <label className="block text-[11px] font-bold uppercase text-[#475569]">
+                    Attach Multiple Files (.MD, .TXT, PDF, PY, CSV, ZIP — Max 4MB each)
+                  </label>
+                  <label className="flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl border-2 border-dashed border-[#cbd5e1] hover:border-[#c59b27] bg-[#faf9f6] cursor-pointer transition text-center">
+                    <Upload className="w-5 h-5 text-[#c59b27]" />
+                    <span className="text-xs font-bold text-[#0a1128]">
+                      Click to select 1 or multiple files
+                    </span>
+                    <span className="text-[10px] text-[#64748b]">
+                      Supports .md, .txt, .pdf, .py, .ipynb, .csv, .xlsx, .docx, .zip, images
+                    </span>
+                    <input
+                      type="file"
+                      multiple
+                      accept={NOTE_FILE_ACCEPT}
+                      onChange={(e) => {
+                        handleAddNoteFiles(e.target.files);
+                        e.target.value = "";
+                      }}
+                      className="hidden"
+                    />
+                  </label>
 
-              <div>
-                <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
-                  Upload File (PDF, DOCX, XLSX, ZIP, Image — Max 4MB)
-                </label>
-                <input
-                  type="file"
-                  onChange={(e) => setNoteFile(e.target.files?.[0] || null)}
-                  className="form-input text-xs py-2"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
-                  Or External Google Drive Link
-                </label>
-                <input
-                  type="url"
-                  value={noteForm.externalUrl}
-                  onChange={(e) =>
-                    setNoteForm({ ...noteForm, externalUrl: e.target.value })
-                  }
-                  placeholder="https://drive.google.com/..."
-                  className="form-input text-xs"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={savingNote}
-                className="btn-primary w-full py-3 justify-center text-xs uppercase tracking-wider font-bold"
-              >
-                <Upload className="w-4 h-4" />
-                <span>{savingNote ? "Uploading..." : "Publish Daily Note"}</span>
-              </button>
-            </form>
-
-            <div className="lg:col-span-7 space-y-3">
-              {notes.length === 0 ? (
-                <div className="bg-white rounded-3xl p-10 text-center border border-dashed border-[#cbd5e1]">
-                  <BookOpen className="w-10 h-10 text-[#94a3b8] mx-auto mb-2" />
-                  <p className="text-sm font-bold text-[#0a1128]">No daily notes uploaded yet</p>
+                  {noteFiles.length > 0 && (
+                    <div className="space-y-1.5 pt-1">
+                      <p className="text-[11px] font-bold text-[#0a1128]">
+                        Selected Files ({noteFiles.length})
+                      </p>
+                      {noteFiles.map((file, idx) => {
+                        const badge = getFileBadge(file.name);
+                        return (
+                          <div
+                            key={`${file.name}-${file.size}-${idx}`}
+                            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#e2e8f0]"
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span
+                                className={`px-1.5 py-0.5 rounded border text-[9px] font-extrabold font-mono flex-shrink-0 ${badge.className}`}
+                              >
+                                {badge.ext}
+                              </span>
+                              <span className="text-xs font-medium text-[#0a1128] truncate">
+                                {file.name}
+                              </span>
+                              <span className="text-[10px] text-[#64748b] flex-shrink-0">
+                                {formatFileSize(file.size)}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setNoteFiles((prev) => prev.filter((_, i) => i !== idx))
+                              }
+                              className="p-1 text-[#94a3b8] hover:text-red-600 cursor-pointer"
+                              aria-label="Remove file"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-              ) : (
-                notes.map((n) => (
-                  <div
-                    key={n.id}
-                    className="bg-white rounded-2xl p-5 border border-[#e2e8f0] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] font-bold text-[#8c6a0f] bg-[#fcf9f0] px-2 py-0.5 rounded border border-[#c59b27]/30">
-                          {n.noteDate}
-                        </span>
-                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-                          {n.courseName}
-                        </span>
-                      </div>
-                      <h3 className="font-bold text-sm text-[#0a1128]">{n.title}</h3>
-                      {n.description && (
-                        <p className="text-xs text-[#475569]">{n.description}</p>
-                      )}
-                      <p className="text-[11px] text-[#64748b]">Uploaded by {n.uploaderName}</p>
-                    </div>
 
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      {n.attachmentId && (
-                        <a
-                          href={`/api/files/${n.attachmentId}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0a1128] text-white text-xs font-bold"
-                        >
-                          <Download className="w-3.5 h-3.5 text-[#dfb743]" />
-                          <span>{n.attachmentName || "Download"}</span>
-                        </a>
-                      )}
-                      {n.externalUrl && (
-                        <a
-                          href={n.externalUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#cbd5e1] text-xs font-bold text-[#0a1128]"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          <span>Open Link</span>
-                        </a>
-                      )}
-                      {n.uploadedById === teacher.id && (
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteNote(n.id)}
-                          className="p-2 text-[#94a3b8] hover:text-red-600 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
+                    Or External Google Drive Link
+                  </label>
+                  <input
+                    type="url"
+                    value={noteForm.externalUrl}
+                    onChange={(e) =>
+                      setNoteForm({ ...noteForm, externalUrl: e.target.value })
+                    }
+                    placeholder="https://drive.google.com/..."
+                    className="form-input text-xs"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingNote}
+                  className="btn-primary w-full py-3 justify-center text-xs uppercase tracking-wider font-bold"
+                >
+                  <Upload className="w-4 h-4" />
+                  <span>
+                    {savingNote
+                      ? `Uploading${noteFiles.length > 0 ? ` ${noteFiles.length} file(s)` : ""}...`
+                      : `Publish Daily Note${noteFiles.length > 1 ? ` (${noteFiles.length} Files)` : ""}`}
+                  </span>
+                </button>
+              </form>
+
+              <div className="lg:col-span-7 space-y-3">
+                {categoryList.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 bg-white rounded-2xl p-3 border border-[#e2e8f0]">
+                    <button
+                      type="button"
+                      onClick={() => setNoteCategoryFilter("ALL")}
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold border cursor-pointer ${
+                        noteCategoryFilter === "ALL"
+                          ? "bg-[#0a1128] text-white border-[#0a1128]"
+                          : "bg-[#faf9f6] text-[#475569] border-[#e2e8f0]"
+                      }`}
+                    >
+                      All ({notes.length})
+                    </button>
+                    {categoryList.map(([cat, count]) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setNoteCategoryFilter(cat)}
+                        className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold border cursor-pointer ${
+                          noteCategoryFilter === cat
+                            ? "bg-[#c59b27] text-white border-[#c59b27]"
+                            : "bg-white text-[#0a1128] border-[#e2e8f0]"
+                        }`}
+                      >
+                        <Tag className="w-3 h-3" />
+                        <span>{cat}</span>
+                        <span className="opacity-75">({count})</span>
+                      </button>
+                    ))}
                   </div>
-                ))
-              )}
+                )}
+
+                {filteredNotes.length === 0 ? (
+                  <div className="bg-white rounded-3xl p-10 text-center border border-dashed border-[#cbd5e1]">
+                    <BookOpen className="w-10 h-10 text-[#94a3b8] mx-auto mb-2" />
+                    <p className="text-sm font-bold text-[#0a1128]">
+                      {notes.length === 0 ? "No daily notes uploaded yet" : "No notes in this category"}
+                    </p>
+                  </div>
+                ) : (
+                  filteredNotes.map((n) => {
+                    const cat = (n.category || n.topic || "General").trim() || "General";
+                    const files = normalizeNoteAttachments(n);
+                    return (
+                      <div
+                        key={n.id}
+                        className="bg-white rounded-2xl p-5 border border-[#e2e8f0] shadow-sm space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-[11px] font-bold text-[#8c6a0f] bg-[#fcf9f0] px-2 py-0.5 rounded border border-[#c59b27]/30">
+                                {n.noteDate}
+                              </span>
+                              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                                {n.courseName}
+                              </span>
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0a1128]/5 text-[#0a1128] border border-[#0a1128]/15">
+                                <Tag className="w-2.5 h-2.5 text-[#c59b27]" />
+                                {cat}
+                              </span>
+                            </div>
+                            <h3 className="font-bold text-sm text-[#0a1128]">{n.title}</h3>
+                            {n.description && (
+                              <p className="text-xs text-[#475569]">{n.description}</p>
+                            )}
+                            <p className="text-[11px] text-[#64748b]">Uploaded by {n.uploaderName}</p>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 flex-shrink-0">
+                            {n.externalUrl && (
+                              <a
+                                href={n.externalUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#cbd5e1] text-[11px] font-bold text-[#0a1128]"
+                              >
+                                <ExternalLink className="w-3 h-3" />
+                                <span>Link</span>
+                              </a>
+                            )}
+                            {n.uploadedById === teacher.id && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteNote(n.id)}
+                                className="p-2 text-[#94a3b8] hover:text-red-600 cursor-pointer"
+                                title="Delete note"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {files.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {files.map((f) => {
+                              const badge = getFileBadge(f.fileName);
+                              return (
+                                <a
+                                  key={f.fileId}
+                                  href={`/api/files/${f.fileId}`}
+                                  download={f.fileName}
+                                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#faf9f6] border border-[#e2e8f0] hover:border-[#0a1128]/40 text-xs font-semibold text-[#0a1128]"
+                                >
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded border text-[9px] font-extrabold font-mono ${badge.className}`}
+                                  >
+                                    {badge.ext}
+                                  </span>
+                                  <span className="max-w-[180px] truncate">{f.fileName}</span>
+                                  <Download className="w-3 h-3 text-[#c59b27]" />
+                                </a>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* TAB 4: NOTICES & PASSWORD */}
         {activeTab === "notices" && (

@@ -9,6 +9,15 @@ import PrintableCertificate, { CertificateDetails } from "@/components/Printable
 import HolidayManagerCard, { ManagedHolidayItem } from "@/components/HolidayManagerCard";
 import { ALL_COURSE_OPTIONS } from "@/lib/courses-helper";
 import {
+  CUSTOM_NOTE_CATEGORY,
+  formatFileSize,
+  getFileBadge,
+  getNoteCategoryPresets,
+  NOTE_FILE_ACCEPT,
+  normalizeNoteAttachments,
+  NoteAttachmentItem,
+} from "@/lib/note-categories";
+import {
   buildEnquiryFollowUpMessage,
   buildStudentCredentialsMessage,
   buildStudentPortalReminderMessage,
@@ -90,10 +99,13 @@ interface TeacherItem {
 interface AdminNoteItem {
   id: string;
   title: string;
+  topic?: string | null;
+  category?: string | null;
   noteDate: string;
   courseName: string;
   attachmentId: string | null;
   attachmentName: string | null;
+  attachments?: NoteAttachmentItem[];
   externalUrl: string | null;
   uploaderName: string;
 }
@@ -229,13 +241,15 @@ export default function AdminDashboardPage() {
   const [contentForm, setContentForm] = useState({
     courseSlug: ALL_COURSE_OPTIONS[0]?.slug || "web-design",
     title: "",
+    category: "",
+    customCategory: "",
     description: "",
     noteDate: getInitialTodayIST(),
     dueDate: "",
     externalUrl: "",
     message: "",
   });
-  const [contentFile, setContentFile] = useState<File | null>(null);
+  const [contentFiles, setContentFiles] = useState<File[]>([]);
   const [savingContent, setSavingContent] = useState(false);
   const [contentFeedback, setContentFeedback] = useState<{
     type: "idle" | "success" | "error";
@@ -841,27 +855,48 @@ export default function AdminDashboardPage() {
     setSavingContent(true);
     setContentFeedback({ type: "idle", message: "" });
     try {
-      let attachmentId: string | undefined;
-      let attachmentName: string | undefined;
-      if (contentFile && contentMode !== "announcement") {
-        const fd = new FormData();
-        fd.append("file", contentFile);
-        fd.append("courseSlug", contentForm.courseSlug);
-        const upRes = await fetch("/api/files/upload", { method: "POST", body: fd });
-        const upJson = await upRes.json();
-        if (!upJson.success) throw new Error(upJson.message || "File upload failed.");
-        attachmentId = upJson.file.id;
-        attachmentName = upJson.file.fileName;
+      const uploadedAttachments: NoteAttachmentItem[] = [];
+      if (contentMode !== "announcement" && contentFiles.length > 0) {
+        const filesToUpload = contentMode === "note" ? contentFiles : contentFiles.slice(0, 1);
+        for (const file of filesToUpload) {
+          const fd = new FormData();
+          fd.append("file", file);
+          fd.append("courseSlug", contentForm.courseSlug);
+          const upRes = await fetch("/api/files/upload", { method: "POST", body: fd });
+          const upJson = await upRes.json();
+          if (!upJson.success) throw new Error(upJson.message || "File upload failed.");
+          uploadedAttachments.push({
+            fileId: upJson.file.id,
+            fileName: upJson.file.fileName,
+            fileSize: file.size,
+            mimeType: file.type || "application/octet-stream",
+          });
+        }
       }
 
+      const finalCategory =
+        contentForm.category === CUSTOM_NOTE_CATEGORY
+          ? contentForm.customCategory.trim()
+          : contentForm.category.trim();
+
+      const primary = uploadedAttachments[0];
       const res = await fetch("/api/admin/content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           type: contentMode,
-          ...contentForm,
-          attachmentId,
-          attachmentName,
+          courseSlug: contentForm.courseSlug,
+          title: contentForm.title,
+          category: contentMode === "note" ? finalCategory || undefined : undefined,
+          topic: contentMode === "note" ? finalCategory || undefined : undefined,
+          description: contentForm.description,
+          noteDate: contentForm.noteDate,
+          dueDate: contentForm.dueDate,
+          externalUrl: contentForm.externalUrl,
+          message: contentForm.message,
+          attachmentId: primary?.fileId,
+          attachmentName: primary?.fileName,
+          attachments: contentMode === "note" ? uploadedAttachments : undefined,
         }),
       });
       const json = await res.json();
@@ -876,8 +911,9 @@ export default function AdminDashboardPage() {
           description: "",
           externalUrl: "",
           message: "",
+          customCategory: "",
         }));
-        setContentFile(null);
+        setContentFiles([]);
         await loadAllData(searchQuery, studentSearch, studentFilter);
       }
     } catch (err: unknown) {
@@ -2670,7 +2706,12 @@ export default function AdminDashboardPage() {
                   <select
                     value={contentForm.courseSlug}
                     onChange={(e) =>
-                      setContentForm({ ...contentForm, courseSlug: e.target.value })
+                      setContentForm({
+                        ...contentForm,
+                        courseSlug: e.target.value,
+                        category: "",
+                        customCategory: "",
+                      })
                     }
                     className="form-input text-xs"
                   >
@@ -2695,6 +2736,42 @@ export default function AdminDashboardPage() {
                   />
                 ) : (
                   <>
+                    {contentMode === "note" && (
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
+                          Category (Python / NumPy / Photoshop...)
+                        </label>
+                        <select
+                          value={contentForm.category}
+                          onChange={(e) =>
+                            setContentForm({ ...contentForm, category: e.target.value })
+                          }
+                          className="form-input text-xs"
+                        >
+                          <option value="">-- Select Category --</option>
+                          <option value={CUSTOM_NOTE_CATEGORY}>
+                            + Custom Category (Type Manually...)
+                          </option>
+                          {getNoteCategoryPresets(contentForm.courseSlug).map((cat) => (
+                            <option key={cat} value={cat}>
+                              {cat}
+                            </option>
+                          ))}
+                        </select>
+                        {contentForm.category === CUSTOM_NOTE_CATEGORY && (
+                          <input
+                            type="text"
+                            required
+                            value={contentForm.customCategory}
+                            onChange={(e) =>
+                              setContentForm({ ...contentForm, customCategory: e.target.value })
+                            }
+                            placeholder="Type custom category..."
+                            className="form-input text-xs mt-2"
+                          />
+                        )}
+                      </div>
+                    )}
                     <input
                       type="text"
                       required
@@ -2704,7 +2781,7 @@ export default function AdminDashboardPage() {
                       }
                       placeholder={
                         contentMode === "note"
-                          ? "Note Title (e.g. Day 5: Pivot Tables)"
+                          ? "Note Title (e.g. NumPy Arrays Notes)"
                           : "Project Title (e.g. E-Commerce UI in Figma)"
                       }
                       className="form-input text-xs"
@@ -2719,7 +2796,7 @@ export default function AdminDashboardPage() {
                       placeholder="Details, homework topics, or instructions..."
                       className="form-input text-xs"
                     />
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
                       {contentMode === "note" ? (
                         <input
                           type="date"
@@ -2741,9 +2818,67 @@ export default function AdminDashboardPage() {
                       )}
                       <input
                         type="file"
-                        onChange={(e) => setContentFile(e.target.files?.[0] || null)}
+                        multiple={contentMode === "note"}
+                        accept={NOTE_FILE_ACCEPT}
+                        onChange={(e) => {
+                          const list = e.target.files;
+                          if (!list || list.length === 0) return;
+                          if (contentMode === "note") {
+                            setContentFiles((prev) => {
+                              const keys = new Set(prev.map((f) => `${f.name}-${f.size}`));
+                              const merged = [...prev];
+                              for (const f of Array.from(list)) {
+                                const k = `${f.name}-${f.size}`;
+                                if (!keys.has(k) && merged.length < 20) {
+                                  keys.add(k);
+                                  merged.push(f);
+                                }
+                              }
+                              return merged;
+                            });
+                          } else {
+                            setContentFiles([list[0]]);
+                          }
+                          e.target.value = "";
+                        }}
                         className="form-input text-[11px] py-1.5"
                       />
+                      {contentFiles.length > 0 && (
+                        <div className="space-y-1">
+                          {contentFiles.map((file, idx) => {
+                            const badge = getFileBadge(file.name);
+                            return (
+                              <div
+                                key={`${file.name}-${idx}`}
+                                className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#faf9f6] border border-[#e2e8f0]"
+                              >
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded border text-[9px] font-extrabold font-mono ${badge.className}`}
+                                  >
+                                    {badge.ext}
+                                  </span>
+                                  <span className="text-[11px] truncate text-[#0a1128]">
+                                    {file.name}
+                                  </span>
+                                  <span className="text-[10px] text-[#64748b] flex-shrink-0">
+                                    {formatFileSize(file.size)}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setContentFiles((prev) => prev.filter((_, i) => i !== idx))
+                                  }
+                                  className="text-[#94a3b8] hover:text-red-600 cursor-pointer"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                     <input
                       type="url"
@@ -2779,37 +2914,63 @@ export default function AdminDashboardPage() {
                 {adminNotes.length === 0 ? (
                   <p className="text-xs text-[#64748b]">No daily notes uploaded yet.</p>
                 ) : (
-                  adminNotes.map((n) => (
-                    <div
-                      key={n.id}
-                      className="p-3.5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] flex items-center justify-between gap-3"
-                    >
-                      <div className="text-xs">
-                        <span className="font-mono font-bold text-[#8c6a0f]">{n.noteDate}</span> ·{" "}
-                        <strong>{n.courseName}</strong>
-                        <p className="font-bold text-[#0a1128] mt-0.5">{n.title}</p>
-                        <span className="text-[11px] text-[#64748b]">By {n.uploaderName}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {n.attachmentId && (
-                          <a
-                            href={`/api/files/${n.attachmentId}`}
-                            className="p-2 rounded-lg bg-white border border-[#cbd5e1] text-[#0a1128]"
-                            title="Download"
+                  adminNotes.map((n) => {
+                    const files = normalizeNoteAttachments(n);
+                    const cat = (n.category || n.topic || "").trim();
+                    return (
+                      <div
+                        key={n.id}
+                        className="p-3.5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] space-y-2"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="text-xs">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-mono font-bold text-[#8c6a0f]">{n.noteDate}</span>
+                              <span>·</span>
+                              <strong>{n.courseName}</strong>
+                              {cat && (
+                                <span className="px-2 py-0.5 rounded-full bg-[#0a1128]/5 border border-[#0a1128]/15 text-[10px] font-bold text-[#0a1128]">
+                                  {cat}
+                                </span>
+                              )}
+                            </div>
+                            <p className="font-bold text-[#0a1128] mt-0.5">{n.title}</p>
+                            <span className="text-[11px] text-[#64748b]">By {n.uploaderName}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteAdminContent("note", n.id)}
+                            className="p-2 text-[#94a3b8] hover:text-red-600 cursor-pointer flex-shrink-0"
                           >
-                            <Download className="w-3.5 h-3.5" />
-                          </a>
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                        {files.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {files.map((f) => {
+                              const badge = getFileBadge(f.fileName);
+                              return (
+                                <a
+                                  key={f.fileId}
+                                  href={`/api/files/${f.fileId}`}
+                                  download={f.fileName}
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#cbd5e1] text-[11px] font-semibold text-[#0a1128]"
+                                >
+                                  <span
+                                    className={`px-1 rounded border text-[9px] font-extrabold font-mono ${badge.className}`}
+                                  >
+                                    {badge.ext}
+                                  </span>
+                                  <span className="max-w-[160px] truncate">{f.fileName}</span>
+                                  <Download className="w-3 h-3 text-[#c59b27]" />
+                                </a>
+                              );
+                            })}
+                          </div>
                         )}
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteAdminContent("note", n.id)}
-                          className="p-2 text-[#94a3b8] hover:text-red-600 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
                       </div>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
 

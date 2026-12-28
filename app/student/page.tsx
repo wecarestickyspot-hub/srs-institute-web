@@ -19,9 +19,13 @@ import {
   KeyRound,
   LogOut,
   MapPin,
+  Paperclip,
+  Search,
   Send,
   ShieldCheck,
   Sparkles,
+  Tag,
+  X,
   XCircle,
 } from "lucide-react";
 import { PwaInstallPrompt } from "@/components/PwaManager";
@@ -30,6 +34,12 @@ import StudentAttendanceCalendar, {
   StudentHolidayRecord,
 } from "@/components/StudentAttendanceCalendar";
 import PrintableCertificate, { CertificateDetails } from "@/components/PrintableCertificate";
+import {
+  formatFileSize,
+  getFileBadge,
+  normalizeNoteAttachments,
+  NoteAttachmentItem,
+} from "@/lib/note-categories";
 
 interface CourseInfo {
   duration: string;
@@ -70,11 +80,13 @@ interface DailyNoteItem {
   id: string;
   title: string;
   topic: string | null;
+  category: string | null;
   description: string | null;
   noteDate: string;
   courseName: string;
   attachmentId: string | null;
   attachmentName: string | null;
+  attachments?: NoteAttachmentItem[];
   externalUrl: string | null;
   uploaderName: string;
 }
@@ -148,6 +160,10 @@ export default function StudentPortalPage() {
   const [activeTab, setActiveTab] = useState<
     "home" | "notes" | "projects" | "attendance" | "certificate"
   >("home");
+
+  // Notes Category Filter & Search
+  const [selectedNoteCategory, setSelectedNoteCategory] = useState<string>("ALL");
+  const [noteSearch, setNoteSearch] = useState<string>("");
 
   // Project submission state keyed by projectId
   const [subLinks, setSubLinks] = useState<Record<string, string>>({});
@@ -792,82 +808,252 @@ export default function StudentPortalPage() {
         )}
 
         {/* TAB 2: DAILY CLASS NOTES (ONLY STUDENT'S ENROLLED COURSE) */}
-        {activeTab === "notes" && (
-          <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm space-y-5">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#8c6a0f]">
-                Study Material · {student.courseName}
-              </span>
-              <h2 className="font-heading font-extrabold text-xl text-[#0a1128] mt-0.5">
-                Daily Class Notes & Downloads
-              </h2>
-              <p className="text-xs text-[#64748b] mt-0.5">
-                Notes uploaded specifically for your enrolled course ({dailyNotes.length} available).
-              </p>
-            </div>
+        {activeTab === "notes" && (() => {
+          const categoryCounts = new Map<string, number>();
+          for (const note of dailyNotes) {
+            const cat = (note.category || note.topic || "General").trim() || "General";
+            categoryCounts.set(cat, (categoryCounts.get(cat) || 0) + 1);
+          }
+          const categoryList = Array.from(categoryCounts.entries()).sort((a, b) =>
+            a[0].localeCompare(b[0])
+          );
+          const q = noteSearch.trim().toLowerCase();
+          const filteredNotes = dailyNotes.filter((note) => {
+            const cat = (note.category || note.topic || "General").trim() || "General";
+            if (selectedNoteCategory !== "ALL" && cat !== selectedNoteCategory) {
+              return false;
+            }
+            if (!q) return true;
+            const files = normalizeNoteAttachments(note);
+            const hay = [
+              note.title,
+              note.topic || "",
+              cat,
+              note.description || "",
+              note.noteDate,
+              note.uploaderName,
+              ...files.map((f) => f.fileName),
+            ]
+              .join(" ")
+              .toLowerCase();
+            return hay.includes(q);
+          });
 
-            {dailyNotes.length === 0 ? (
-              <div className="py-12 text-center bg-[#faf9f6] rounded-2xl border border-dashed border-[#cbd5e1]">
-                <FileText className="w-10 h-10 text-[#94a3b8] mx-auto mb-2" />
-                <p className="text-sm font-bold text-[#0a1128]">No daily notes uploaded yet</p>
-                <p className="text-xs text-[#64748b] mt-1">
-                  Your teacher or admin will upload daily PDFs and practice sheets here.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {dailyNotes.map((note) => (
-                  <div
-                    key={note.id}
-                    className="p-4 sm:p-5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] font-bold text-[#8c6a0f] bg-[#fcf9f0] px-2.5 py-0.5 rounded border border-[#c59b27]/30">
-                          {note.noteDate}
-                        </span>
-                        <span className="text-[11px] text-[#64748b]">
-                          By {note.uploaderName}
-                        </span>
-                      </div>
-                      <h3 className="font-bold text-sm sm:text-base text-[#0a1128]">
-                        {note.title}
-                      </h3>
-                      {note.description && (
-                        <p className="text-xs text-[#475569] leading-relaxed">
-                          {note.description}
-                        </p>
-                      )}
-                    </div>
+          const handleDownloadAll = (files: NoteAttachmentItem[]) => {
+            files.forEach((f, idx) => {
+              setTimeout(() => {
+                const a = document.createElement("a");
+                a.href = `/api/files/${f.fileId}`;
+                a.download = f.fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+              }, idx * 300);
+            });
+          };
 
-                    <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
-                      {note.attachmentId && (
-                        <a
-                          href={`/api/files/${note.attachmentId}`}
-                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0a1128] hover:bg-[#1e293b] text-white text-xs font-bold"
-                        >
-                          <Download className="w-3.5 h-3.5 text-[#dfb743]" />
-                          <span>{note.attachmentName || "Download Notes"}</span>
-                        </a>
-                      )}
-                      {note.externalUrl && (
-                        <a
-                          href={note.externalUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-xs font-bold text-[#0a1128]"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5 text-[#c59b27]" />
-                          <span>Open Link</span>
-                        </a>
-                      )}
-                    </div>
+          return (
+            <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-sm space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#8c6a0f]">
+                    Study Material · {student.courseName}
+                  </span>
+                  <h2 className="font-heading font-extrabold text-xl text-[#0a1128] mt-0.5">
+                    Daily Class Notes & Downloads
+                  </h2>
+                  <p className="text-xs text-[#64748b] mt-0.5">
+                    Category-wise notes (.MD, .TXT, .PDF, code & practice files) for your course ({dailyNotes.length} total).
+                  </p>
+                </div>
+                {dailyNotes.length > 0 && (
+                  <div className="relative w-full sm:w-64">
+                    <Search className="w-3.5 h-3.5 text-[#94a3b8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={noteSearch}
+                      onChange={(e) => setNoteSearch(e.target.value)}
+                      placeholder="Search Python, NumPy, file..."
+                      className="form-input text-xs pl-8 pr-7 py-2"
+                    />
+                    {noteSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setNoteSearch("")}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94a3b8] hover:text-[#0a1128]"
+                        aria-label="Clear search"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
-                ))}
+                )}
               </div>
-            )}
-          </section>
-        )}
+
+              {categoryList.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedNoteCategory("ALL")}
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition cursor-pointer ${
+                      selectedNoteCategory === "ALL"
+                        ? "bg-[#0a1128] text-white border-[#0a1128]"
+                        : "bg-[#faf9f6] text-[#475569] border-[#e2e8f0] hover:border-[#c59b27]/50"
+                    }`}
+                  >
+                    All ({dailyNotes.length})
+                  </button>
+                  {categoryList.map(([cat, count]) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setSelectedNoteCategory(cat)}
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold border transition cursor-pointer ${
+                        selectedNoteCategory === cat
+                          ? "bg-[#c59b27] text-white border-[#c59b27]"
+                          : "bg-white text-[#0a1128] border-[#e2e8f0] hover:border-[#c59b27]/60"
+                      }`}
+                    >
+                      <Tag className="w-3 h-3" />
+                      <span>{cat}</span>
+                      <span className="opacity-75">({count})</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {dailyNotes.length === 0 ? (
+                <div className="py-12 text-center bg-[#faf9f6] rounded-2xl border border-dashed border-[#cbd5e1]">
+                  <FileText className="w-10 h-10 text-[#94a3b8] mx-auto mb-2" />
+                  <p className="text-sm font-bold text-[#0a1128]">No daily notes uploaded yet</p>
+                  <p className="text-xs text-[#64748b] mt-1">
+                    Your teacher or admin will upload daily .MD, .TXT, PDF & practice sheets here.
+                  </p>
+                </div>
+              ) : filteredNotes.length === 0 ? (
+                <div className="py-10 text-center bg-[#faf9f6] rounded-2xl border border-dashed border-[#cbd5e1]">
+                  <p className="text-sm font-bold text-[#0a1128]">No notes match this filter</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedNoteCategory("ALL");
+                      setNoteSearch("");
+                    }}
+                    className="mt-2 text-xs font-bold text-[#8c6a0f] underline cursor-pointer"
+                  >
+                    Show all notes
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {filteredNotes.map((note) => {
+                    const cat = (note.category || note.topic || "General").trim() || "General";
+                    const files = normalizeNoteAttachments(note);
+                    return (
+                      <div
+                        key={note.id}
+                        className="p-4 sm:p-5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] space-y-3"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-[11px] font-bold text-[#8c6a0f] bg-[#fcf9f0] px-2.5 py-0.5 rounded border border-[#c59b27]/30">
+                                {note.noteDate}
+                              </span>
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0a1128]/5 text-[#0a1128] border border-[#0a1128]/15">
+                                <Tag className="w-3 h-3 text-[#c59b27]" />
+                                {cat}
+                              </span>
+                              <span className="text-[11px] text-[#64748b]">
+                                By {note.uploaderName}
+                              </span>
+                            </div>
+                            <h3 className="font-bold text-sm sm:text-base text-[#0a1128]">
+                              {note.title}
+                            </h3>
+                            {note.description && (
+                              <p className="text-xs text-[#475569] leading-relaxed">
+                                {note.description}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+                            {files.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => handleDownloadAll(files)}
+                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#c59b27] hover:bg-[#b0881f] text-white text-[11px] font-bold cursor-pointer"
+                              >
+                                <Download className="w-3.5 h-3.5" />
+                                <span>Download All ({files.length})</span>
+                              </button>
+                            )}
+                            {note.externalUrl && (
+                              <a
+                                href={note.externalUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#cbd5e1] bg-white text-[11px] font-bold text-[#0a1128]"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5 text-[#c59b27]" />
+                                <span>Open Link</span>
+                              </a>
+                            )}
+                          </div>
+                        </div>
+
+                        {files.length > 0 && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                            {files.map((f) => {
+                              const badge = getFileBadge(f.fileName);
+                              const sizeLabel = formatFileSize(f.fileSize);
+                              return (
+                                <a
+                                  key={f.fileId}
+                                  href={`/api/files/${f.fileId}`}
+                                  download={f.fileName}
+                                  className="group flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-white border border-[#e2e8f0] hover:border-[#0a1128]/40 transition"
+                                >
+                                  <div className="flex items-center gap-2.5 min-w-0">
+                                    <span
+                                      className={`px-1.5 py-0.5 rounded border text-[10px] font-extrabold font-mono flex-shrink-0 ${badge.className}`}
+                                    >
+                                      {badge.ext}
+                                    </span>
+                                    <div className="min-w-0">
+                                      <p className="text-xs font-semibold text-[#0a1128] truncate">
+                                        {f.fileName}
+                                      </p>
+                                      {sizeLabel && (
+                                        <p className="text-[10px] text-[#64748b]">{sizeLabel}</p>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0a1128] group-hover:bg-[#1e293b] text-white text-[10px] font-bold flex-shrink-0">
+                                    <Download className="w-3 h-3 text-[#dfb743]" />
+                                    <span className="hidden xs:inline">Save</span>
+                                  </span>
+                                </a>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {files.length === 0 && note.externalUrl && (
+                          <div className="flex items-center gap-1.5 text-[11px] text-[#64748b]">
+                            <Paperclip className="w-3 h-3" />
+                            <span>External resource link attached</span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          );
+        })()}
 
         {/* TAB 3: COURSE PROJECTS & SUBMISSIONS */}
         {activeTab === "projects" && (
