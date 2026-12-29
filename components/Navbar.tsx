@@ -15,10 +15,10 @@ import {
 
 const navLinks = [
   { label: "Home", href: "/" },
-  { label: "All Courses", href: "/courses" },
-  { label: "Career Guides", href: "/guides" },
-  { label: "About Institute", href: "/about" },
-  { label: "Verify Certificate", href: "/verify" },
+  { label: "Courses", href: "/courses" },
+  { label: "Guides", href: "/guides" },
+  { label: "About", href: "/about" },
+  { label: "Verify", href: "/verify" },
   { label: "Admissions", href: "/admission" },
   { label: "Contact", href: "/contact" },
 ];
@@ -49,39 +49,39 @@ export default function Navbar() {
           {/* Logo & Institute Branding */}
           <Link
             href="/"
-            className="flex items-center gap-3.5 group text-decoration-none"
+            className="flex items-center gap-3 group text-decoration-none flex-shrink-0"
             aria-label="SRS Computer Institute"
           >
-            <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-[#c59b27] shadow-[0_2px_10px_rgba(197,155,39,0.25)] flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+            <div className="relative w-11 h-11 rounded-full overflow-hidden border-2 border-[#c59b27] shadow-[0_2px_10px_rgba(197,155,39,0.25)] flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
               <Image
                 src="/logo.jpg"
                 alt="SRS Computer Institute Logo"
                 fill
-                sizes="48px"
+                sizes="44px"
                 className="object-cover"
                 priority
               />
             </div>
-            <div className="flex flex-col">
-              <span className="font-heading font-extrabold text-lg sm:text-xl text-[#0a1128] tracking-tight group-hover:text-[#c59b27] transition-colors leading-tight">
+            <div className="flex flex-col flex-shrink-0">
+              <span className="font-heading font-extrabold text-base xl:text-lg text-[#0a1128] tracking-tight group-hover:text-[#c59b27] transition-colors leading-tight whitespace-nowrap">
                 SRS Computer Institute
               </span>
-              <span className="text-[11px] font-semibold text-[#8c6a0f] tracking-widest uppercase flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a] inline-block"></span>
+              <span className="text-[10px] font-semibold text-[#8c6a0f] tracking-wider uppercase flex items-center gap-1.5 whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a] inline-block flex-shrink-0"></span>
                 Sakpura Mohlla, Sikar
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2" aria-label="Main Navigation">
+          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 flex-shrink-0" aria-label="Main Navigation">
             {navLinks.map((item) => {
               const isActive = pathname === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                  className={`px-3 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
                     isActive
                       ? "text-[#c59b27] bg-[#fcf9f0]"
                       : "text-[#334155] hover:text-[#c59b27] hover:bg-[#f8fafc]"
@@ -93,31 +93,13 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Right Action Buttons */}
-          <div className="hidden sm:flex items-center gap-2.5">
-            <Link
-              href="/student/login"
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#0a1128] hover:text-[#c59b27] transition-colors bg-[#fcf9f0] border border-[#c59b27]/35 rounded-xl"
-              title="Student Portal & PWA App Login"
-            >
-              <Smartphone className="w-3.5 h-3.5 text-[#c59b27]" />
-              <span>Student App</span>
-            </Link>
-
-            <a
-              href="tel:+919057683380"
-              className="hidden xl:flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-[#0a1128] hover:text-[#c59b27] transition-colors bg-[#f8fafc] border border-[#e2e8f0] rounded-xl hover:border-[#c59b27]/40"
-              title="Call Helpline"
-            >
-              <Phone className="w-3.5 h-3.5 text-[#c59b27]" />
-              <span>+91 9057683380</span>
-            </a>
-
+          {/* Right Action Button */}
+          <div className="hidden sm:flex items-center gap-2.5 flex-shrink-0">
             <Link
               href="/admission"
-              className="btn-primary text-xs font-bold tracking-wide uppercase px-4 py-2.5 rounded-xl flex items-center gap-1.5"
+              className="btn-primary text-xs font-bold tracking-wide uppercase px-5 py-2.5 rounded-xl flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
             >
-              <GraduationCap className="w-4 h-4" />
+              <GraduationCap className="w-4 h-4 flex-shrink-0" />
               <span>Enroll Now</span>
             </Link>
           </div>
@@ -176,7 +158,7 @@ export default function Navbar() {
               className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-[#c59b27]/40 font-bold text-sm text-[#0a1128] bg-[#fcf9f0]"
             >
               <Smartphone className="w-4 h-4 text-[#c59b27]" />
-              Student App Login (Attendance)
+              Student & Teacher App Login
             </Link>
 
             <Link
