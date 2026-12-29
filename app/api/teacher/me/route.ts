@@ -25,7 +25,7 @@ export async function GET(req: Request) {
     const todayIST = getTodayIST();
     const courseFilter = teacher.assignedCourses;
 
-    const [students, projects, notes, announcements, campusConfig, holidays] = await Promise.all([
+    const [students, projects, notes, announcements, campusConfig, holidays, moduleProgress] = await Promise.all([
       // Strict Faculty Isolation: ONLY students explicitly assigned to this teacher
       prisma.student.findMany({
         where: { teacherId: teacher.id },
@@ -121,6 +121,19 @@ export async function GET(req: Request) {
         orderBy: [{ date: "desc" }, { createdAt: "desc" }],
         take: 100,
       }),
+      courseFilter.length > 0
+        ? prisma.courseModuleProgress.findMany({
+            where: { courseSlug: { in: courseFilter } },
+            select: {
+              courseSlug: true,
+              moduleIndex: true,
+              moduleTitle: true,
+              completed: true,
+              updatedBy: true,
+              updatedAt: true,
+            },
+          })
+        : Promise.resolve([]),
     ]);
 
     const formattedStudents = students.map((s) => {
@@ -173,6 +186,7 @@ export async function GET(req: Request) {
       projects,
       notes,
       announcements: courseFilter.length > 0 ? announcements : [],
+      moduleProgress,
     });
 
     response.headers.set("Cache-Control", "no-store, private");

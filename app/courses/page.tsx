@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import CoursesSection from "@/components/CoursesSection";
+import CourseFinder from "@/components/CourseFinder";
+import CourseComparison from "@/components/CourseComparison";
 import Link from "next/link";
 import { ChevronRight, Award, Monitor, Users } from "lucide-react";
 
@@ -40,6 +42,14 @@ export default function CoursesPage() {
 
       {/* Main Filterable Courses Catalog */}
       <CoursesSection isFullPage={true} />
+
+      {/* Course Finder & Side-by-Side Comparison */}
+      <section className="py-12 bg-[#faf9f6] border-t border-[#e2e8f0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <CourseFinder />
+          <CourseComparison />
+        </div>
+      </section>
 
       {/* Curriculum Highlights Bar */}
       <section className="py-14 bg-white border-t border-[#e2e8f0]">

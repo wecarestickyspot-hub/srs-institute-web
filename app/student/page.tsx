@@ -38,6 +38,7 @@ import StudentAttendanceCalendar, {
 import PrintableCertificate, {
   CertificateDetails,
 } from "@/components/PrintableCertificate";
+import StudentIdCard from "@/components/StudentIdCard";
 import {
   formatFileSize,
   getFileBadge,
@@ -154,6 +155,7 @@ interface StudentDashboardData {
   dailyNotes?: DailyNoteItem[];
   projects?: CourseProjectItem[];
   announcements?: AnnouncementItem[];
+  moduleProgress?: { moduleIndex: number; moduleTitle: string; completed: boolean }[];
   certificate: CertificateDetails | null;
 }
 
@@ -1003,36 +1005,78 @@ export default function StudentPortalPage() {
                   </div>
                 </div>
 
-                {/* Collapsible Syllabus Modules (Clean & Scannable on Mobile) */}
-                {courseDetails && courseDetails.syllabus.length > 0 && (
-                  <section className="bg-white rounded-2xl border border-[#e5e9f0] overflow-hidden">
-                    <div className="px-5 py-3.5 border-b border-[#f1f5f9]">
-                      <h2 className="font-heading font-bold text-sm text-[#0f172a]">
-                        Course Syllabus ({courseDetails.syllabus.length} modules)
-                      </h2>
-                    </div>
-                    <div className="divide-y divide-[#f1f5f9]">
-                      {courseDetails.syllabus.map((mod, idx) => (
-                        <details key={idx} className="group" open={idx === 0}>
-                          <summary className="px-5 py-3.5 flex items-center justify-between gap-3 cursor-pointer list-none hover:bg-[#f8fafc] transition">
-                            <span className="text-xs sm:text-sm font-semibold text-[#0f172a]">
-                              {mod.module}
-                            </span>
-                            <ChevronDown className="w-4 h-4 text-[#64748b] transition-transform group-open:rotate-180 flex-shrink-0" />
-                          </summary>
-                          <ul className="px-5 pb-4 pt-1 space-y-1.5 text-xs text-[#475569]">
-                            {mod.topics.map((t, tIdx) => (
-                              <li key={tIdx} className="flex items-start gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#2563eb] flex-shrink-0 mt-1.5" />
-                                <span>{t}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </details>
-                      ))}
-                    </div>
-                  </section>
-                )}
+                {/* Collapsible Syllabus Modules with Live Progress Tracker */}
+                {courseDetails && courseDetails.syllabus.length > 0 && (() => {
+                  const completedSet = new Set(
+                    (data.moduleProgress || [])
+                      .filter((m) => m.completed)
+                      .map((m) => m.moduleIndex)
+                  );
+                  const totalMods = courseDetails.syllabus.length;
+                  const doneMods = courseDetails.syllabus.filter((_, i) =>
+                    completedSet.has(i)
+                  ).length;
+                  const pct = totalMods > 0 ? Math.round((doneMods / totalMods) * 100) : 0;
+
+                  return (
+                    <section className="bg-white rounded-2xl border border-[#e5e9f0] overflow-hidden">
+                      <div className="px-5 py-4 border-b border-[#f1f5f9] space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <h2 className="font-heading font-bold text-sm text-[#0f172a]">
+                            Course Syllabus ({totalMods} modules)
+                          </h2>
+                          <span className="text-xs font-bold tabular-nums text-[#059669]">
+                            {doneMods}/{totalMods} done ({pct}%)
+                          </span>
+                        </div>
+                        <div className="w-full h-2 rounded-full bg-[#f1f5f9] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#059669] transition-all duration-500"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                      <div className="divide-y divide-[#f1f5f9]">
+                        {courseDetails.syllabus.map((mod, idx) => {
+                          const isDone = completedSet.has(idx);
+                          return (
+                            <details key={idx} className="group" open={!isDone && idx === 0}>
+                              <summary className="px-5 py-3.5 flex items-center justify-between gap-3 cursor-pointer list-none hover:bg-[#f8fafc] transition">
+                                <span className="flex items-center gap-2.5 min-w-0">
+                                  {isDone ? (
+                                    <CheckCircle2 className="w-4 h-4 text-[#059669] flex-shrink-0" />
+                                  ) : (
+                                    <span className="w-4 h-4 rounded-full border-2 border-[#cbd5e1] flex-shrink-0" />
+                                  )}
+                                  <span
+                                    className={`text-xs sm:text-sm font-semibold truncate ${
+                                      isDone ? "text-[#059669]" : "text-[#0f172a]"
+                                    }`}
+                                  >
+                                    {mod.module}
+                                  </span>
+                                </span>
+                                <ChevronDown className="w-4 h-4 text-[#64748b] transition-transform group-open:rotate-180 flex-shrink-0" />
+                              </summary>
+                              <ul className="px-5 pb-4 pt-1 space-y-1.5 text-xs text-[#475569]">
+                                {mod.topics.map((t, tIdx) => (
+                                  <li key={tIdx} className="flex items-start gap-2">
+                                    <span
+                                      className={`w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5 ${
+                                        isDone ? "bg-[#059669]" : "bg-[#2563eb]"
+                                      }`}
+                                    />
+                                    <span>{t}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </details>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  );
+                })()}
               </div>
             )}
 
@@ -1503,6 +1547,27 @@ export default function StudentPortalPage() {
                     Your verified course credential and private login settings
                   </p>
                 </div>
+
+                {/* Digital Student ID Card (with Local QR) */}
+                <section className="bg-white rounded-2xl border border-[#e5e9f0] p-5 sm:p-6">
+                  <div className="mb-4 print:hidden">
+                    <h2 className="font-heading font-bold text-sm text-[#0f172a]">
+                      Digital Student ID Card
+                    </h2>
+                    <p className="text-xs text-[#64748b] mt-0.5">
+                      Show or print your verified SRS student card. Phone number stays private.
+                    </p>
+                  </div>
+                  <StudentIdCard
+                    fullName={student.fullName}
+                    rollNo={student.rollNo}
+                    courseName={student.courseName}
+                    batchTiming={student.batchTiming}
+                    admissionDate={student.admissionDate}
+                    status={student.status}
+                    certId={certificate?.certId}
+                  />
+                </section>
 
                 {/* Official Certificate */}
                 <section className="bg-white rounded-2xl border border-[#e5e9f0] p-5 sm:p-6">

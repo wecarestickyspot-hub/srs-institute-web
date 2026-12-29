@@ -6,6 +6,9 @@ import Image from "next/image";
 import HolidayManagerCard, {
   ManagedHolidayItem,
 } from "@/components/HolidayManagerCard";
+import TeacherSyllabusTracker, {
+  CourseModuleProgressItem,
+} from "@/components/TeacherSyllabusTracker";
 import {
   Bell,
   BookOpen,
@@ -141,6 +144,7 @@ interface TeacherPortalData {
   projects: ProjectItem[];
   notes: NoteItem[];
   announcements: AnnouncementItem[];
+  moduleProgress?: CourseModuleProgressItem[];
 }
 
 function getInitials(name: string): string {
@@ -1525,6 +1529,12 @@ export default function TeacherPortalPage() {
                         Upload categorized .md, .txt, PDF & code packs for your courses
                       </p>
                     </div>
+
+                    <TeacherSyllabusTracker
+                      courses={teacher.assignedCourses}
+                      progress={data.moduleProgress || []}
+                      onUpdated={refreshData}
+                    />
 
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                       <form

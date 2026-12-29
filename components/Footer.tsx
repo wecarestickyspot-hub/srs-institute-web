@@ -137,6 +137,7 @@ export default function Footer() {
             <ul className="flex flex-col gap-2.5 text-sm">
               {[
                 { name: "All 20 Courses", href: "/courses" },
+                { name: "Career Guides", href: "/guides" },
                 { name: "About Institute", href: "/about" },
                 { name: "Verify Certificate", href: "/verify" },
                 { name: "Admission Enquiry", href: "/admission" },

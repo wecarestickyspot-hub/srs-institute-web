@@ -219,7 +219,7 @@ export default function StudentAttendanceCalendar({
       holidayDays,
       monthLogDays,
     };
-  }, [attendances, holidays, admissionDate, effectiveStart, selectedMonth, todayIST]);
+  }, [attendances, holidays, effectiveStart, selectedMonth, todayIST]);
 
   const canGoNext = selectedMonth < currentMonth;
   const canGoPrev = selectedMonth > minMonth;

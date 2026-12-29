@@ -84,7 +84,7 @@ export async function GET(req: Request) {
     const todayAttendance =
       student.attendances.find((a) => a.date === todayIST) || null;
 
-    const [campusConfig, certificate, dailyNotes, projects, announcements, holidays] =
+    const [campusConfig, certificate, dailyNotes, projects, announcements, holidays, moduleProgress] =
       await Promise.all([
         prisma.campusAttendanceConfig.upsert({
           where: { id: "default" },
@@ -196,6 +196,15 @@ export async function GET(req: Request) {
           },
           orderBy: { date: "desc" },
           take: 200,
+        }),
+        prisma.courseModuleProgress.findMany({
+          where: { courseSlug: student.courseSlug, completed: true },
+          select: {
+            moduleIndex: true,
+            moduleTitle: true,
+            completed: true,
+            updatedBy: true,
+          },
         }),
       ]);
 
@@ -347,6 +356,7 @@ export async function GET(req: Request) {
       dailyNotes,
       projects: formattedProjects,
       announcements,
+      moduleProgress,
       certificate,
     });
 

@@ -261,3 +261,17 @@ model PushSubscription {
   @@index([role, courseSlug])
   @@index([role, userId])
 }
+
+// Syllabus module completion tracking per course (Teacher ticks -> Student sees progress bar)
+model CourseModuleProgress {
+  id          String   @id @default(cuid())
+  courseSlug  String
+  moduleIndex Int
+  moduleTitle String
+  completed   Boolean  @default(false)
+  updatedBy   String
+  updatedAt   DateTime @updatedAt
+
+  @@unique([courseSlug, moduleIndex])
+  @@index([courseSlug])
+}

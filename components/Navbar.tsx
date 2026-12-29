@@ -16,6 +16,7 @@ import {
 const navLinks = [
   { label: "Home", href: "/" },
   { label: "All Courses", href: "/courses" },
+  { label: "Career Guides", href: "/guides" },
   { label: "About Institute", href: "/about" },
   { label: "Verify Certificate", href: "/verify" },
   { label: "Admissions", href: "/admission" },
