@@ -92,7 +92,7 @@ export default function CourseFinder() {
             </p>
           </div>
         </div>
-        {step > 1 && (
+        {step > 1 ? (
           <button
             type="button"
             onClick={reset}
@@ -101,6 +101,14 @@ export default function CourseFinder() {
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Start over</span>
           </button>
+        ) : (
+          <Link
+            href="/courses#compare-courses"
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#faf9f6] border border-[#cbd5e1] hover:border-[#0a1128] text-xs font-bold text-[#0a1128] transition"
+          >
+            <span>Compare Courses</span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#c59b27]" />
+          </Link>
         )}
       </div>
 

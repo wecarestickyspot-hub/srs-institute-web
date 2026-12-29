@@ -7,6 +7,7 @@ import Image from "next/image";
 import { coursesData } from "@/data/courses";
 import PrintableCertificate, { CertificateDetails } from "@/components/PrintableCertificate";
 import HolidayManagerCard, { ManagedHolidayItem } from "@/components/HolidayManagerCard";
+import AdminPaginationBar from "@/components/AdminPaginationBar";
 import { ALL_COURSE_OPTIONS } from "@/lib/courses-helper";
 import {
   CUSTOM_NOTE_CATEGORY,
@@ -251,6 +252,14 @@ export default function AdminDashboardPage() {
   });
   const [contentFiles, setContentFiles] = useState<File[]>([]);
   const [savingContent, setSavingContent] = useState(false);
+
+  // Client-side pagination (10 per page) for long admin lists
+  const ADMIN_PAGE_SIZE = 10;
+  const [studentsPage, setStudentsPage] = useState(1);
+  const [attPage, setAttPage] = useState(1);
+  const [notesPage, setNotesPage] = useState(1);
+  const [projectsPage, setProjectsPage] = useState(1);
+  const [enquiriesPage, setEnquiriesPage] = useState(1);
   const [contentFeedback, setContentFeedback] = useState<{
     type: "idle" | "success" | "error";
     message: string;
@@ -991,6 +1000,33 @@ export default function AdminDashboardPage() {
     (enq) => enquiryStatusFilter === "ALL" || (enq.leadStatus || "NEW") === enquiryStatusFilter
   );
 
+  // Safely clamp pagination pages whenever filters/data change
+  const safeStudentsPage = Math.min(studentsPage, Math.max(1, Math.ceil(students.length / ADMIN_PAGE_SIZE)));
+  const pagedStudents = students.slice(
+    (safeStudentsPage - 1) * ADMIN_PAGE_SIZE,
+    safeStudentsPage * ADMIN_PAGE_SIZE
+  );
+  const safeAttPage = Math.min(attPage, Math.max(1, Math.ceil(filteredRegister.length / ADMIN_PAGE_SIZE)));
+  const pagedRegister = filteredRegister.slice(
+    (safeAttPage - 1) * ADMIN_PAGE_SIZE,
+    safeAttPage * ADMIN_PAGE_SIZE
+  );
+  const safeNotesPage = Math.min(notesPage, Math.max(1, Math.ceil(adminNotes.length / ADMIN_PAGE_SIZE)));
+  const pagedAdminNotes = adminNotes.slice(
+    (safeNotesPage - 1) * ADMIN_PAGE_SIZE,
+    safeNotesPage * ADMIN_PAGE_SIZE
+  );
+  const safeProjectsPage = Math.min(projectsPage, Math.max(1, Math.ceil(adminProjects.length / ADMIN_PAGE_SIZE)));
+  const pagedAdminProjects = adminProjects.slice(
+    (safeProjectsPage - 1) * ADMIN_PAGE_SIZE,
+    safeProjectsPage * ADMIN_PAGE_SIZE
+  );
+  const safeEnquiriesPage = Math.min(enquiriesPage, Math.max(1, Math.ceil(filteredEnquiries.length / ADMIN_PAGE_SIZE)));
+  const pagedEnquiries = filteredEnquiries.slice(
+    (safeEnquiriesPage - 1) * ADMIN_PAGE_SIZE,
+    safeEnquiriesPage * ADMIN_PAGE_SIZE
+  );
+
   const adminTabs = [
     { id: "students" as const, label: "Students", count: stats.totalStudents, icon: Users },
     { id: "teachers" as const, label: "Teachers", count: teachers.length, icon: BookOpenCheck },
@@ -1671,7 +1707,7 @@ export default function AdminDashboardPage() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {students.map((stu) => (
+                  {pagedStudents.map((stu) => (
                     <div
                       key={stu.id}
                       className="p-4 rounded-2xl border border-[#e2e8f0] hover:border-[#c59b27]/40 bg-[#faf9f6] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
@@ -1795,6 +1831,13 @@ export default function AdminDashboardPage() {
                       </div>
                     </div>
                   ))}
+                  <AdminPaginationBar
+                    currentPage={safeStudentsPage}
+                    totalItems={students.length}
+                    pageSize={ADMIN_PAGE_SIZE}
+                    onPageChange={setStudentsPage}
+                    label="students"
+                  />
                 </div>
               )}
             </div>
@@ -2138,7 +2181,7 @@ export default function AdminDashboardPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#f1f5f9]">
-                      {filteredRegister.map((row) => (
+                      {pagedRegister.map((row) => (
                         <tr key={row.id} className="hover:bg-[#faf9f6]">
                           <td className="py-3 px-2">
                             <input
@@ -2218,6 +2261,13 @@ export default function AdminDashboardPage() {
                       ))}
                     </tbody>
                   </table>
+                  <AdminPaginationBar
+                    currentPage={safeAttPage}
+                    totalItems={filteredRegister.length}
+                    pageSize={ADMIN_PAGE_SIZE}
+                    onPageChange={setAttPage}
+                    label="students"
+                  />
                 </div>
               )}
             </div>
@@ -2978,7 +3028,7 @@ export default function AdminDashboardPage() {
                 {adminNotes.length === 0 ? (
                   <p className="text-xs text-[#64748b]">No daily notes uploaded yet.</p>
                 ) : (
-                  adminNotes.map((n) => {
+                  pagedAdminNotes.map((n) => {
                     const files = normalizeNoteAttachments(n);
                     const cat = (n.category || n.topic || "").trim();
                     return (
@@ -3036,6 +3086,13 @@ export default function AdminDashboardPage() {
                     );
                   })
                 )}
+                <AdminPaginationBar
+                  currentPage={safeNotesPage}
+                  totalItems={adminNotes.length}
+                  pageSize={ADMIN_PAGE_SIZE}
+                  onPageChange={setNotesPage}
+                  label="notes"
+                />
               </div>
 
               <div className="bg-white rounded-3xl p-6 border border-[#e2e8f0] shadow-sm space-y-3">
@@ -3046,7 +3103,7 @@ export default function AdminDashboardPage() {
                 {adminProjects.length === 0 ? (
                   <p className="text-xs text-[#64748b]">No projects published yet.</p>
                 ) : (
-                  adminProjects.map((p) => (
+                  pagedAdminProjects.map((p) => (
                     <div
                       key={p.id}
                       className="p-3.5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] flex items-center justify-between gap-3"
@@ -3068,6 +3125,13 @@ export default function AdminDashboardPage() {
                     </div>
                   ))
                 )}
+                <AdminPaginationBar
+                  currentPage={safeProjectsPage}
+                  totalItems={adminProjects.length}
+                  pageSize={ADMIN_PAGE_SIZE}
+                  onPageChange={setProjectsPage}
+                  label="projects"
+                />
               </div>
 
               {adminNotices.length > 0 && (
@@ -3144,7 +3208,7 @@ export default function AdminDashboardPage() {
               </p>
             ) : (
               <div className="space-y-4">
-                {filteredEnquiries.map((enq) => {
+                {pagedEnquiries.map((enq) => {
                   const draft = getEnquiryDraft(enq);
                   return (
                     <div
@@ -3275,6 +3339,13 @@ export default function AdminDashboardPage() {
                     </div>
                   );
                 })}
+                <AdminPaginationBar
+                  currentPage={safeEnquiriesPage}
+                  totalItems={filteredEnquiries.length}
+                  pageSize={ADMIN_PAGE_SIZE}
+                  onPageChange={setEnquiriesPage}
+                  label="enquiries"
+                />
               </div>
             )}
           </div>

@@ -1,5 +1,7 @@
 import Hero from "@/components/Hero";
 import CoursesSection from "@/components/CoursesSection";
+import CourseFinder from "@/components/CourseFinder";
+import GuidesPreviewSection from "@/components/GuidesPreviewSection";
 import WhyUs from "@/components/WhyUs";
 import TrainersSection from "@/components/TrainersSection";
 import CertificateSection from "@/components/CertificateSection";
@@ -17,6 +19,13 @@ export default function Home() {
       {/* 2. Courses Section */}
       <CoursesSection />
 
+      {/* 2b. Interactive Course Finder */}
+      <section className="py-12 bg-[#faf9f6] border-t border-[#e2e8f0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <CourseFinder />
+        </div>
+      </section>
+
       {/* 3. Why Choose SRS Advantage */}
       <WhyUs />
 
@@ -28,6 +37,9 @@ export default function Home() {
 
       {/* 6. Real Student Google Reviews */}
       <ReviewsSection />
+
+      {/* 6b. Career Guides Preview */}
+      <GuidesPreviewSection />
 
       {/* 7. Frequently Asked Questions */}
       <FAQSection />
