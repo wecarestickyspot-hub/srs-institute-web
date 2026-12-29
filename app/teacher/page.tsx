@@ -261,7 +261,7 @@ export default function TeacherPortalPage() {
           }));
           setNoticeForm((a) => ({
             ...a,
-            courseSlug: a.courseSlug || firstCourse,
+            courseSlug: a.courseSlug || "ALL",
           }));
         }
       } finally {
@@ -1950,8 +1950,11 @@ export default function TeacherPortalPage() {
                             courseSlug: e.target.value,
                           })
                         }
-                        className="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] text-xs"
+                        className="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] text-xs font-semibold text-[#0f172a]"
                       >
+                        <option value="ALL">
+                          All My Assigned Students ({teacher.assignedCourses.length} courses)
+                        </option>
                         {teacher.assignedCourses.map((c) => (
                           <option key={c.slug} value={c.slug}>
                             {c.name}

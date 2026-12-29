@@ -26,6 +26,59 @@ export async function POST(req: Request) {
       );
     }
 
+    // 1-Click broadcast to ALL students & courses assigned to this teacher
+    if (courseRaw === "ALL") {
+      const assignedStudents = await prisma.student.findMany({
+        where: { teacherId: teacher.id },
+        select: { courseSlug: true },
+        distinct: ["courseSlug"],
+      });
+
+      const targetSlugs = Array.from(
+        new Set([
+          ...teacher.assignedCourses,
+          ...assignedStudents.map((s) => s.courseSlug),
+        ])
+      ).filter(Boolean);
+
+      if (targetSlugs.length === 0) {
+        return NextResponse.json(
+          { success: false, message: "No assigned courses or students found for your account." },
+          { status: 400 }
+        );
+      }
+
+      const resolvedCourses = targetSlugs.map((slug) => resolveCourse(slug));
+      const created = await Promise.all(
+        resolvedCourses.map((c) =>
+          prisma.courseAnnouncement.create({
+            data: {
+              courseSlug: c.slug,
+              courseName: c.name,
+              message,
+              authorName: teacher.name,
+            },
+          })
+        )
+      );
+
+      for (const ann of created) {
+        void sendPushToCourseStudents(ann.courseSlug, {
+          title: `Notice from ${teacher.name}`,
+          body: ann.message.slice(0, 120),
+          url: "/student",
+          tag: `srs-notice-${ann.courseSlug}`,
+        });
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: `Notice sent to ALL your assigned students across ${resolvedCourses.length} course(s)!`,
+        count: created.length,
+        announcements: created,
+      });
+    }
+
     const resolved = resolveCourse(courseRaw);
     if (!teacher.assignedCourses.includes(resolved.slug)) {
       return NextResponse.json(
