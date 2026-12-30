@@ -133,3 +133,189 @@ export async function POST(
     );
   }
 }
+
+// GET unlinked manual certificates (sorted with name matches for THIS student first)
+export async function GET(
+  req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const admin = await getAdminSessionFromRequest(req);
+    if (!admin) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized access." },
+        { status: 401 }
+      );
+    }
+
+    const { id } = await context.params;
+    const student = await prisma.student.findUnique({
+      where: { id },
+      select: { id: true, fullName: true, rollNo: true, certId: true },
+    });
+    if (!student) {
+      return NextResponse.json(
+        { success: false, message: "Student not found." },
+        { status: 404 }
+      );
+    }
+
+    const [certs, linkedStudents] = await Promise.all([
+      prisma.certificate.findMany({
+        orderBy: { createdAt: "desc" },
+        select: {
+          certId: true,
+          studentName: true,
+          course: true,
+          issueDate: true,
+          grade: true,
+        },
+      }),
+      prisma.student.findMany({
+        where: { certId: { not: null } },
+        select: { certId: true },
+      }),
+    ]);
+
+    const linkedSet = new Set(linkedStudents.map((s) => s.certId).filter(Boolean));
+    const targetName = student.fullName.trim().toLowerCase();
+    const firstWord = targetName.split(/\s+/)[0] || "";
+
+    const unlinkedCerts = certs
+      .filter((c) => !linkedSet.has(c.certId))
+      .map((c) => {
+        const cName = c.studentName.trim().toLowerCase();
+        const isExactMatch = cName === targetName;
+        const isPartialMatch =
+          !isExactMatch && firstWord.length >= 3 && cName.includes(firstWord);
+        return {
+          ...c,
+          isExactMatch,
+          isPartialMatch,
+        };
+      })
+      .sort((a, b) => {
+        if (a.isExactMatch !== b.isExactMatch) return a.isExactMatch ? -1 : 1;
+        if (a.isPartialMatch !== b.isPartialMatch) return a.isPartialMatch ? -1 : 1;
+        return a.studentName.localeCompare(b.studentName);
+      });
+
+    return NextResponse.json({
+      success: true,
+      matchCount: unlinkedCerts.filter((c) => c.isExactMatch).length,
+      unlinkedCerts,
+    });
+  } catch (error) {
+    console.error("Fetch unlinked certificates error:", error);
+    return NextResponse.json(
+      { success: false, message: "Failed to load existing certificates." },
+      { status: 500 }
+    );
+  }
+}
+
+// PATCH: Link an existing manual certificate to this student (NO duplicate created!)
+export async function PATCH(
+  req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const admin = await getAdminSessionFromRequest(req);
+    if (!admin) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized access." },
+        { status: 401 }
+      );
+    }
+
+    const { id } = await context.params;
+    const body = await req.json().catch(() => ({}));
+
+    if (body.action === "unlink") {
+      const updated = await prisma.student.update({
+        where: { id },
+        data: { certId: null },
+        select: { id: true, fullName: true, rollNo: true, certId: true, status: true },
+      });
+      return NextResponse.json({
+        success: true,
+        message: `Certificate unlinked from ${updated.fullName}. (Certificate remains in public registry.)`,
+        student: updated,
+      });
+    }
+
+    const certId =
+      typeof body.certId === "string" ? body.certId.trim() : "";
+    const keepActive = body.keepActive !== false; // default true so running batches keep working!
+
+    if (!certId) {
+      return NextResponse.json(
+        { success: false, message: "Please select an existing certificate to link." },
+        { status: 400 }
+      );
+    }
+
+    const [student, existingCert, alreadyLinkedTo] = await Promise.all([
+      prisma.student.findUnique({ where: { id } }),
+      prisma.certificate.findUnique({ where: { certId } }),
+      prisma.student.findFirst({
+        where: { certId, id: { not: id } },
+        select: { fullName: true, rollNo: true },
+      }),
+    ]);
+
+    if (!student) {
+      return NextResponse.json(
+        { success: false, message: "Student not found." },
+        { status: 404 }
+      );
+    }
+    if (!existingCert) {
+      return NextResponse.json(
+        { success: false, message: `Certificate ID "${certId}" was not found.` },
+        { status: 404 }
+      );
+    }
+    if (alreadyLinkedTo) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Certificate ${certId} is already linked to ${alreadyLinkedTo.fullName} (${alreadyLinkedTo.rollNo}).`,
+        },
+        { status: 409 }
+      );
+    }
+
+    const updatedStudent = await prisma.student.update({
+      where: { id: student.id },
+      data: {
+        certId: existingCert.certId,
+        ...(keepActive ? {} : { status: "COMPLETED" }),
+      },
+      select: {
+        id: true,
+        rollNo: true,
+        fullName: true,
+        phone: true,
+        courseName: true,
+        status: true,
+        certId: true,
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: keepActive
+        ? `Linked ${existingCert.certId} to ${updatedStudent.fullName}! Visible in Student App while course stays ACTIVE.`
+        : `Linked ${existingCert.certId} to ${updatedStudent.fullName} and marked COMPLETED.`,
+      certificate: existingCert,
+      student: updatedStudent,
+    });
+  } catch (error) {
+    console.error("Link existing certificate error:", error);
+    return NextResponse.json(
+      { success: false, message: "Failed to link existing certificate." },
+      { status: 500 }
+    );
+  }
+}

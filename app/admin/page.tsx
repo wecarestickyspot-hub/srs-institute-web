@@ -279,8 +279,23 @@ export default function AdminDashboardPage() {
   } | null>(null);
   const [copiedCreds, setCopiedCreds] = useState(false);
 
-  // 1-Click Certificate Generator Modal/Drawer State
+  // 1-Click Certificate Generator / Link Existing Modal State
   const [certTargetStudent, setCertTargetStudent] = useState<StudentItem | null>(null);
+  const [certActionMode, setCertActionMode] = useState<"link" | "generate">("generate");
+  const [unlinkedCerts, setUnlinkedCerts] = useState<
+    Array<{
+      certId: string;
+      studentName: string;
+      course: string;
+      issueDate: string;
+      grade: string;
+      isExactMatch?: boolean;
+      isPartialMatch?: boolean;
+    }>
+  >([]);
+  const [loadingUnlinkedCerts, setLoadingUnlinkedCerts] = useState(false);
+  const [selectedLinkCertId, setSelectedLinkCertId] = useState("");
+  const [keepCourseActiveOnLink, setKeepCourseActiveOnLink] = useState(true);
   const [certGrade, setCertGrade] = useState("A+");
   const [certIssueDate, setCertIssueDate] = useState(() =>
     new Date().toLocaleDateString("en-GB", {
@@ -598,6 +613,76 @@ export default function AdminDashboardPage() {
     });
     if (res.ok) {
       await loadAllData(searchQuery, studentSearch, studentFilter);
+    }
+  };
+
+  const openCertificatePanel = async (stu: StudentItem) => {
+    setCertTargetStudent(stu);
+    setSelectedLinkCertId("");
+    setKeepCourseActiveOnLink(true);
+    setUnlinkedCerts([]);
+    setLoadingUnlinkedCerts(true);
+    setCertActionMode("generate");
+    try {
+      const res = await fetch(`/api/admin/students/${stu.id}/certificate`, {
+        cache: "no-store",
+      });
+      const json = await res.json();
+      if (json.success && Array.isArray(json.unlinkedCerts)) {
+        setUnlinkedCerts(json.unlinkedCerts);
+        const exact = json.unlinkedCerts.find(
+          (c: { isExactMatch?: boolean; certId: string }) => c.isExactMatch
+        );
+        if (exact) {
+          setCertActionMode("link");
+          setSelectedLinkCertId(exact.certId);
+        }
+      }
+    } finally {
+      setLoadingUnlinkedCerts(false);
+    }
+  };
+
+  const handleLinkExistingCertificate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!certTargetStudent || !selectedLinkCertId) return;
+    setGeneratingCert(true);
+    try {
+      const res = await fetch(
+        `/api/admin/students/${certTargetStudent.id}/certificate`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            certId: selectedLinkCertId,
+            keepActive: keepCourseActiveOnLink,
+          }),
+        }
+      );
+      const result = await res.json();
+      if (result.success) {
+        setStudentFeedback({ type: "success", message: result.message });
+        if (result.certificate) {
+          setPreviewCertificate({
+            ...result.certificate,
+            rollNo: certTargetStudent.rollNo,
+          });
+        }
+        setCertTargetStudent(null);
+        await loadAllData(searchQuery, studentSearch, studentFilter);
+      } else {
+        setStudentFeedback({
+          type: "error",
+          message: result.message || "Failed to link certificate.",
+        });
+      }
+    } catch {
+      setStudentFeedback({
+        type: "error",
+        message: "Server error linking certificate.",
+      });
+    } finally {
+      setGeneratingCert(false);
     }
   };
 
@@ -1577,84 +1662,202 @@ export default function AdminDashboardPage() {
 
             {/* Right Panel: Students List & 1-Click Certificate Generation */}
             <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-[#e2e8f0] shadow-sm space-y-5">
-              {/* 1-Click Certificate Confirmation Card */}
-              {certTargetStudent && (
-                <form
-                  onSubmit={handleConfirmGenerateCertificate}
-                  className="p-5 rounded-2xl bg-[#fcf9f0] border-2 border-[#c59b27] space-y-4 animate-drawer"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#8c6a0f]">
-                        1-Click Course Completion & Certificate
-                      </span>
-                      <h3 className="font-heading font-extrabold text-base text-[#0a1128]">
-                        {certTargetStudent.fullName} ({certTargetStudent.rollNo})
-                      </h3>
-                      <p className="text-xs text-[#475569]">{certTargetStudent.courseName}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setCertTargetStudent(null)}
-                      className="p-1 text-[#64748b] hover:text-[#0a1128] cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
-                        Grade Awarded
-                      </label>
-                      <select
-                        value={certGrade}
-                        onChange={(e) => setCertGrade(e.target.value)}
-                        className="form-input text-xs"
+              {/* Link Existing OR Generate New Certificate Card */}
+              {certTargetStudent && (() => {
+                const exactMatches = unlinkedCerts.filter((c) => c.isExactMatch);
+                return (
+                  <div className="p-5 rounded-2xl bg-[#fcf9f0] border-2 border-[#c59b27] space-y-4 animate-drawer">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#8c6a0f]">
+                          Link Existing or Generate Certificate
+                        </span>
+                        <h3 className="font-heading font-extrabold text-base text-[#0a1128]">
+                          {certTargetStudent.fullName} ({certTargetStudent.rollNo})
+                        </h3>
+                        <p className="text-xs text-[#475569]">{certTargetStudent.courseName}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setCertTargetStudent(null)}
+                        className="p-1 text-[#64748b] hover:text-[#0a1128] cursor-pointer"
                       >
-                        <option value="A+">A+ (Distinction)</option>
-                        <option value="A">A (Excellent)</option>
-                        <option value="B+">B+ (Very Good)</option>
-                        <option value="B">B (Good)</option>
-                      </select>
+                        <X className="w-4 h-4" />
+                      </button>
                     </div>
-                    <div>
-                      <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
-                        Issue Date
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={certIssueDate}
-                        onChange={(e) => setCertIssueDate(e.target.value)}
-                        className="form-input text-xs"
-                      />
-                    </div>
-                  </div>
 
-                  <div className="flex items-center justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setCertTargetStudent(null)}
-                      className="px-4 py-2 rounded-xl border border-[#cbd5e1] text-xs font-bold text-[#475569] bg-white cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={generatingCert}
-                      className="btn-primary py-2 px-5 text-xs uppercase tracking-wider"
-                    >
-                      <Award className="w-4 h-4" />
-                      <span>
-                        {generatingCert
-                          ? "Generating..."
-                          : "Confirm & Save Certificate to DB"}
-                      </span>
-                    </button>
+                    {/* 2-Mode Toggle */}
+                    <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white border border-[#e2e8f0]">
+                      <button
+                        type="button"
+                        onClick={() => setCertActionMode("link")}
+                        className={`py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer ${
+                          certActionMode === "link"
+                            ? "bg-[#0a1128] text-white"
+                            : "text-[#64748b] hover:text-[#0a1128]"
+                        }`}
+                      >
+                        Link Existing{exactMatches.length > 0 ? ` (${exactMatches.length} Match)` : ""}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCertActionMode("generate")}
+                        className={`py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer ${
+                          certActionMode === "generate"
+                            ? "bg-[#c59b27] text-white"
+                            : "text-[#64748b] hover:text-[#0a1128]"
+                        }`}
+                      >
+                        Generate New
+                      </button>
+                    </div>
+
+                    {certActionMode === "link" ? (
+                      <form onSubmit={handleLinkExistingCertificate} className="space-y-3">
+                        {loadingUnlinkedCerts ? (
+                          <p className="text-xs text-[#64748b]">Loading unlinked certificates...</p>
+                        ) : unlinkedCerts.length === 0 ? (
+                          <p className="text-xs text-[#64748b]">
+                            No unlinked manual certificates found. Switch to <strong>Generate New</strong>.
+                          </p>
+                        ) : (
+                          <>
+                            {exactMatches.length > 0 && (
+                              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+                                <p className="font-bold">
+                                  Found {exactMatches.length} existing certificate(s) matching &ldquo;{certTargetStudent.fullName}&rdquo;!
+                                </p>
+                                <p className="text-[11px] text-emerald-800">
+                                  Link it below to show in Student App without creating a duplicate.
+                                </p>
+                              </div>
+                            )}
+
+                            <div>
+                              <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
+                                Select Existing Certificate *
+                              </label>
+                              <select
+                                required
+                                value={selectedLinkCertId}
+                                onChange={(e) => setSelectedLinkCertId(e.target.value)}
+                                className="form-input text-xs"
+                              >
+                                <option value="">-- Choose Certificate ID --</option>
+                                {unlinkedCerts.map((c) => (
+                                  <option key={c.certId} value={c.certId}>
+                                    {c.isExactMatch ? "★ MATCH · " : c.isPartialMatch ? "• " : ""}
+                                    {c.certId} — {c.studentName} ({c.course.replace(/\s+/g, " ")} · {c.issueDate})
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <label className="flex items-start gap-2 text-xs text-[#0a1128] cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={keepCourseActiveOnLink}
+                                onChange={(e) => setKeepCourseActiveOnLink(e.target.checked)}
+                                className="mt-0.5 accent-[#0a1128]"
+                              />
+                              <span>
+                                <strong>Keep course ACTIVE (running)</strong> — Certificate will show inside Student App, while daily attendance, notes &amp; projects keep running.
+                              </span>
+                            </label>
+                          </>
+                        )}
+
+                        <div className="flex items-center justify-end gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setCertTargetStudent(null)}
+                            className="px-4 py-2 rounded-xl border border-[#cbd5e1] text-xs font-bold text-[#475569] bg-white cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            disabled={generatingCert || !selectedLinkCertId}
+                            className="btn-primary py-2 px-5 text-xs uppercase tracking-wider disabled:opacity-50"
+                          >
+                            <Award className="w-4 h-4" />
+                            <span>{generatingCert ? "Linking..." : "Link Certificate to App"}</span>
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <form onSubmit={handleConfirmGenerateCertificate} className="space-y-4">
+                        {exactMatches.length > 0 && (
+                          <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <span>
+                              <strong>Duplicate warning:</strong> {exactMatches.length} certificate(s) already exist for {certTargetStudent.fullName} ({exactMatches.map((m) => m.certId).join(", ")}).
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setCertActionMode("link")}
+                              className="text-xs font-bold text-amber-900 underline cursor-pointer flex-shrink-0"
+                            >
+                              Link Instead →
+                            </button>
+                          </div>
+                        )}
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
+                              Grade Awarded
+                            </label>
+                            <select
+                              value={certGrade}
+                              onChange={(e) => setCertGrade(e.target.value)}
+                              className="form-input text-xs"
+                            >
+                              <option value="A+">A+ (Distinction)</option>
+                              <option value="A">A (Excellent)</option>
+                              <option value="B+">B+ (Very Good)</option>
+                              <option value="B">B (Good)</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
+                              Issue Date
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={certIssueDate}
+                              onChange={(e) => setCertIssueDate(e.target.value)}
+                              className="form-input text-xs"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setCertTargetStudent(null)}
+                            className="px-4 py-2 rounded-xl border border-[#cbd5e1] text-xs font-bold text-[#475569] bg-white cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            disabled={generatingCert}
+                            className="btn-primary py-2 px-5 text-xs uppercase tracking-wider"
+                          >
+                            <Award className="w-4 h-4" />
+                            <span>
+                              {generatingCert
+                                ? "Generating..."
+                                : "Confirm & Save New Certificate"}
+                            </span>
+                          </button>
+                        </div>
+                      </form>
+                    )}
                   </div>
-                </form>
-              )}
+                );
+              })()}
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -1787,11 +1990,11 @@ export default function AdminDashboardPage() {
                         ) : (
                           <button
                             type="button"
-                            onClick={() => setCertTargetStudent(stu)}
+                            onClick={() => void openCertificatePanel(stu)}
                             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#c59b27] hover:bg-[#b8860b] text-white text-xs font-bold cursor-pointer shadow-sm"
                           >
                             <Award className="w-3.5 h-3.5" />
-                            <span>Generate Certificate</span>
+                            <span>Link / Gen Cert</span>
                           </button>
                         )}
 
