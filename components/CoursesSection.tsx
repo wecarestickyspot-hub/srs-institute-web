@@ -56,7 +56,7 @@ export default function CoursesSection({ isFullPage = false }: { isFullPage?: bo
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-4 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     active
-                      ? "bg-[#0f172a] text-white shadow-md shadow-slate-900/20"
+                      ? "bg-[#2563eb] text-white shadow-sm shadow-blue-600/20"
                       : "bg-[#f8fafc] text-[#475569] hover:bg-[#f1f5f9] border border-[#e2e8f0]"
                   }`}
                 >

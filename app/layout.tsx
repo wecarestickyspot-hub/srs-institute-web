@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Outfit } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import BatchAnnouncementBar from "@/components/BatchAnnouncementBar";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import ChromeVisibility from "@/components/ChromeVisibility";
 import { ServiceWorkerRegistrar } from "@/components/PwaManager";
@@ -189,6 +190,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         <ChromeVisibility>
+          <BatchAnnouncementBar />
           <Navbar />
         </ChromeVisibility>
         <div id="main-content" className="flex-grow flex flex-col">

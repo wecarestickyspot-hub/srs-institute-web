@@ -94,11 +94,40 @@ export default async function CourseDetailPage({ params }: PageProps) {
     educationalLevel: course.level,
   };
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: "https://srscomputerinstitute.in",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Courses",
+        item: "https://srscomputerinstitute.in/courses",
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: course.name,
+        item: `https://srscomputerinstitute.in/courses/${course.slug}`,
+      },
+    ],
+  };
+
   return (
     <main className="flex-grow bg-[#f8fafc]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       {/* Course Hero & Breadcrumb */}

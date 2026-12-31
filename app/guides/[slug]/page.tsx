@@ -37,8 +37,44 @@ export default async function GuideDetailPage(context: {
     .map((s) => coursesData.find((c) => c.slug === s))
     .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: guide.title,
+    description: guide.summary,
+    datePublished: guide.publishedDate,
+    publisher: {
+      "@type": "EducationalOrganization",
+      name: "SRS Computer Institute",
+      url: "https://srscomputerinstitute.in",
+    },
+  };
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://srscomputerinstitute.in" },
+      { "@type": "ListItem", position: 2, name: "Career Guides", item: "https://srscomputerinstitute.in/guides" },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: guide.title,
+        item: `https://srscomputerinstitute.in/guides/${guide.slug}`,
+      },
+    ],
+  };
+
   return (
     <main className="flex-grow bg-[#f8fafc] py-10 sm:py-14">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <article className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
         <nav
           aria-label="Breadcrumb"

@@ -244,7 +244,7 @@ export default function CourseFinder() {
               >
                 <div className="space-y-1.5">
                   {idx === 0 && (
-                    <span className="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#0f172a] text-white">
+                    <span className="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#2563eb] text-white">
                       Best Match
                     </span>
                   )}
