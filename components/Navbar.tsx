@@ -66,7 +66,7 @@ export default function Navbar() {
               <span className="font-heading font-extrabold text-base xl:text-lg text-[#0a1128] tracking-tight group-hover:text-[#c59b27] transition-colors leading-tight whitespace-nowrap">
                 SRS Computer Institute
               </span>
-              <span className="text-[10px] font-semibold text-[#8c6a0f] tracking-wider uppercase flex items-center gap-1.5 whitespace-nowrap">
+              <span className="text-xs font-semibold text-[#8c6a0f] tracking-wide flex items-center gap-1.5 whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a] inline-block flex-shrink-0"></span>
                 Sakpura Mohlla, Sikar
               </span>

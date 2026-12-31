@@ -4,50 +4,7 @@ import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { coursesData, courseCategories } from "@/data/courses";
 import CourseThumbnail from "@/components/CourseThumbnail";
-import {
-  Globe,
-  Code,
-  BarChart3,
-  Receipt,
-  Layers,
-  Palette,
-  Cpu,
-  Box,
-  Image as ImageIcon,
-  Video,
-  TrendingUp,
-  Compass,
-  Building,
-  Table,
-  Monitor,
-  Database,
-  ShieldCheck,
-  Wrench,
-  Clock,
-  Search,
-} from "lucide-react";
-
-// Icon mapping helper with strong component typing
-const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-  Globe,
-  Code,
-  BarChart3,
-  Receipt,
-  Layers,
-  Palette,
-  Cpu,
-  Box,
-  Image: ImageIcon,
-  Video,
-  TrendingUp,
-  Compass,
-  Building,
-  Table,
-  Monitor,
-  Database,
-  ShieldCheck,
-  Wrench,
-};
+import { Clock, Search } from "lucide-react";
 
 export default function CoursesSection({ isFullPage = false }: { isFullPage?: boolean }) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
@@ -99,7 +56,7 @@ export default function CoursesSection({ isFullPage = false }: { isFullPage?: bo
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-4 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     active
-                      ? "bg-[#c59b27] text-white shadow-md shadow-[#c59b27]/30"
+                      ? "bg-[#c59b27] text-[#0a1128] shadow-md shadow-[#c59b27]/25"
                       : "bg-[#f8fafc] text-[#475569] hover:bg-[#f1f5f9] border border-[#e2e8f0]"
                   }`}
                 >
@@ -160,90 +117,82 @@ export default function CoursesSection({ isFullPage = false }: { isFullPage?: bo
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCourses.map((c) => {
-              const IconComponent = iconMap[c.icon] || Globe;
-              return (
-                <div
-                  key={c.slug}
-                  className="card-hover-gold rounded-2xl overflow-hidden flex flex-col justify-between relative group bg-white"
-                >
-                  {/* Crisp 16:9 Vector Course Banner */}
-                  <Link href={`/courses/${c.slug}`} className="block">
-                    <CourseThumbnail
-                      slug={c.slug}
-                      badge={c.badge}
-                      isPopular={c.isPopular}
-                      batchStart={c.batchStart}
-                      category={c.category}
-                    />
-                  </Link>
+            {filteredCourses.map((c) => (
+              <div
+                key={c.slug}
+                className="card-hover-gold rounded-2xl overflow-hidden flex flex-col justify-between relative group bg-white"
+              >
+                {/* Crisp 16:9 Course Photo Banner */}
+                <Link href={`/courses/${c.slug}`} className="block">
+                  <CourseThumbnail
+                    slug={c.slug}
+                    badge={c.badge}
+                    isPopular={c.isPopular}
+                    batchStart={c.batchStart}
+                    category={c.category}
+                  />
+                </Link>
 
-                  <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between">
-                    {/* Card Content */}
-                    <div>
-                      <div className="flex items-center gap-2.5 mb-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-[#fcf9f0] border border-[#c59b27]/30 flex items-center justify-center text-[#c59b27] flex-shrink-0">
-                          <IconComponent className="w-4 h-4" />
-                        </div>
-                        <h3 className="font-heading font-extrabold text-base sm:text-lg text-[#0a1128] group-hover:text-[#c59b27] transition-colors leading-snug">
-                          <Link href={`/courses/${c.slug}`}>{c.name}</Link>
-                        </h3>
-                      </div>
+                <div className="p-5 flex flex-col flex-1 justify-between">
+                  {/* Card Content */}
+                  <div>
+                    <h3 className="font-heading font-extrabold text-base sm:text-lg text-[#0a1128] group-hover:text-[#8c6a0f] transition-colors leading-snug mb-2">
+                      <Link href={`/courses/${c.slug}`}>{c.name}</Link>
+                    </h3>
 
-                      {/* Short Description */}
-                      <p className="text-xs text-[#64748b] leading-relaxed mb-3.5 line-clamp-2">
-                        {c.shortDesc}
-                      </p>
+                    {/* Short Description */}
+                    <p className="text-xs text-[#475569] leading-relaxed mb-3.5 line-clamp-2">
+                      {c.shortDesc}
+                    </p>
 
-                      {/* Tools Chips */}
-                      <div className="flex flex-wrap gap-1.5 mb-4">
-                        {c.tools.slice(0, 4).map((tool, idx) => (
-                          <span
-                            key={idx}
-                            className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#f1f5f9] text-[#334155]"
-                          >
-                            {tool}
-                          </span>
-                        ))}
-                        {c.tools.length > 4 && (
-                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[#f1f5f9] text-[#64748b]">
-                            +{c.tools.length - 4}
-                          </span>
-                        )}
-                      </div>
+                    {/* Tools Chips (capped at 3 for clean scannability) */}
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                      {c.tools.slice(0, 3).map((tool, idx) => (
+                        <span
+                          key={idx}
+                          className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#f1f5f9] text-[#334155]"
+                        >
+                          {tool}
+                        </span>
+                      ))}
+                      {c.tools.length > 3 && (
+                        <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#f1f5f9] text-[#475569]">
+                          +{c.tools.length - 3}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card Bottom: Duration, Level & CTA Links */}
+                  <div className="pt-3.5 border-t border-[#f1f5f9]">
+                    <div className="flex items-center justify-between text-xs text-[#475569] mb-3.5">
+                      <span className="flex items-center gap-1.5 font-semibold text-[#0f172a]">
+                        <Clock className="w-3.5 h-3.5 text-[#8c6a0f]" />
+                        {c.duration}
+                      </span>
+                      <span className="font-medium px-2 py-0.5 rounded bg-[#f8fafc] border border-[#e2e8f0]">
+                        {c.level}
+                      </span>
                     </div>
 
-                    {/* Card Bottom: Duration, Level & CTA Links */}
-                    <div className="pt-3.5 border-t border-[#f1f5f9]">
-                      <div className="flex items-center justify-between text-xs text-[#64748b] mb-3.5">
-                        <span className="flex items-center gap-1.5 font-semibold text-[#0f172a]">
-                          <Clock className="w-3.5 h-3.5 text-[#c59b27]" />
-                          {c.duration}
-                        </span>
-                        <span className="font-medium px-2 py-0.5 rounded bg-[#f8fafc] border border-[#e2e8f0]">
-                          {c.level}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2">
-                        <Link
-                          href={`/courses/${c.slug}`}
-                          className="btn-secondary text-xs font-bold py-2 px-3 text-center justify-center"
-                        >
-                          Details
-                        </Link>
-                        <Link
-                          href={`/admission?course=${encodeURIComponent(c.name)}`}
-                          className="btn-primary text-xs font-bold py-2 px-3 text-center justify-center"
-                        >
-                          Enquire
-                        </Link>
-                      </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Link
+                        href={`/courses/${c.slug}`}
+                        className="btn-secondary text-xs font-bold py-2 px-3 text-center justify-center"
+                      >
+                        Details
+                      </Link>
+                      <Link
+                        href={`/admission?course=${encodeURIComponent(c.name)}`}
+                        className="btn-primary text-xs font-bold py-2 px-3 text-center justify-center"
+                      >
+                        Enquire
+                      </Link>
                     </div>
                   </div>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         )}
 

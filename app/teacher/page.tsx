@@ -213,6 +213,9 @@ export default function TeacherPortalPage() {
   });
   const [noteFiles, setNoteFiles] = useState<File[]>([]);
   const [noteCategoryFilter, setNoteCategoryFilter] = useState<string>("ALL");
+  const [noteSearch, setNoteSearch] = useState<string>("");
+  const [confirmDeleteNoteId, setConfirmDeleteNoteId] = useState<string | null>(null);
+  const [confirmDeleteProjId, setConfirmDeleteProjId] = useState<string | null>(null);
   const [savingNote, setSavingNote] = useState(false);
 
   // Announcement & Password
@@ -467,6 +470,11 @@ export default function TeacherPortalPage() {
   };
 
   const handleDeleteNote = async (id: string) => {
+    if (confirmDeleteNoteId !== id) {
+      setConfirmDeleteNoteId(id);
+      return;
+    }
+    setConfirmDeleteNoteId(null);
     const res = await fetch(`/api/teacher/notes?id=${encodeURIComponent(id)}`, {
       method: "DELETE",
     });
@@ -474,6 +482,11 @@ export default function TeacherPortalPage() {
   };
 
   const handleDeleteProject = async (id: string) => {
+    if (confirmDeleteProjId !== id) {
+      setConfirmDeleteProjId(id);
+      return;
+    }
+    setConfirmDeleteProjId(null);
     const res = await fetch(
       `/api/teacher/projects?id=${encodeURIComponent(id)}`,
       { method: "DELETE" }
@@ -1321,10 +1334,15 @@ export default function TeacherPortalPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteProject(proj.id)}
-                                  className="p-2 text-[#94a3b8] hover:text-red-600 cursor-pointer"
+                                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition ${
+                                    confirmDeleteProjId === proj.id
+                                      ? "bg-red-600 text-white"
+                                      : "text-[#94a3b8] hover:text-red-600"
+                                  }`}
                                   title="Delete project"
                                 >
-                                  <Trash2 className="w-4 h-4" />
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  {confirmDeleteProjId === proj.id && <span>Confirm?</span>}
                                 </button>
                               )}
                             </div>
@@ -1493,11 +1511,24 @@ export default function TeacherPortalPage() {
                 const categoryList = Array.from(categoryCounts.entries()).sort(
                   (a, b) => a[0].localeCompare(b[0])
                 );
+                const nq = noteSearch.trim().toLowerCase();
                 const filteredNotes = notes.filter((n) => {
-                  if (noteCategoryFilter === "ALL") return true;
                   const cat =
                     (n.category || n.topic || "General").trim() || "General";
-                  return cat === noteCategoryFilter;
+                  if (noteCategoryFilter !== "ALL" && cat !== noteCategoryFilter) {
+                    return false;
+                  }
+                  if (!nq) return true;
+                  const hay = [
+                    n.title,
+                    cat,
+                    n.courseName,
+                    n.description || "",
+                    n.noteDate,
+                  ]
+                    .join(" ")
+                    .toLowerCase();
+                  return hay.includes(nq);
                 });
 
                 const handleAddNoteFiles = (incoming: FileList | null) => {
@@ -1770,6 +1801,28 @@ export default function TeacherPortalPage() {
                       </form>
 
                       <div className="lg:col-span-7 space-y-3">
+                        {notes.length > 0 && (
+                          <div className="relative">
+                            <Search className="w-4 h-4 text-[#94a3b8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                              type="text"
+                              value={noteSearch}
+                              onChange={(e) => setNoteSearch(e.target.value)}
+                              placeholder="Search notes by title, category, or date..."
+                              className="w-full pl-9 pr-8 py-2 rounded-xl bg-white border border-[#e2e8f0] text-xs outline-none focus:ring-2 focus:ring-[#0d9488]/25 focus:border-[#0d9488]"
+                            />
+                            {noteSearch && (
+                              <button
+                                type="button"
+                                onClick={() => setNoteSearch("")}
+                                aria-label="Clear note search"
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94a3b8] hover:text-[#0f172a] cursor-pointer"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        )}
                         {categoryList.length > 0 && (
                           <div className="flex items-center gap-2 overflow-x-auto pb-1">
                             <button
@@ -1867,10 +1920,15 @@ export default function TeacherPortalPage() {
                                       <button
                                         type="button"
                                         onClick={() => handleDeleteNote(n.id)}
-                                        className="p-2 text-[#94a3b8] hover:text-red-600 cursor-pointer"
+                                        className={`px-2 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition ${
+                                          confirmDeleteNoteId === n.id
+                                            ? "bg-red-600 text-white"
+                                            : "text-[#94a3b8] hover:text-red-600"
+                                        }`}
                                         title="Delete note"
                                       >
-                                        <Trash2 className="w-4 h-4" />
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                        {confirmDeleteNoteId === n.id && <span>Confirm?</span>}
                                       </button>
                                     )}
                                   </div>

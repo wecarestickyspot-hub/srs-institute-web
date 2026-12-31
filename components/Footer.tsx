@@ -25,7 +25,7 @@ export default function Footer() {
                 <p className="font-bold text-white text-xs sm:text-sm truncate">
                   Govt. Registered
                 </p>
-                <p className="text-[11px] text-[#94a3b8] truncate">
+                <p className="text-xs text-[#94a3b8] truncate">
                   Recognized Certificates
                 </p>
               </div>
@@ -37,7 +37,7 @@ export default function Footer() {
                 <p className="font-bold text-white text-xs sm:text-sm truncate">
                   Online Verification
                 </p>
-                <p className="text-[11px] text-[#94a3b8] truncate">
+                <p className="text-xs text-[#94a3b8] truncate">
                   QR & Roll No Lookup
                 </p>
               </div>
@@ -49,7 +49,7 @@ export default function Footer() {
                 <p className="font-bold text-white text-xs sm:text-sm truncate">
                   100% Practical Lab
                 </p>
-                <p className="text-[11px] text-[#94a3b8] truncate">
+                <p className="text-xs text-[#94a3b8] truncate">
                   1:1 PC & Live Projects
                 </p>
               </div>
@@ -61,7 +61,7 @@ export default function Footer() {
                 <p className="font-bold text-white text-xs sm:text-sm truncate">
                   Sakpura Mohlla, Sikar
                 </p>
-                <p className="text-[11px] text-[#94a3b8] truncate">
+                <p className="text-xs text-[#94a3b8] truncate">
                   Near Getwell Hospital
                 </p>
               </div>
@@ -215,7 +215,7 @@ export default function Footer() {
 
       {/* Bottom Legal Bar */}
       <div className="border-t border-white/10 bg-[#060b1a]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#94a3b8]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#94a3b8]">
           <p>© {new Date().getFullYear()} SRS Computer Institute, Sikar. All rights reserved.</p>
           <div className="flex items-center gap-4">
             <Link href="/privacy-policy" className="hover:text-white transition-colors">

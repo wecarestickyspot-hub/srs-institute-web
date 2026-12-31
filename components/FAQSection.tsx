@@ -49,7 +49,7 @@ export default function FAQSection() {
                   </span>
                   <div
                     className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-transform duration-300 ${
-                      isOpen ? "rotate-180 bg-[#c59b27] text-white" : "bg-[#f1f5f9] text-[#64748b]"
+                      isOpen ? "rotate-180 bg-[#c59b27] text-[#0a1128]" : "bg-[#f1f5f9] text-[#64748b]"
                     }`}
                   >
                     <ChevronDown className="w-4 h-4" />

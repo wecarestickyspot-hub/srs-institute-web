@@ -129,7 +129,7 @@ export default function CourseComparison() {
                       {c.tools.slice(0, 6).map((t) => (
                         <span
                           key={t}
-                          className="px-2 py-0.5 rounded bg-[#f1f5f9] text-[#334155] text-[11px] font-medium"
+                          className="px-2 py-0.5 rounded bg-[#f1f5f9] text-[#334155] text-xs font-medium"
                         >
                           {t}
                         </span>
@@ -153,13 +153,13 @@ export default function CourseComparison() {
                     <div className="flex flex-wrap gap-2">
                       <Link
                         href={`/courses/${c.slug}`}
-                        className="px-3 py-1.5 rounded-lg border border-[#cbd5e1] text-[11px] font-bold text-[#0a1128] hover:border-[#0a1128]"
+                        className="px-3 py-1.5 rounded-lg border border-[#cbd5e1] text-xs font-bold text-[#0a1128] hover:border-[#0a1128]"
                       >
                         View Course
                       </Link>
                       <Link
                         href={`/admission?course=${encodeURIComponent(c.slug)}`}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0a1128] text-white text-[11px] font-bold hover:bg-[#1e293b]"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0a1128] text-white text-xs font-bold hover:bg-[#1e293b]"
                       >
                         <span>Enquire</span>
                         <ArrowRight className="w-3 h-3" />

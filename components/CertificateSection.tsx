@@ -239,7 +239,7 @@ export default function CertificateSection({
                     <span className="text-sm font-bold text-[#0a1128]">
                       {result.data.issueDate}
                     </span>
-                    <span className="px-2.5 py-1 rounded-md bg-[#c59b27] text-white text-xs font-extrabold">
+                    <span className="px-2.5 py-1 rounded-md bg-[#c59b27] text-[#0a1128] text-xs font-extrabold">
                       Grade: {result.data.grade}
                     </span>
                   </div>

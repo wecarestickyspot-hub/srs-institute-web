@@ -21,10 +21,13 @@ import {
   KeyRound,
   LogOut,
   MapPin,
+  MessageCircle,
   Paperclip,
+  Phone,
   Search,
   Send,
   ShieldCheck,
+  Star,
   Tag,
   User,
   X,
@@ -194,9 +197,33 @@ export default function StudentPortalPage() {
     "home" | "notes" | "projects" | "attendance" | "certificate"
   >("home");
 
-  // Notes Category Filter & Search
+  // Notes Category Filter, Search & Bookmarks (localStorage)
   const [selectedNoteCategory, setSelectedNoteCategory] = useState<string>("ALL");
   const [noteSearch, setNoteSearch] = useState<string>("");
+  const [savedNoteIds, setSavedNoteIds] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = window.localStorage.getItem("srs_saved_notes");
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const toggleSaveNote = (noteId: string) => {
+    setSavedNoteIds((prev) => {
+      const next = prev.includes(noteId)
+        ? prev.filter((id) => id !== noteId)
+        : [...prev, noteId];
+      try {
+        window.localStorage.setItem("srs_saved_notes", JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+  };
 
   // Project submission state keyed by projectId
   const [subLinks, setSubLinks] = useState<Record<string, string>>({});
@@ -1096,7 +1123,9 @@ export default function StudentPortalPage() {
                 const filteredNotes = dailyNotes.filter((note) => {
                   const cat =
                     (note.category || note.topic || "General").trim() || "General";
-                  if (
+                  if (selectedNoteCategory === "SAVED") {
+                    if (!savedNoteIds.includes(note.id)) return false;
+                  } else if (
                     selectedNoteCategory !== "ALL" &&
                     cat !== selectedNoteCategory
                   ) {
@@ -1178,6 +1207,18 @@ export default function StudentPortalPage() {
                           }`}
                         >
                           All ({dailyNotes.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedNoteCategory("SAVED")}
+                          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition cursor-pointer ${
+                            selectedNoteCategory === "SAVED"
+                              ? "bg-amber-500 text-white border-amber-500"
+                              : "bg-white text-[#334155] border-[#e5e9f0] hover:border-amber-300"
+                          }`}
+                        >
+                          <Star className="w-3 h-3" />
+                          <span>Saved ({dailyNotes.filter((n) => savedNoteIds.includes(n.id)).length})</span>
                         </button>
                         {categoryList.map(([cat, count]) => (
                           <button
@@ -1261,6 +1302,25 @@ export default function StudentPortalPage() {
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleSaveNote(note.id)}
+                                    aria-label={savedNoteIds.includes(note.id) ? "Remove bookmark" : "Bookmark note"}
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer ${
+                                      savedNoteIds.includes(note.id)
+                                        ? "bg-amber-50 border-amber-300 text-amber-700"
+                                        : "bg-white border-[#e5e9f0] text-[#64748b] hover:text-[#0f172a]"
+                                    }`}
+                                  >
+                                    <Star
+                                      className={`w-3.5 h-3.5 ${
+                                        savedNoteIds.includes(note.id) ? "fill-amber-400 text-amber-500" : ""
+                                      }`}
+                                    />
+                                    <span className="hidden sm:inline">
+                                      {savedNoteIds.includes(note.id) ? "Saved" : "Save"}
+                                    </span>
+                                  </button>
                                   {files.length > 1 && (
                                     <button
                                       type="button"
@@ -1630,6 +1690,38 @@ export default function StudentPortalPage() {
                       </dd>
                     </div>
                   </dl>
+                </section>
+
+                {/* Quick Help & Institute Contact */}
+                <section className="bg-white rounded-2xl border border-[#e5e9f0] p-5 sm:p-6 print:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h2 className="font-heading font-bold text-sm text-[#0f172a]">
+                      Need Help or Doubt Support?
+                    </h2>
+                    <p className="text-xs text-[#64748b] mt-0.5">
+                      Reach SRS Computer Institute office directly (Mon–Sat · 8 AM – 7 PM).
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+                    <a
+                      href="tel:+919057683380"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#f1f5f9] hover:bg-[#e2e8f0] text-xs font-bold text-[#0f172a]"
+                    >
+                      <Phone className="w-3.5 h-3.5 text-[#2563eb]" />
+                      <span>Call Office</span>
+                    </a>
+                    <a
+                      href={`https://wa.me/919057683380?text=${encodeURIComponent(
+                        `Namaste Sir, main ${student.fullName} (${student.rollNo} - ${student.courseName}) hu.`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </div>
                 </section>
 
                 {/* Password Security */}

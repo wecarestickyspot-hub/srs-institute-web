@@ -104,7 +104,7 @@ export function PwaInstallPrompt() {
           <button
             type="button"
             onClick={handleInstallClick}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#c59b27] hover:bg-[#b8860b] text-white text-xs font-bold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#c59b27] hover:bg-[#dfb743] text-[#0a1128] text-xs font-bold transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Install</span>
