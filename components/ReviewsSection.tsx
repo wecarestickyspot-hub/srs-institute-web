@@ -8,7 +8,7 @@ export default function ReviewsSection() {
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
           <div className="badge-gold mb-3.5">
-            <Star className="w-3.5 h-3.5 fill-[#c59b27] text-[#c59b27]" />
+            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
             <span>Google Verified Ratings</span>
           </div>
           <h2 className="section-title mb-4">
@@ -20,9 +20,9 @@ export default function ReviewsSection() {
         </div>
 
         {/* Rating Overview Bar */}
-        <div className="max-w-4xl mx-auto mb-14 p-6 sm:p-8 rounded-3xl bg-[#faf9f6] border border-[#e2e8f0] flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="max-w-4xl mx-auto mb-14 p-6 sm:p-8 rounded-3xl bg-[#f8fafc] border border-[#e2e8f0] flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-[#c59b27] text-[#0a1128] flex flex-col items-center justify-center shadow-lg shadow-[#c59b27]/30 flex-shrink-0">
+            <div className="w-16 h-16 rounded-2xl bg-[#0f172a] text-white flex flex-col items-center justify-center shadow-lg shadow-slate-900/20 flex-shrink-0">
               <span className="text-2xl font-black leading-none">4.9</span>
               <div className="flex text-white text-[10px] mt-1">
                 {[...Array(5)].map((_, i) => (
@@ -57,13 +57,13 @@ export default function ReviewsSection() {
           {reviewsData.map((review) => (
             <div
               key={review.id}
-              className="bg-[#ffffff] rounded-2xl p-7 border border-[#e2e8f0] shadow-sm hover:border-[#c59b27]/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
+              className="bg-[#ffffff] rounded-2xl p-7 border border-[#e2e8f0] shadow-sm hover:border-[#cbd5e1] hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
             >
               <div>
                 {/* Reviewer Header */}
                 <div className="flex items-center justify-between gap-3 mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#fcf9f0] border border-[#c59b27]/30 flex items-center justify-center font-extrabold text-sm text-[#8c6a0f]">
+                    <div className="w-10 h-10 rounded-full bg-[#f1f5f9] border border-[#e2e8f0] flex items-center justify-center font-extrabold text-sm text-[#334155]">
                       {review.initial}
                     </div>
                     <div>
@@ -74,9 +74,9 @@ export default function ReviewsSection() {
                     </div>
                   </div>
 
-                  <div className="flex text-[#c59b27]">
+                  <div className="flex text-[#0f172a]">
                     {[...Array(review.rating)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-[#c59b27] text-[#c59b27]" />
+                      <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
                     ))}
                   </div>
                 </div>
@@ -89,7 +89,7 @@ export default function ReviewsSection() {
 
               {/* Course Tag */}
               <div className="pt-3 border-t border-[#f1f5f9] flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#c59b27] bg-[#fcf9f0] px-2.5 py-1 rounded-md border border-[#c59b27]/20">
+                <span className="text-[11px] font-bold text-[#0f172a] bg-[#f1f5f9] px-2.5 py-1 rounded-md border border-[#e2e8f0]">
                   {review.course}
                 </span>
                 <span className="text-[10px] text-[#94a3b8] font-medium">

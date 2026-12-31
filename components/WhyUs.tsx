@@ -44,7 +44,7 @@ const advantages = [
 
 export default function WhyUs() {
   return (
-    <section id="why-us" className="py-11 lg:py-14 bg-[#faf9f6] border-y border-[#e2e8f0]">
+    <section id="why-us" className="py-11 lg:py-14 bg-[#f8fafc] border-y border-[#e2e8f0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-14">
@@ -66,10 +66,10 @@ export default function WhyUs() {
             return (
               <div
                 key={idx}
-                className="bg-white rounded-2xl p-7 border border-[#e2e8f0] shadow-sm hover:border-[#c59b27]/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
+                className="bg-white rounded-2xl p-7 border border-[#e2e8f0] shadow-sm hover:border-[#cbd5e1] hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
-                  <div className="w-12 h-12 rounded-xl bg-[#fcf9f0] border border-[#c59b27]/30 flex items-center justify-center text-[#c59b27] mb-5 shadow-sm">
+                  <div className="w-12 h-12 rounded-xl bg-[#f1f5f9] border border-[#e2e8f0] flex items-center justify-center text-[#0f172a] mb-5 shadow-sm">
                     <Icon className="w-6 h-6" />
                   </div>
                   <h3 className="font-heading font-extrabold text-lg text-[#0a1128] mb-2.5">
@@ -85,9 +85,9 @@ export default function WhyUs() {
         </div>
 
         {/* Practical Methodology Banner */}
-        <div className="bg-[#ffffff] rounded-2xl p-8 border border-[#c59b27]/25 shadow-md flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div className="bg-[#ffffff] rounded-2xl p-8 border border-[#e2e8f0] shadow-md flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="max-w-2xl">
-            <span className="text-xs font-bold text-[#c59b27] uppercase tracking-wider block mb-1">
+            <span className="text-xs font-bold text-[#0f172a] uppercase tracking-wider block mb-1">
               Personalized Student Care
             </span>
             <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-[#0a1128] mb-3">
@@ -109,7 +109,7 @@ export default function WhyUs() {
               className="btn-secondary w-full sm:w-auto text-xs font-bold py-3.5 px-5"
             >
               <span>Learn About Our Campus</span>
-              <ArrowRight className="w-4 h-4 text-[#c59b27]" />
+              <ArrowRight className="w-4 h-4 text-[#0f172a]" />
             </Link>
           </div>
         </div>

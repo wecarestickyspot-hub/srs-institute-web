@@ -3,12 +3,12 @@ import { Home, BookOpen, ShieldCheck, Phone } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <main className="flex-grow flex items-center justify-center py-20 px-4 bg-[#faf9f6]">
-      <div className="max-w-lg w-full text-center bg-white rounded-3xl p-8 sm:p-12 border border-[#c59b27]/30 shadow-xl relative overflow-hidden">
+    <main className="flex-grow flex items-center justify-center py-20 px-4 bg-[#f8fafc]">
+      <div className="max-w-lg w-full text-center bg-white rounded-3xl p-8 sm:p-12 border border-[#e2e8f0] shadow-xl relative overflow-hidden">
         {/* Top Gold Accent Bar */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#b8860b] via-[#c59b27] to-[#dfb743]" />
+        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#334155]" />
 
-        <div className="w-20 h-20 rounded-full bg-[#fcf9f0] border-2 border-[#c59b27]/40 flex items-center justify-center mx-auto mb-6 text-[#c59b27]">
+        <div className="w-20 h-20 rounded-full bg-[#f1f5f9] border-2 border-[#cbd5e1] flex items-center justify-center mx-auto mb-6 text-[#0f172a]">
           <span className="text-3xl font-black">404</span>
         </div>
 
@@ -24,33 +24,33 @@ export default function NotFound() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
           <Link
             href="/"
-            className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#faf9f6] border border-[#e2e8f0] text-xs font-bold text-[#0a1128] hover:border-[#c59b27] hover:bg-[#fcf9f0] transition-colors"
+            className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] text-xs font-bold text-[#0a1128] hover:border-[#0f172a] hover:bg-[#f1f5f9] transition-colors"
           >
-            <Home className="w-4 h-4 text-[#c59b27]" />
+            <Home className="w-4 h-4 text-[#0f172a]" />
             <span>Institute Home</span>
           </Link>
 
           <Link
             href="/courses"
-            className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#faf9f6] border border-[#e2e8f0] text-xs font-bold text-[#0a1128] hover:border-[#c59b27] hover:bg-[#fcf9f0] transition-colors"
+            className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] text-xs font-bold text-[#0a1128] hover:border-[#0f172a] hover:bg-[#f1f5f9] transition-colors"
           >
-            <BookOpen className="w-4 h-4 text-[#c59b27]" />
+            <BookOpen className="w-4 h-4 text-[#0f172a]" />
             <span>View All Courses</span>
           </Link>
 
           <Link
             href="/verify"
-            className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#faf9f6] border border-[#e2e8f0] text-xs font-bold text-[#0a1128] hover:border-[#c59b27] hover:bg-[#fcf9f0] transition-colors"
+            className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] text-xs font-bold text-[#0a1128] hover:border-[#0f172a] hover:bg-[#f1f5f9] transition-colors"
           >
-            <ShieldCheck className="w-4 h-4 text-[#c59b27]" />
+            <ShieldCheck className="w-4 h-4 text-[#0f172a]" />
             <span>Verify Certificate</span>
           </Link>
 
           <Link
             href="/admission"
-            className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#faf9f6] border border-[#e2e8f0] text-xs font-bold text-[#0a1128] hover:border-[#c59b27] hover:bg-[#fcf9f0] transition-colors"
+            className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] text-xs font-bold text-[#0a1128] hover:border-[#0f172a] hover:bg-[#f1f5f9] transition-colors"
           >
-            <span className="text-[#c59b27] font-bold">★</span>
+            <span className="text-[#0f172a] font-bold">★</span>
             <span>Apply for Admission</span>
           </Link>
         </div>
@@ -59,7 +59,7 @@ export default function NotFound() {
           <span>Need direct help?</span>
           <a
             href="tel:+919057683380"
-            className="font-bold text-[#c59b27] hover:underline flex items-center gap-1"
+            className="font-bold text-[#0f172a] hover:underline flex items-center gap-1"
           >
             <Phone className="w-3.5 h-3.5" />
             <span>Call +91 9057683380</span>

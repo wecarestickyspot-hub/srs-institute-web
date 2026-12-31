@@ -15,12 +15,12 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <main className="flex-grow bg-[#faf9f6]">
+    <main className="flex-grow bg-[#f8fafc]">
       {/* Page Header */}
       <section className="bg-gradient-to-b from-[#ffffff] to-[#faf9f6] py-12 border-b border-[#e2e8f0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#64748b] mb-4">
-            <Link href="/" className="hover:text-[#c59b27] transition-colors">
+            <Link href="/" className="hover:text-[#0f172a] transition-colors">
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8]" />
@@ -29,7 +29,7 @@ export default function ContactPage() {
 
           <div className="max-w-3xl">
             <div className="badge-gold mb-3.5">
-              <MapPin className="w-3.5 h-3.5 text-[#c59b27]" />
+              <MapPin className="w-3.5 h-3.5 text-[#0f172a]" />
               <span>Sakpura Mohlla, Sikar</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#0a1128] tracking-tight mb-4">
@@ -58,8 +58,8 @@ export default function ContactPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0]">
-              <div className="w-10 h-10 rounded-xl bg-[#c59b27]/15 text-[#c59b27] flex items-center justify-center mb-3">
+            <div className="p-6 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0]">
+              <div className="w-10 h-10 rounded-xl bg-[#f1f5f9] text-[#0f172a] flex items-center justify-center mb-3">
                 <Navigation className="w-5 h-5" />
               </div>
               <h3 className="font-heading font-extrabold text-sm text-[#0a1128] mb-1">
@@ -70,8 +70,8 @@ export default function ContactPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0]">
-              <div className="w-10 h-10 rounded-xl bg-[#c59b27]/15 text-[#c59b27] flex items-center justify-center mb-3">
+            <div className="p-6 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0]">
+              <div className="w-10 h-10 rounded-xl bg-[#f1f5f9] text-[#0f172a] flex items-center justify-center mb-3">
                 <Navigation className="w-5 h-5" />
               </div>
               <h3 className="font-heading font-extrabold text-sm text-[#0a1128] mb-1">
@@ -82,8 +82,8 @@ export default function ContactPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0]">
-              <div className="w-10 h-10 rounded-xl bg-[#c59b27]/15 text-[#c59b27] flex items-center justify-center mb-3">
+            <div className="p-6 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0]">
+              <div className="w-10 h-10 rounded-xl bg-[#f1f5f9] text-[#0f172a] flex items-center justify-center mb-3">
                 <Compass className="w-5 h-5" />
               </div>
               <h3 className="font-heading font-extrabold text-sm text-[#0a1128] mb-1">

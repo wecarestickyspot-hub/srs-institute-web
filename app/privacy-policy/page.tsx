@@ -13,12 +13,12 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="flex-grow bg-[#faf9f6]">
+    <main className="flex-grow bg-[#f8fafc]">
       {/* Page Header */}
       <section className="bg-gradient-to-b from-[#ffffff] to-[#faf9f6] py-12 border-b border-[#e2e8f0]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#64748b] mb-4">
-            <Link href="/" className="hover:text-[#c59b27] transition-colors">
+            <Link href="/" className="hover:text-[#0f172a] transition-colors">
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8]" />
@@ -40,7 +40,7 @@ export default function PrivacyPolicyPage() {
           <div className="prose prose-slate max-w-none text-xs sm:text-sm text-[#475569] leading-relaxed space-y-8">
             <div>
               <h2 className="text-lg font-extrabold text-[#0a1128] mb-3 flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-[#c59b27]" />
+                <ShieldCheck className="w-5 h-5 text-[#0f172a]" />
                 <span>1. Commitment to Student Privacy</span>
               </h2>
               <p>
@@ -50,7 +50,7 @@ export default function PrivacyPolicyPage() {
 
             <div>
               <h2 className="text-lg font-extrabold text-[#0a1128] mb-3 flex items-center gap-2">
-                <FileText className="w-5 h-5 text-[#c59b27]" />
+                <FileText className="w-5 h-5 text-[#0f172a]" />
                 <span>2. Information We Collect</span>
               </h2>
               <p>We collect information only when voluntarily provided by users in the following instances:</p>
@@ -69,7 +69,7 @@ export default function PrivacyPolicyPage() {
 
             <div>
               <h2 className="text-lg font-extrabold text-[#0a1128] mb-3 flex items-center gap-2">
-                <Eye className="w-5 h-5 text-[#c59b27]" />
+                <Eye className="w-5 h-5 text-[#0f172a]" />
                 <span>3. How We Use Your Information</span>
               </h2>
               <p>Information gathered by SRS Computer Institute is used exclusively for legitimate educational purposes, including:</p>
@@ -83,7 +83,7 @@ export default function PrivacyPolicyPage() {
 
             <div>
               <h2 className="text-lg font-extrabold text-[#0a1128] mb-3 flex items-center gap-2">
-                <Lock className="w-5 h-5 text-[#c59b27]" />
+                <Lock className="w-5 h-5 text-[#0f172a]" />
                 <span>4. Protection & Non-Disclosure of Data</span>
               </h2>
               <p>
@@ -107,7 +107,7 @@ export default function PrivacyPolicyPage() {
               <p>
                 If you have questions regarding our privacy practices or wish to update your records, please contact our administrative desk:
               </p>
-              <div className="p-4 rounded-xl bg-[#faf9f6] border border-[#e2e8f0] mt-3 space-y-1 text-xs">
+              <div className="p-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] mt-3 space-y-1 text-xs">
                 <div><strong>SRS Computer Institute</strong></div>
                 <div>Near Getwell Hospital, Sakpura Mohlla, Sikar, Rajasthan 332001</div>
                 <div>Phone: +91 9057683380</div>

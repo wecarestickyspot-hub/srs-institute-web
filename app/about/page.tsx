@@ -24,12 +24,12 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <main className="flex-grow bg-[#faf9f6]">
+    <main className="flex-grow bg-[#f8fafc]">
       {/* Page Header & Breadcrumbs */}
       <section className="bg-gradient-to-b from-[#ffffff] to-[#faf9f6] py-12 border-b border-[#e2e8f0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#64748b] mb-4">
-            <Link href="/" className="hover:text-[#c59b27] transition-colors">
+            <Link href="/" className="hover:text-[#0f172a] transition-colors">
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8]" />
@@ -56,7 +56,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Column: Mission Description */}
             <div className="lg:col-span-7">
-              <span className="text-xs font-bold text-[#c59b27] uppercase tracking-widest block mb-2">
+              <span className="text-xs font-bold text-[#0f172a] uppercase tracking-widest block mb-2">
                 Our Educational Vision
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a1128] mb-6">
@@ -76,9 +76,9 @@ export default function AboutPage() {
 
               {/* Pillars Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
-                <div className="p-4 rounded-xl bg-[#faf9f6] border border-[#e2e8f0]">
+                <div className="p-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0]">
                   <div className="flex items-center gap-2 font-bold text-xs text-[#0a1128] mb-1">
-                    <Target className="w-4 h-4 text-[#c59b27]" />
+                    <Target className="w-4 h-4 text-[#0f172a]" />
                     <span>Our Mission</span>
                   </div>
                   <p className="text-xs text-[#64748b]">
@@ -86,9 +86,9 @@ export default function AboutPage() {
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#faf9f6] border border-[#e2e8f0]">
+                <div className="p-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0]">
                   <div className="flex items-center gap-2 font-bold text-xs text-[#0a1128] mb-1">
-                    <Sparkles className="w-4 h-4 text-[#c59b27]" />
+                    <Sparkles className="w-4 h-4 text-[#0f172a]" />
                     <span>Our Quality Standard</span>
                   </div>
                   <p className="text-xs text-[#64748b]">
@@ -100,9 +100,9 @@ export default function AboutPage() {
 
             {/* Right Column: Key Stats & Campus Card */}
             <div className="lg:col-span-5">
-              <div className="bg-[#faf9f6] rounded-3xl p-8 border border-[#c59b27]/30 shadow-lg relative overflow-hidden">
+              <div className="bg-[#f8fafc] rounded-3xl p-8 border border-[#e2e8f0] shadow-lg relative overflow-hidden">
                 <div className="flex items-center gap-4 mb-6">
-                  <div className="relative w-16 h-16 rounded-2xl overflow-hidden border-2 border-[#c59b27] shadow-sm flex-shrink-0">
+                  <div className="relative w-16 h-16 rounded-2xl overflow-hidden border-2 border-[#0f172a] shadow-sm flex-shrink-0">
                     <Image
                       src="/logo.jpg"
                       alt="SRS Computer Institute Sikar"
@@ -115,7 +115,7 @@ export default function AboutPage() {
                     <h3 className="font-heading font-extrabold text-lg text-[#0a1128]">
                       SRS Computer Institute
                     </h3>
-                    <p className="text-xs text-[#8c6a0f] font-semibold">
+                    <p className="text-xs text-[#334155] font-semibold">
                       Sikar, Rajasthan · Est. 2024
                     </p>
                   </div>
@@ -136,7 +136,7 @@ export default function AboutPage() {
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-[#64748b]">Total Students Mentored:</span>
-                    <span className="font-bold text-[#c59b27]">1,000+ Enrolled & Certified</span>
+                    <span className="font-bold text-[#0f172a]">1,000+ Enrolled & Certified</span>
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-[#64748b]">Google Rating:</span>
@@ -163,7 +163,7 @@ export default function AboutPage() {
       </section>
 
       {/* Campus Infrastructure Highlights */}
-      <section className="py-16 bg-[#faf9f6] border-b border-[#e2e8f0]">
+      <section className="py-16 bg-[#f8fafc] border-b border-[#e2e8f0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="section-title mb-3">
@@ -176,7 +176,7 @@ export default function AboutPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="p-6 rounded-2xl bg-white border border-[#e2e8f0] shadow-sm">
-              <div className="w-10 h-10 rounded-xl bg-[#c59b27]/15 text-[#c59b27] flex items-center justify-center mb-4">
+              <div className="w-10 h-10 rounded-xl bg-[#f1f5f9] text-[#0f172a] flex items-center justify-center mb-4">
                 <Monitor className="w-5 h-5" />
               </div>
               <h3 className="font-heading font-extrabold text-sm text-[#0a1128] mb-1">
@@ -188,7 +188,7 @@ export default function AboutPage() {
             </div>
 
             <div className="p-6 rounded-2xl bg-white border border-[#e2e8f0] shadow-sm">
-              <div className="w-10 h-10 rounded-xl bg-[#c59b27]/15 text-[#c59b27] flex items-center justify-center mb-4">
+              <div className="w-10 h-10 rounded-xl bg-[#f1f5f9] text-[#0f172a] flex items-center justify-center mb-4">
                 <Sparkles className="w-5 h-5" />
               </div>
               <h3 className="font-heading font-extrabold text-sm text-[#0a1128] mb-1">
@@ -200,7 +200,7 @@ export default function AboutPage() {
             </div>
 
             <div className="p-6 rounded-2xl bg-white border border-[#e2e8f0] shadow-sm">
-              <div className="w-10 h-10 rounded-xl bg-[#c59b27]/15 text-[#c59b27] flex items-center justify-center mb-4">
+              <div className="w-10 h-10 rounded-xl bg-[#f1f5f9] text-[#0f172a] flex items-center justify-center mb-4">
                 <Users className="w-5 h-5" />
               </div>
               <h3 className="font-heading font-extrabold text-sm text-[#0a1128] mb-1">
@@ -212,7 +212,7 @@ export default function AboutPage() {
             </div>
 
             <div className="p-6 rounded-2xl bg-white border border-[#e2e8f0] shadow-sm">
-              <div className="w-10 h-10 rounded-xl bg-[#c59b27]/15 text-[#c59b27] flex items-center justify-center mb-4">
+              <div className="w-10 h-10 rounded-xl bg-[#f1f5f9] text-[#0f172a] flex items-center justify-center mb-4">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <h3 className="font-heading font-extrabold text-sm text-[#0a1128] mb-1">
@@ -233,7 +233,7 @@ export default function AboutPage() {
       <section className="py-14 bg-white border-t border-[#e2e8f0]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="badge-gold mb-3.5">
-            <MapPin className="w-3.5 h-3.5 text-[#c59b27]" />
+            <MapPin className="w-3.5 h-3.5 text-[#0f172a]" />
             <span>Near Getwell Hospital, Sikar</span>
           </div>
           <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#0a1128] mb-3">
@@ -253,7 +253,7 @@ export default function AboutPage() {
               href="tel:+919057683380"
               className="btn-secondary text-xs font-bold py-3 px-5"
             >
-              <Phone className="w-3.5 h-3.5 text-[#c59b27]" />
+              <Phone className="w-3.5 h-3.5 text-[#0f172a]" />
               <span>Call Helpline: +91 9057683380</span>
             </a>
           </div>

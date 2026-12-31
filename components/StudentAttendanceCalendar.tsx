@@ -230,20 +230,20 @@ export default function StudentAttendanceCalendar({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="font-heading font-extrabold text-xl text-[#0a1128] flex items-center gap-2">
-            <CalendarCheck className="w-5 h-5 text-[#c59b27]" />
+            <CalendarCheck className="w-5 h-5 text-[#0f172a]" />
             <span>Monthly Attendance Tracker</span>
           </h2>
           <p className="text-xs text-[#64748b] mt-0.5">
             Sundays, Institute Holidays &amp; Class-Off dates are excluded automatically
             {effectiveStart > admissionDate && (
-              <span className="block text-[11px] font-semibold text-[#8c6a0f] mt-0.5">
+              <span className="block text-[11px] font-semibold text-[#334155] mt-0.5">
                 Joined: {admissionDate} · App attendance tracked from {effectiveStart} (earlier dates not marked absent)
               </span>
             )}
           </p>
         </div>
 
-        <div className="inline-flex items-center justify-between sm:justify-center gap-2 bg-[#faf9f6] border border-[#cbd5e1] rounded-2xl px-2 py-1.5">
+        <div className="inline-flex items-center justify-between sm:justify-center gap-2 bg-[#f8fafc] border border-[#cbd5e1] rounded-2xl px-2 py-1.5">
           <button
             type="button"
             disabled={!canGoPrev}
@@ -270,7 +270,7 @@ export default function StudentAttendanceCalendar({
 
       {/* 5 Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div className="p-4 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] text-center">
+        <div className="p-4 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] text-center">
           <span className="text-2xl font-black text-[#0a1128]">
             {calendar.elapsedWorkingDays}
             <span className="text-xs font-bold text-[#64748b]">
@@ -309,12 +309,12 @@ export default function StudentAttendanceCalendar({
           </span>
         </div>
 
-        <div className="col-span-2 sm:col-span-1 p-4 rounded-2xl bg-[#fcf9f0] border border-[#c59b27]/40 text-center">
-          <span className="text-2xl font-black text-[#8c6a0f]">{calendar.percent}%</span>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#8c6a0f] mt-1">
+        <div className="col-span-2 sm:col-span-1 p-4 rounded-2xl bg-[#f1f5f9] border border-[#cbd5e1] text-center">
+          <span className="text-2xl font-black text-[#334155]">{calendar.percent}%</span>
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#334155] mt-1">
             Monthly Rate
           </span>
-          <div className="w-full h-1.5 rounded-full bg-white mt-2 overflow-hidden border border-[#c59b27]/20">
+          <div className="w-full h-1.5 rounded-full bg-white mt-2 overflow-hidden border border-[#e2e8f0]">
             <div
               className={`h-full rounded-full transition-all ${
                 calendar.percent >= 75
@@ -463,7 +463,7 @@ export default function StudentAttendanceCalendar({
               badgeText = "SUN";
               titleText = `${d.dateStr}: Sunday (Coaching Off)`;
             } else if (d.status === "TODAY_PENDING") {
-              classes = "bg-[#fcf9f0] border-[#c59b27]/60 text-[#8c6a0f]";
+              classes = "bg-[#f1f5f9] border-[#0f172a]/60 text-[#334155]";
               badgeText = "WAIT";
               titleText = `${d.dateStr}: Pending today — check in from Home tab`;
             } else if (d.status === "BEFORE_ADMISSION") {
@@ -503,7 +503,7 @@ export default function StudentAttendanceCalendar({
         ) : (
           <div className="overflow-x-auto max-h-96 overflow-y-auto rounded-2xl border border-[#e2e8f0]">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#faf9f6] sticky top-0 z-10">
+              <thead className="bg-[#f8fafc] sticky top-0 z-10">
                 <tr className="border-b border-[#e2e8f0] text-[#64748b] font-bold uppercase tracking-wider">
                   <th className="py-3 px-3">Date (IST)</th>
                   <th className="py-3 px-3">Status</th>
@@ -524,7 +524,7 @@ export default function StudentAttendanceCalendar({
                         ? "bg-slate-50/70"
                         : d.status === "ABSENT_EXPLICIT" || d.status === "ABSENT_MISSED"
                         ? "bg-red-50/40"
-                        : "hover:bg-[#faf9f6]"
+                        : "hover:bg-[#f8fafc]"
                     }
                   >
                     <td className="py-2.5 px-3 font-bold text-[#0a1128] whitespace-nowrap">
@@ -552,7 +552,7 @@ export default function StudentAttendanceCalendar({
                           SUNDAY OFF
                         </span>
                       ) : (
-                        <span className="px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase bg-[#fcf9f0] text-[#8c6a0f] border border-[#c59b27]/30">
+                        <span className="px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase bg-[#f1f5f9] text-[#334155] border border-[#e2e8f0]">
                           PENDING TODAY
                         </span>
                       )}

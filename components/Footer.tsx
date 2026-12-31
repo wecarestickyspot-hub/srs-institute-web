@@ -20,7 +20,7 @@ export default function Footer() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-left">
             <div className="flex items-center gap-3">
-              <Award className="w-5 h-5 text-[#dfb743] flex-shrink-0" />
+              <Award className="w-5 h-5 text-[#e2e8f0] flex-shrink-0" />
               <div className="min-w-0">
                 <p className="font-bold text-white text-xs sm:text-sm truncate">
                   Govt. Registered
@@ -32,7 +32,7 @@ export default function Footer() {
             </div>
 
             <div className="flex items-center gap-3">
-              <ShieldCheck className="w-5 h-5 text-[#dfb743] flex-shrink-0" />
+              <ShieldCheck className="w-5 h-5 text-[#e2e8f0] flex-shrink-0" />
               <div className="min-w-0">
                 <p className="font-bold text-white text-xs sm:text-sm truncate">
                   Online Verification
@@ -44,7 +44,7 @@ export default function Footer() {
             </div>
 
             <div className="flex items-center gap-3">
-              <Clock className="w-5 h-5 text-[#dfb743] flex-shrink-0" />
+              <Clock className="w-5 h-5 text-[#e2e8f0] flex-shrink-0" />
               <div className="min-w-0">
                 <p className="font-bold text-white text-xs sm:text-sm truncate">
                   100% Practical Lab
@@ -56,7 +56,7 @@ export default function Footer() {
             </div>
 
             <div className="flex items-center gap-3">
-              <MapPin className="w-5 h-5 text-[#dfb743] flex-shrink-0" />
+              <MapPin className="w-5 h-5 text-[#e2e8f0] flex-shrink-0" />
               <div className="min-w-0">
                 <p className="font-bold text-white text-xs sm:text-sm truncate">
                   Sakpura Mohlla, Sikar
@@ -76,7 +76,7 @@ export default function Footer() {
           {/* Brand + Unified App Card */}
           <div className="lg:col-span-4 space-y-4">
             <Link href="/" className="flex items-center gap-3 group">
-              <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-[#c59b27] flex-shrink-0">
+              <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-white/30 flex-shrink-0">
                 <Image
                   src="/logo.jpg"
                   alt="SRS Computer Institute Sikar"
@@ -86,10 +86,10 @@ export default function Footer() {
                 />
               </div>
               <div>
-                <span className="font-heading font-extrabold text-lg text-white tracking-tight group-hover:text-[#dfb743] transition-colors block leading-tight">
+                <span className="font-heading font-extrabold text-lg text-white tracking-tight group-hover:text-white transition-colors block leading-tight">
                   SRS Computer Institute
                 </span>
-                <span className="text-[11px] font-semibold text-[#c59b27] uppercase tracking-wider">
+                <span className="text-[11px] font-semibold text-[#e2e8f0] uppercase tracking-wider">
                   Sakpura Mohlla, Sikar (Raj.)
                 </span>
               </div>
@@ -101,17 +101,17 @@ export default function Footer() {
 
             <Link
               href="/student/login"
-              className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-[#c59b27]/40 text-xs font-bold text-white transition"
+              className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/25 text-xs font-bold text-white transition"
             >
-              <Smartphone className="w-4 h-4 text-[#dfb743]" />
+              <Smartphone className="w-4 h-4 text-[#e2e8f0]" />
               <span>Student & Teacher App Login</span>
-              <ChevronRight className="w-3.5 h-3.5 text-[#dfb743]" />
+              <ChevronRight className="w-3.5 h-3.5 text-[#e2e8f0]" />
             </Link>
           </div>
 
           {/* Popular Courses */}
           <div className="lg:col-span-3">
-            <h4 className="text-xs font-bold text-[#c59b27] uppercase tracking-widest mb-3.5">
+            <h4 className="text-xs font-bold text-[#e2e8f0] uppercase tracking-widest mb-3.5">
               Popular Courses
             </h4>
             <ul className="flex flex-col gap-2 text-xs sm:text-sm">
@@ -126,9 +126,9 @@ export default function Footer() {
                 <li key={c.slug}>
                   <Link
                     href={`/courses/${c.slug}`}
-                    className="text-[#94a3b8] hover:text-[#dfb743] transition-colors flex items-center gap-1.5"
+                    className="text-[#94a3b8] hover:text-white transition-colors flex items-center gap-1.5"
                   >
-                    <ChevronRight className="w-3.5 h-3.5 text-[#c59b27]/80 flex-shrink-0" />
+                    <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8] flex-shrink-0" />
                     <span>{c.name}</span>
                   </Link>
                 </li>
@@ -138,7 +138,7 @@ export default function Footer() {
 
           {/* Explore */}
           <div className="lg:col-span-2">
-            <h4 className="text-xs font-bold text-[#c59b27] uppercase tracking-widest mb-3.5">
+            <h4 className="text-xs font-bold text-[#e2e8f0] uppercase tracking-widest mb-3.5">
               Explore
             </h4>
             <ul className="flex flex-col gap-2 text-xs sm:text-sm">
@@ -166,36 +166,36 @@ export default function Footer() {
 
           {/* Contact */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold text-[#c59b27] uppercase tracking-widest mb-3.5">
+            <h4 className="text-xs font-bold text-[#e2e8f0] uppercase tracking-widest mb-3.5">
               Visit Campus
             </h4>
             <ul className="flex flex-col gap-3 text-xs text-[#cbd5e1]">
               <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#c59b27] flex-shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-[#e2e8f0] flex-shrink-0 mt-0.5" />
                 <span>
                   Near Getwell Hospital, Sakpura Mohlla, Sikar, Rajasthan
                 </span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#c59b27] flex-shrink-0" />
+                <Phone className="w-4 h-4 text-[#e2e8f0] flex-shrink-0" />
                 <a
                   href="tel:+919057683380"
-                  className="hover:text-[#dfb743] transition-colors font-semibold"
+                  className="hover:text-white transition-colors font-semibold"
                 >
                   +91 9057683380
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#c59b27] flex-shrink-0" />
+                <Mail className="w-4 h-4 text-[#e2e8f0] flex-shrink-0" />
                 <a
                   href="mailto:info@srscomputerinstitute.in"
-                  className="hover:text-[#dfb743] transition-colors truncate"
+                  className="hover:text-white transition-colors truncate"
                 >
                   info@srscomputerinstitute.in
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-[#c59b27] flex-shrink-0" />
+                <Clock className="w-4 h-4 text-[#e2e8f0] flex-shrink-0" />
                 <span>Mon–Sat · 8:00 AM – 7:00 PM</span>
               </li>
             </ul>
@@ -204,7 +204,7 @@ export default function Footer() {
               href="https://www.google.com/maps/search/?api=1&query=SRS+Computer+Center+Sakpura+Mohlla+Sikar+Rajasthan"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#c59b27] hover:bg-[#b0881f] text-[#0a1128] text-xs font-bold transition mt-1"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-[#e2e8f0] text-[#0f172a] text-xs font-bold transition mt-1"
             >
               <span>Get Directions</span>
               <ExternalLink className="w-3.5 h-3.5" />

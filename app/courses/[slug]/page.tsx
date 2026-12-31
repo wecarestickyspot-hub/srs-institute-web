@@ -95,7 +95,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
   };
 
   return (
-    <main className="flex-grow bg-[#faf9f6]">
+    <main className="flex-grow bg-[#f8fafc]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd) }}
@@ -106,11 +106,11 @@ export default async function CourseDetailPage({ params }: PageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumbs */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#64748b] mb-6">
-            <Link href="/" className="hover:text-[#c59b27] transition-colors">
+            <Link href="/" className="hover:text-[#0f172a] transition-colors">
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8]" />
-            <Link href="/courses" className="hover:text-[#c59b27] transition-colors">
+            <Link href="/courses" className="hover:text-[#0f172a] transition-colors">
               Courses
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8]" />
@@ -145,15 +145,15 @@ export default async function CourseDetailPage({ params }: PageProps) {
               {/* Key Meta Badges */}
               <div className="flex flex-wrap items-center gap-6 pt-4 border-t border-[#e2e8f0] text-xs font-semibold text-[#0f172a]">
                 <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#c59b27]" />
+                  <Clock className="w-4 h-4 text-[#0f172a]" />
                   <span>Duration: <strong>{course.duration}</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-[#c59b27]" />
+                  <BookOpen className="w-4 h-4 text-[#0f172a]" />
                   <span>Level: <strong>{course.level}</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Award className="w-4 h-4 text-[#c59b27]" />
+                  <Award className="w-4 h-4 text-[#0f172a]" />
                   <span>Verifiable Certificate Included</span>
                 </div>
               </div>
@@ -161,7 +161,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
 
             {/* Quick Action Card */}
             <div className="lg:col-span-4">
-              <div className="bg-white rounded-2xl p-6 border border-[#c59b27]/30 shadow-lg flex flex-col gap-4">
+              <div className="bg-white rounded-2xl p-6 border border-[#e2e8f0] shadow-lg flex flex-col gap-4">
                 <h3 className="font-heading font-extrabold text-base text-[#0a1128]">
                   Enroll in This Course
                 </h3>
@@ -191,7 +191,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
                   href="tel:+919057683380"
                   className="btn-secondary w-full py-3 text-center justify-center font-bold text-xs"
                 >
-                  <Phone className="w-3.5 h-3.5 text-[#c59b27]" />
+                  <Phone className="w-3.5 h-3.5 text-[#0f172a]" />
                   <span>Call +91 9057683380</span>
                 </a>
               </div>
@@ -209,16 +209,16 @@ export default async function CourseDetailPage({ params }: PageProps) {
               {/* Course Highlights */}
               <div>
                 <h2 className="font-heading font-extrabold text-xl text-[#0a1128] mb-5 flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5 text-[#c59b27]" />
+                  <CheckCircle2 className="w-5 h-5 text-[#0f172a]" />
                   <span>Key Course Highlights</span>
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {course.highlights.map((h, i) => (
                     <div
                       key={i}
-                      className="p-4 rounded-xl bg-[#faf9f6] border border-[#e2e8f0] flex items-center gap-3"
+                      className="p-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] flex items-center gap-3"
                     >
-                      <span className="w-2 h-2 rounded-full bg-[#c59b27] flex-shrink-0"></span>
+                      <span className="w-2 h-2 rounded-full bg-[#0f172a] flex-shrink-0"></span>
                       <span className="text-xs font-semibold text-[#1e293b]">{h}</span>
                     </div>
                   ))}
@@ -228,14 +228,14 @@ export default async function CourseDetailPage({ params }: PageProps) {
               {/* Tools & Software Learned */}
               <div>
                 <h2 className="font-heading font-extrabold text-xl text-[#0a1128] mb-4 flex items-center gap-2">
-                  <Wrench className="w-5 h-5 text-[#c59b27]" />
+                  <Wrench className="w-5 h-5 text-[#0f172a]" />
                   <span>Software & Tools Mastered</span>
                 </h2>
                 <div className="flex flex-wrap gap-2.5">
                   {course.tools.map((tool, idx) => (
                     <span
                       key={idx}
-                      className="px-3.5 py-1.5 rounded-xl bg-[#fcf9f0] border border-[#c59b27]/30 text-xs font-bold text-[#8c6a0f]"
+                      className="px-3.5 py-1.5 rounded-xl bg-[#f1f5f9] border border-[#e2e8f0] text-xs font-bold text-[#334155]"
                     >
                       {tool}
                     </span>
@@ -246,7 +246,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
               {/* Detailed Curriculum Syllabus */}
               <div>
                 <h2 className="font-heading font-extrabold text-xl text-[#0a1128] mb-5 flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-[#c59b27]" />
+                  <BookOpen className="w-5 h-5 text-[#0f172a]" />
                   <span>
                     {course.slug === "ai-powered-development-automation"
                       ? "Course Overview & Key Modules"
@@ -257,7 +257,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
                   {course.curriculum.map((mod, idx) => (
                     <div
                       key={idx}
-                      className="rounded-2xl border border-[#e2e8f0] bg-[#faf9f6] p-5 sm:p-6"
+                      className="rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] p-5 sm:p-6"
                     >
                       <h3 className="font-heading font-extrabold text-sm sm:text-base text-[#0a1128] mb-3">
                         {mod.module}
@@ -265,7 +265,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
                       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#475569]">
                         {mod.topics.map((t, tidx) => (
                           <li key={tidx} className="flex items-center gap-2">
-                            <span className="text-[#c59b27] font-bold">›</span>
+                            <span className="text-[#0f172a] font-bold">›</span>
                             <span>{t}</span>
                           </li>
                         ))}
@@ -279,7 +279,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-6 border-t border-[#f1f5f9]">
                 <div>
                   <h3 className="font-heading font-extrabold text-base text-[#0a1128] mb-3 flex items-center gap-2">
-                    <Users className="w-4 h-4 text-[#c59b27]" />
+                    <Users className="w-4 h-4 text-[#0f172a]" />
                     <span>Who Should Enroll</span>
                   </h3>
                   <ul className="space-y-2 text-xs text-[#475569]">
@@ -294,7 +294,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
 
                 <div>
                   <h3 className="font-heading font-extrabold text-base text-[#0a1128] mb-3 flex items-center gap-2">
-                    <Briefcase className="w-4 h-4 text-[#c59b27]" />
+                    <Briefcase className="w-4 h-4 text-[#0f172a]" />
                     <span>Career & Job Opportunities</span>
                   </h3>
                   <div className="flex flex-wrap gap-2">
@@ -315,7 +315,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
             <div className="lg:col-span-4 space-y-6">
               {/* Certificate Verification Reminder */}
               <div className="p-6 rounded-2xl bg-[#0a1128] text-white">
-                <div className="w-10 h-10 rounded-xl bg-[#c59b27]/20 border border-[#c59b27]/40 flex items-center justify-center text-[#dfb743] mb-4">
+                <div className="w-10 h-10 rounded-xl bg-white/15 border border-[#cbd5e1] flex items-center justify-center text-[#e2e8f0] mb-4">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <h4 className="font-heading font-extrabold text-base text-white mb-1.5">
@@ -326,14 +326,14 @@ export default async function CourseDetailPage({ params }: PageProps) {
                 </p>
                 <Link
                   href="/verify"
-                  className="text-xs font-bold text-[#dfb743] hover:underline flex items-center gap-1"
+                  className="text-xs font-bold text-[#e2e8f0] hover:underline flex items-center gap-1"
                 >
                   <span>Test Certificate Verification →</span>
                 </Link>
               </div>
 
               {/* Lab Facilities Note */}
-              <div className="p-6 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0]">
+              <div className="p-6 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0]">
                 <h4 className="font-heading font-extrabold text-sm text-[#0a1128] mb-2">
                   Practical Lab Guarantee
                 </h4>
@@ -367,14 +367,14 @@ export default async function CourseDetailPage({ params }: PageProps) {
                     <Link
                       key={rc.slug}
                       href={`/courses/${rc.slug}`}
-                      className="block p-3 rounded-xl bg-[#faf9f6] hover:bg-[#fcf9f0] border border-[#f1f5f9] transition-colors"
+                      className="block p-3 rounded-xl bg-[#f8fafc] hover:bg-[#f1f5f9] border border-[#f1f5f9] transition-colors"
                     >
-                      <div className="font-bold text-xs text-[#0a1128] hover:text-[#c59b27]">
+                      <div className="font-bold text-xs text-[#0a1128] hover:text-[#0f172a]">
                         {rc.name}
                       </div>
                       <div className="text-[11px] text-[#64748b] mt-0.5 flex items-center justify-between">
                         <span>{rc.duration}</span>
-                        <span className="font-semibold text-[#8c6a0f]">{rc.badge}</span>
+                        <span className="font-semibold text-[#334155]">{rc.badge}</span>
                       </div>
                     </Link>
                   ))}

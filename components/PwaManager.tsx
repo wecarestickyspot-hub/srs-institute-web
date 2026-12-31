@@ -79,9 +79,9 @@ export function PwaInstallPrompt() {
   };
 
   return (
-    <div className="rounded-2xl bg-[#0a1128] text-white p-4 border border-[#c59b27]/40 shadow-lg flex items-center justify-between gap-3 print:hidden">
+    <div className="rounded-2xl bg-[#0a1128] text-white p-4 border border-[#cbd5e1] shadow-lg flex items-center justify-between gap-3 print:hidden">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-[#c59b27]/20 border border-[#c59b27]/40 flex items-center justify-center text-[#dfb743] flex-shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-white/15 border border-[#cbd5e1] flex items-center justify-center text-[#e2e8f0] flex-shrink-0">
           <Smartphone className="w-5 h-5" />
         </div>
         <div>
@@ -92,8 +92,8 @@ export function PwaInstallPrompt() {
             </p>
           ) : (
             <p className="text-[11px] text-[#cbd5e1] mt-0.5">
-              On iPhone: tap <span className="font-bold text-[#dfb743]">Share</span> →{" "}
-              <span className="font-bold text-[#dfb743]">Add to Home Screen</span>.
+              On iPhone: tap <span className="font-bold text-[#e2e8f0]">Share</span> →{" "}
+              <span className="font-bold text-[#e2e8f0]">Add to Home Screen</span>.
             </p>
           )}
         </div>
@@ -104,7 +104,7 @@ export function PwaInstallPrompt() {
           <button
             type="button"
             onClick={handleInstallClick}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#c59b27] hover:bg-[#dfb743] text-[#0a1128] text-xs font-bold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] text-white text-xs font-bold transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Install</span>

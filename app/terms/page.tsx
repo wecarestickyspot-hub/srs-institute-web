@@ -13,12 +13,12 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="flex-grow bg-[#faf9f6]">
+    <main className="flex-grow bg-[#f8fafc]">
       {/* Page Header */}
       <section className="bg-gradient-to-b from-[#ffffff] to-[#faf9f6] py-12 border-b border-[#e2e8f0]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#64748b] mb-4">
-            <Link href="/" className="hover:text-[#c59b27] transition-colors">
+            <Link href="/" className="hover:text-[#0f172a] transition-colors">
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8]" />
@@ -98,7 +98,7 @@ export default function TermsPage() {
               <p>
                 For any queries regarding admissions, batch adjustments, or certification guidelines, please contact:
               </p>
-              <div className="p-4 rounded-xl bg-[#faf9f6] border border-[#e2e8f0] mt-3 space-y-1 text-xs">
+              <div className="p-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] mt-3 space-y-1 text-xs">
                 <div><strong>SRS Computer Institute</strong></div>
                 <div>Near Getwell Hospital, Sakpura Mohlla, Sikar, Rajasthan 332001</div>
                 <div>Helpline: +91 9057683380</div>

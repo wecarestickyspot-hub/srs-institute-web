@@ -14,7 +14,7 @@ export default function WhatsAppFloat() {
     <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-2.5">
       {/* Tooltip prompt bubble */}
       {showTooltip && (
-        <div className="hidden sm:flex items-center gap-2 bg-white text-[#0f172a] text-xs font-semibold py-2 px-3.5 rounded-2xl shadow-xl border border-[#c59b27]/30 animate-drawer">
+        <div className="hidden sm:flex items-center gap-2 bg-white text-[#0f172a] text-xs font-semibold py-2 px-3.5 rounded-2xl shadow-xl border border-[#e2e8f0] animate-drawer">
           <span>New AI Batch Starts 1st Jan! Chat with us</span>
           <button
             type="button"
@@ -36,7 +36,7 @@ export default function WhatsAppFloat() {
           title="Call Institute Counselor"
           aria-label="Call +91 9057683380"
         >
-          <Phone className="w-5 h-5 text-[#dfb743]" />
+          <Phone className="w-5 h-5 text-[#e2e8f0]" />
         </a>
 
         {/* WhatsApp Official Button */}

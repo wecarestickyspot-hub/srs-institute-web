@@ -89,13 +89,13 @@ export default function CertificateSection({
   return (
     <section
       id="certificate"
-      className={`py-11 lg:py-14 ${standalone ? "bg-[#ffffff]" : "bg-[#faf9f6] border-y border-[#e2e8f0]"}`}
+      className={`py-11 lg:py-14 ${standalone ? "bg-[#ffffff]" : "bg-[#f8fafc] border-y border-[#e2e8f0]"}`}
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-10">
           <div className="badge-gold mb-3.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#c59b27]" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#0f172a]" />
             <span>Instant Authenticity Check</span>
           </div>
           <h2 className="section-title mb-4">
@@ -107,9 +107,9 @@ export default function CertificateSection({
         </div>
 
         {/* Verification Card Box */}
-        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[#c59b27]/30 shadow-xl relative overflow-hidden">
+        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[#e2e8f0] shadow-xl relative overflow-hidden">
           {/* Top Gold Accent Line */}
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#b8860b] via-[#c59b27] to-[#dfb743]" />
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#334155]" />
 
           {/* Form */}
           <form onSubmit={handleVerify} className="max-w-2xl mx-auto">
@@ -129,7 +129,7 @@ export default function CertificateSection({
                   value={certId}
                   onChange={(e) => setCertId(e.target.value.toUpperCase())}
                   placeholder="e.g. SRS2026001 or SRS20252601"
-                  className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-[#cbd5e1] focus:border-[#c59b27] focus:ring-4 focus:ring-[#c59b27]/15 outline-none font-mono text-base font-semibold tracking-wider text-[#0f172a] transition-all"
+                  className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-[#cbd5e1] focus:border-[#0f172a] focus:ring-4 focus:ring-[#0f172a]/15 outline-none font-mono text-base font-semibold tracking-wider text-[#0f172a] transition-all"
                   disabled={loading}
                 />
               </div>
@@ -150,7 +150,7 @@ export default function CertificateSection({
                 onClick={() => {
                   setCertId("SRS2026001");
                 }}
-                className="text-[#c59b27] hover:underline font-semibold mt-1 sm:mt-0"
+                className="text-[#0f172a] hover:underline font-semibold mt-1 sm:mt-0"
               >
                 Sample Verified ID: SRS2026001
               </button>
@@ -159,8 +159,8 @@ export default function CertificateSection({
 
           {/* Result Area */}
           {loading && (
-            <div className="mt-8 p-8 text-center bg-[#faf9f6] rounded-2xl border border-[#e2e8f0]">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-[#c59b27] border-t-transparent mb-3"></div>
+            <div className="mt-8 p-8 text-center bg-[#f8fafc] rounded-2xl border border-[#e2e8f0]">
+              <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-[#0f172a] border-t-transparent mb-3"></div>
               <p className="text-sm font-semibold text-[#0a1128]">
                 Searching institute database records...
               </p>
@@ -170,7 +170,7 @@ export default function CertificateSection({
           {result.searched && result.found && result.data && (
             <div
               id="printable-certificate"
-              className="mt-8 p-6 sm:p-8 rounded-2xl bg-[#ffffff] border-2 border-[#c59b27] shadow-lg relative animate-drawer"
+              className="mt-8 p-6 sm:p-8 rounded-2xl bg-[#ffffff] border-2 border-[#0f172a] shadow-lg relative animate-drawer"
             >
               {/* Verified Badge Header */}
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 border-b border-[#f1f5f9]">
@@ -193,16 +193,16 @@ export default function CertificateSection({
                   onClick={handlePrint}
                   className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#f8fafc] border border-[#cbd5e1] text-xs font-bold text-[#0f172a] hover:bg-[#f1f5f9] transition-colors"
                 >
-                  <Printer className="w-4 h-4 text-[#c59b27]" />
+                  <Printer className="w-4 h-4 text-[#0f172a]" />
                   <span>Print Record</span>
                 </button>
               </div>
 
               {/* Certificate Details Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 py-6">
-                <div className="p-4 rounded-xl bg-[#faf9f6] border border-[#f1f5f9]">
+                <div className="p-4 rounded-xl bg-[#f8fafc] border border-[#f1f5f9]">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748b] mb-1 flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-[#c59b27]" />
+                    <User className="w-3.5 h-3.5 text-[#0f172a]" />
                     <span>Student Full Name</span>
                   </div>
                   <div className="text-lg font-extrabold text-[#0a1128]">
@@ -210,19 +210,19 @@ export default function CertificateSection({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#faf9f6] border border-[#f1f5f9]">
+                <div className="p-4 rounded-xl bg-[#f8fafc] border border-[#f1f5f9]">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748b] mb-1 flex items-center gap-1.5">
-                    <Award className="w-3.5 h-3.5 text-[#c59b27]" />
+                    <Award className="w-3.5 h-3.5 text-[#0f172a]" />
                     <span>Certificate ID</span>
                   </div>
-                  <div className="text-lg font-mono font-extrabold text-[#c59b27]">
+                  <div className="text-lg font-mono font-extrabold text-[#0f172a]">
                     {result.data.certId}
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#faf9f6] border border-[#f1f5f9]">
+                <div className="p-4 rounded-xl bg-[#f8fafc] border border-[#f1f5f9]">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748b] mb-1 flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5 text-[#c59b27]" />
+                    <BookOpen className="w-3.5 h-3.5 text-[#0f172a]" />
                     <span>Course Completed</span>
                   </div>
                   <div className="text-base font-extrabold text-[#0a1128]">
@@ -230,16 +230,16 @@ export default function CertificateSection({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#faf9f6] border border-[#f1f5f9]">
+                <div className="p-4 rounded-xl bg-[#f8fafc] border border-[#f1f5f9]">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748b] mb-1 flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#c59b27]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#0f172a]" />
                     <span>Issue Date & Grade</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold text-[#0a1128]">
                       {result.data.issueDate}
                     </span>
-                    <span className="px-2.5 py-1 rounded-md bg-[#c59b27] text-[#0a1128] text-xs font-extrabold">
+                    <span className="px-2.5 py-1 rounded-md bg-[#0f172a] text-white text-xs font-extrabold">
                       Grade: {result.data.grade}
                     </span>
                   </div>
@@ -272,7 +272,7 @@ export default function CertificateSection({
                 <span>Need verification assistance?</span>
                 <a
                   href="tel:+919057683380"
-                  className="font-bold text-[#c59b27] hover:underline flex items-center gap-1"
+                  className="font-bold text-[#0f172a] hover:underline flex items-center gap-1"
                 >
                   <Phone className="w-3.5 h-3.5" />
                   <span>Call +91 9057683380</span>

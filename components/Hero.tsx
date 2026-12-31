@@ -11,19 +11,19 @@ import {
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden pt-8 pb-16 lg:pt-14 lg:pb-24 bg-gradient-to-b from-[#ffffff] via-[#fcfbf7] to-[#faf9f6]">
-      {/* Subtle background glow effect */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#c59b27]/10 via-transparent to-transparent pointer-events-none -z-10" />
+    <section className="relative overflow-hidden pt-8 pb-12 lg:pt-12 lg:pb-16 bg-gradient-to-b from-[#ffffff] to-[#f8fafc]">
+      {/* Subtle cool slate ambient glow */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900/5 via-transparent to-transparent pointer-events-none -z-10" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           {/* Left Column: Heading & Value Proposition */}
           <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
             {/* Admissions Banner Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#fcf9f0] border border-[#c59b27]/30 text-[#8c6a0f] text-xs font-bold tracking-wide uppercase mb-6 shadow-sm">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f1f5f9] border border-[#e2e8f0] text-[#334155] text-xs font-bold tracking-wide uppercase mb-6 shadow-sm">
               <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#c59b27] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#c59b27]"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#0f172a] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#0f172a]"></span>
               </span>
               <span>New AI Course Batch Starts 1st January · Sakpura Mohlla, Sikar</span>
             </div>
@@ -31,7 +31,7 @@ export default function Hero() {
             {/* Main Headline */}
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-5xl xl:text-6xl font-extrabold text-[#0a1128] tracking-tight leading-[1.14] mb-6">
               Master Practical IT,{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#b8860b] via-[#c59b27] to-[#dfb743]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#334155]">
                 Data & Software
               </span>{" "}
               Skills in Sikar
@@ -63,7 +63,7 @@ export default function Hero() {
             <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
               <Link
                 href="/admission"
-                className="btn-primary w-full sm:w-auto text-sm uppercase tracking-wider font-bold py-3.5 px-7 shadow-lg shadow-[#c59b27]/25"
+                className="btn-primary w-full sm:w-auto text-sm uppercase tracking-wider font-bold py-3.5 px-7 shadow-lg shadow-slate-900/20"
               >
                 <GraduationCap className="w-4 h-4" />
                 <span>Apply for Admission / Demo</span>
@@ -74,12 +74,12 @@ export default function Hero() {
                 className="btn-secondary w-full sm:w-auto text-sm font-bold py-3.5 px-6"
               >
                 <span>Explore All 20 Courses</span>
-                <ArrowRight className="w-4 h-4 text-[#8c6a0f]" />
+                <ArrowRight className="w-4 h-4 text-[#334155]" />
               </Link>
 
               <Link
                 href="/verify"
-                className="text-xs font-bold text-[#8c6a0f] hover:text-[#0a1128] underline underline-offset-4 py-2"
+                className="text-xs font-bold text-[#334155] hover:text-[#0a1128] underline underline-offset-4 py-2"
               >
                 Verify Certificate ID →
               </Link>
@@ -100,9 +100,9 @@ export default function Hero() {
                 </div>
               </div>
               <div className="border-l border-[#e2e8f0] pl-6">
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#8c6a0f] flex items-center gap-1">
+                <div className="text-2xl sm:text-3xl font-extrabold text-[#334155] flex items-center gap-1">
                   <span>4.9</span>
-                  <Star className="w-5 h-5 fill-[#c59b27] text-[#c59b27]" />
+                  <Star className="w-5 h-5 fill-amber-400 text-amber-500" />
                 </div>
                 <div className="text-xs text-[#64748b] font-medium mt-0.5 uppercase tracking-wider">
                   Google Rating
@@ -113,10 +113,10 @@ export default function Hero() {
 
           {/* Right Column: Hero Visual Card */}
           <div className="lg:col-span-5 relative">
-            <div className="relative mx-auto max-w-md bg-white rounded-3xl p-6 sm:p-7 shadow-[0_20px_50px_rgba(15,23,42,0.1)] border border-[#c59b27]/25">
+            <div className="relative mx-auto max-w-md bg-white rounded-3xl p-6 sm:p-7 shadow-[0_20px_50px_rgba(15,23,42,0.1)] border border-[#e2e8f0]">
               {/* Header inside Card */}
               <div className="flex items-center gap-3.5 pb-5 border-b border-[#f1f5f9]">
-                <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-[#c59b27] shadow-sm flex-shrink-0">
+                <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-[#0f172a] shadow-sm flex-shrink-0">
                   <Image
                     src="/logo.jpg"
                     alt="SRS Computer Institute"
@@ -130,7 +130,7 @@ export default function Hero() {
                   <h2 className="font-heading font-extrabold text-[#0a1128] text-base leading-tight">
                     SRS Computer Institute
                   </h2>
-                  <p className="text-xs text-[#8c6a0f] font-semibold flex items-center gap-1 mt-0.5">
+                  <p className="text-xs text-[#334155] font-semibold flex items-center gap-1 mt-0.5">
                     <span>Sikar, Rajasthan</span>
                     <span>·</span>
                     <span>Est. 2024</span>
@@ -177,7 +177,7 @@ export default function Hero() {
                     <Link
                       key={item.slug}
                       href={`/courses/${item.slug}`}
-                      className="flex items-center justify-between p-3 rounded-xl bg-[#faf9f6] border border-[#f1f5f9] hover:border-[#c59b27]/40 transition-colors"
+                      className="flex items-center justify-between p-3 rounded-xl bg-[#f8fafc] border border-[#f1f5f9] hover:border-[#cbd5e1] transition-colors"
                     >
                       <div>
                         <div className="font-bold text-xs text-[#0f172a]">{item.title}</div>
@@ -194,7 +194,7 @@ export default function Hero() {
               {/* Certificate Verification Banner inside Card */}
               <div className="mt-2 p-4 rounded-2xl bg-gradient-to-r from-[#0a1128] to-[#1e293b] text-white flex items-center justify-between shadow-md">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#c59b27]/20 border border-[#c59b27]/40 flex items-center justify-center text-[#dfb743] flex-shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-white/15 border border-[#cbd5e1] flex items-center justify-center text-[#e2e8f0] flex-shrink-0">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
                   <div>
@@ -204,7 +204,7 @@ export default function Hero() {
                 </div>
                 <Link
                   href="/verify"
-                  className="text-xs font-bold text-[#dfb743] hover:text-white underline underline-offset-2 flex-shrink-0"
+                  className="text-xs font-bold text-[#e2e8f0] hover:text-white underline underline-offset-2 flex-shrink-0"
                 >
                   Verify →
                 </Link>
@@ -214,7 +214,7 @@ export default function Hero() {
               <div className="mt-4 text-center">
                 <Link
                   href="/admission"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8c6a0f] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#334155] hover:underline"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Book 2-Day Free Demo Class · Near Getwell Hospital</span>

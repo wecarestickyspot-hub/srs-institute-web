@@ -166,17 +166,17 @@ export default function HolidayManagerCard({
   };
 
   return (
-    <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#c59b27]/30 shadow-[0_12px_36px_-12px_rgba(10,17,40,0.12)] space-y-6 relative overflow-hidden">
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0284c7] via-[#c59b27] to-[#dfb743]" />
+    <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e2e8f0] shadow-[0_12px_36px_-12px_rgba(10,17,40,0.12)] space-y-6 relative overflow-hidden">
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0284c7] via-[#0f172a] to-[#0d9488]" />
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0a1128] to-[#1e293b] text-[#dfb743] flex items-center justify-center flex-shrink-0 shadow-md">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0a1128] to-[#1e293b] text-[#e2e8f0] flex items-center justify-center flex-shrink-0 shadow-md">
             <CalendarOff className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#8c6a0f]">
+            <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#334155]">
               {mode === "ADMIN"
                 ? "Institute Holiday & Class-Off Control"
                 : "My Batch Class-Off Manager"}
@@ -200,7 +200,7 @@ export default function HolidayManagerCard({
       {/* Form */}
       <form
         onSubmit={handleSave}
-        className="p-4 sm:p-5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] space-y-4"
+        className="p-4 sm:p-5 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] space-y-4"
       >
         {/* Scope Pills (Admin & Teacher) */}
         <div className="flex flex-wrap gap-2">
@@ -226,8 +226,8 @@ export default function HolidayManagerCard({
                   active
                     ? opt.id === "ALL"
                       ? "bg-sky-600 text-white border-sky-600 shadow-sm"
-                      : "bg-[#0a1128] text-[#dfb743] border-[#0a1128] shadow-sm"
-                    : "bg-white text-[#475569] border-[#cbd5e1] hover:border-[#c59b27]"
+                      : "bg-[#0a1128] text-[#e2e8f0] border-[#0a1128] shadow-sm"
+                    : "bg-white text-[#475569] border-[#cbd5e1] hover:border-[#0f172a]"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -247,7 +247,7 @@ export default function HolidayManagerCard({
               required
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-xs font-bold text-[#0a1128] outline-none focus:border-[#c59b27]"
+              className="w-full px-3 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-xs font-bold text-[#0a1128] outline-none focus:border-[#0f172a]"
             />
           </div>
 
@@ -259,7 +259,7 @@ export default function HolidayManagerCard({
               <select
                 value={courseSlug}
                 onChange={(e) => setCourseSlug(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-xs font-semibold text-[#0a1128] outline-none focus:border-[#c59b27]"
+                className="w-full px-3 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-xs font-semibold text-[#0a1128] outline-none focus:border-[#0f172a]"
               >
                 {mode === "TEACHER" && (
                   <option value="ALL">All My Assigned Students</option>
@@ -281,7 +281,7 @@ export default function HolidayManagerCard({
               <select
                 value={teacherId}
                 onChange={(e) => setTeacherId(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-xs font-semibold text-[#0a1128] outline-none focus:border-[#c59b27]"
+                className="w-full px-3 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-xs font-semibold text-[#0a1128] outline-none focus:border-[#0f172a]"
               >
                 {teachers.length === 0 ? (
                   <option value="">No teachers registered</option>
@@ -308,7 +308,7 @@ export default function HolidayManagerCard({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g. Diwali, Institute Closed, Faculty on Leave"
-              className="w-full px-3 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-xs text-[#0a1128] outline-none focus:border-[#c59b27]"
+              className="w-full px-3 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-xs text-[#0a1128] outline-none focus:border-[#0f172a]"
             />
           </div>
 
@@ -340,7 +340,7 @@ export default function HolidayManagerCard({
               key={p}
               type="button"
               onClick={() => setReason(p)}
-              className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-[#cbd5e1] text-[#475569] hover:border-[#c59b27] hover:text-[#8c6a0f] transition-colors cursor-pointer"
+              className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-[#cbd5e1] text-[#475569] hover:border-[#0f172a] hover:text-[#334155] transition-colors cursor-pointer"
             >
               {p}
             </button>
@@ -367,7 +367,7 @@ export default function HolidayManagerCard({
 
       {/* Saved Holidays & Class-Off List */}
       {holidays.length === 0 ? (
-        <div className="py-8 text-center rounded-2xl border border-dashed border-[#cbd5e1] bg-[#faf9f6] text-xs text-[#64748b]">
+        <div className="py-8 text-center rounded-2xl border border-dashed border-[#cbd5e1] bg-[#f8fafc] text-xs text-[#64748b]">
           No Institute Holidays or Class-Off dates added yet.
         </div>
       ) : (

@@ -180,11 +180,11 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-full flex flex-col font-sans bg-[#faf9f6] text-[#1e293b] antialiased">
+      <body className="min-h-full flex flex-col font-sans bg-[#f8fafc] text-[#1e293b] antialiased">
         <ServiceWorkerRegistrar />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[99999] focus:px-4 focus:py-2 focus:bg-[#c59b27] focus:text-[#0a1128] focus:rounded-lg focus:shadow-lg focus:font-bold"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[99999] focus:px-4 focus:py-2 focus:bg-[#0f172a] focus:text-white focus:rounded-lg focus:shadow-lg focus:font-bold"
         >
           Skip to main content
         </a>

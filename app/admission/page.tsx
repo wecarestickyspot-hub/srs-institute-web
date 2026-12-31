@@ -25,12 +25,12 @@ export default async function AdmissionPage({
   const params = await searchParams;
   const defaultCourse = typeof params?.course === "string" ? params.course : "";
   return (
-    <main className="flex-grow bg-[#faf9f6]">
+    <main className="flex-grow bg-[#f8fafc]">
       {/* Page Header */}
       <section className="bg-gradient-to-b from-[#ffffff] to-[#faf9f6] py-12 border-b border-[#e2e8f0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#64748b] mb-4">
-            <Link href="/" className="hover:text-[#c59b27] transition-colors">
+            <Link href="/" className="hover:text-[#0f172a] transition-colors">
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8]" />
@@ -39,7 +39,7 @@ export default async function AdmissionPage({
 
           <div className="max-w-3xl">
             <div className="badge-gold mb-3.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#c59b27]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#0f172a]" />
               <span>Admissions Open for Morning & Evening Batches</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#0a1128] tracking-tight mb-4">
@@ -65,8 +65,8 @@ export default async function AdmissionPage({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="p-6 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] relative">
-              <div className="w-8 h-8 rounded-full bg-[#c59b27] text-white font-extrabold text-sm flex items-center justify-center mb-4">
+            <div className="p-6 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] relative">
+              <div className="w-8 h-8 rounded-full bg-[#0f172a] text-white font-extrabold text-sm flex items-center justify-center mb-4">
                 1
               </div>
               <h3 className="font-heading font-extrabold text-sm text-[#0a1128] mb-1">
@@ -77,8 +77,8 @@ export default async function AdmissionPage({
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] relative">
-              <div className="w-8 h-8 rounded-full bg-[#c59b27] text-white font-extrabold text-sm flex items-center justify-center mb-4">
+            <div className="p-6 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] relative">
+              <div className="w-8 h-8 rounded-full bg-[#0f172a] text-white font-extrabold text-sm flex items-center justify-center mb-4">
                 2
               </div>
               <h3 className="font-heading font-extrabold text-sm text-[#0a1128] mb-1">
@@ -89,8 +89,8 @@ export default async function AdmissionPage({
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] relative">
-              <div className="w-8 h-8 rounded-full bg-[#c59b27] text-white font-extrabold text-sm flex items-center justify-center mb-4">
+            <div className="p-6 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] relative">
+              <div className="w-8 h-8 rounded-full bg-[#0f172a] text-white font-extrabold text-sm flex items-center justify-center mb-4">
                 3
               </div>
               <h3 className="font-heading font-extrabold text-sm text-[#0a1128] mb-1">
@@ -101,8 +101,8 @@ export default async function AdmissionPage({
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] relative">
-              <div className="w-8 h-8 rounded-full bg-[#c59b27] text-white font-extrabold text-sm flex items-center justify-center mb-4">
+            <div className="p-6 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] relative">
+              <div className="w-8 h-8 rounded-full bg-[#0f172a] text-white font-extrabold text-sm flex items-center justify-center mb-4">
                 4
               </div>
               <h3 className="font-heading font-extrabold text-sm text-[#0a1128] mb-1">

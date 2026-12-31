@@ -16,7 +16,7 @@ export default function ErrorBoundary({
   }, [error]);
 
   return (
-    <main className="flex-grow flex items-center justify-center py-20 px-4 bg-[#faf9f6]">
+    <main className="flex-grow flex items-center justify-center py-20 px-4 bg-[#f8fafc]">
       <div className="max-w-md w-full text-center bg-white rounded-3xl p-8 sm:p-10 border border-red-200 shadow-xl">
         <div className="w-16 h-16 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto mb-5">
           <AlertTriangle className="w-8 h-8" />
@@ -44,14 +44,14 @@ export default function ErrorBoundary({
             href="/"
             className="btn-secondary py-3 px-6 text-xs font-bold justify-center"
           >
-            <Home className="w-4 h-4 text-[#c59b27]" />
+            <Home className="w-4 h-4 text-[#0f172a]" />
             <span>Go to Homepage</span>
           </Link>
         </div>
 
         <div className="pt-5 border-t border-[#f1f5f9] text-xs text-[#64748b] flex items-center justify-center gap-1.5">
           <span>Need help?</span>
-          <a href="tel:+919057683380" className="font-bold text-[#c59b27] hover:underline">
+          <a href="tel:+919057683380" className="font-bold text-[#0f172a] hover:underline">
             Call +91 9057683380
           </a>
         </div>

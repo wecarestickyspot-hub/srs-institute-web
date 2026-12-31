@@ -53,7 +53,7 @@ export default function CourseComparison() {
             aria-label="Add course to comparison"
             value=""
             onChange={(e) => addCourse(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-[#cbd5e1] bg-[#faf9f6] text-xs font-bold text-[#0a1128] cursor-pointer"
+            className="px-3.5 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs font-bold text-[#0a1128] cursor-pointer"
           >
             <option value="">+ Add course ({selectedSlugs.length}/3)</option>
             {remainingOptions.map((c) => (
@@ -66,7 +66,7 @@ export default function CourseComparison() {
       </div>
 
       {selectedCourses.length === 0 ? (
-        <div className="py-10 text-center rounded-2xl bg-[#faf9f6] border border-dashed border-[#cbd5e1] text-xs text-[#64748b]">
+        <div className="py-10 text-center rounded-2xl bg-[#f8fafc] border border-dashed border-[#cbd5e1] text-xs text-[#64748b]">
           Choose at least one course from the dropdown above to start comparing.
         </div>
       ) : (
@@ -100,7 +100,7 @@ export default function CourseComparison() {
               <tr>
                 <td className="py-3.5 pr-4 font-semibold text-[#475569]">Category</td>
                 {selectedCourses.map((c) => (
-                  <td key={c.slug} className="py-3.5 px-4 font-semibold text-[#8c6a0f]">
+                  <td key={c.slug} className="py-3.5 px-4 font-semibold text-[#334155]">
                     {c.category}
                   </td>
                 ))}

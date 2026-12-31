@@ -128,7 +128,7 @@ export default function PushAlertsCard() {
       <div className="flex items-start gap-3">
         <div
           className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
-            subscribed ? "bg-emerald-50 text-emerald-700" : "bg-[#fcf9f0] text-[#8c6a0f]"
+            subscribed ? "bg-emerald-50 text-emerald-700" : "bg-[#f1f5f9] text-[#334155]"
           }`}
         >
           {subscribed ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}

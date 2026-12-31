@@ -52,7 +52,7 @@ export default function Navbar() {
             className="flex items-center gap-3 group text-decoration-none flex-shrink-0"
             aria-label="SRS Computer Institute"
           >
-            <div className="relative w-11 h-11 rounded-full overflow-hidden border-2 border-[#c59b27] shadow-[0_2px_10px_rgba(197,155,39,0.25)] flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+            <div className="relative w-11 h-11 rounded-full overflow-hidden border-2 border-[#0f172a] shadow-[0_2px_10px_rgba(15,23,42,0.12)] flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
               <Image
                 src="/logo.jpg"
                 alt="SRS Computer Institute Logo"
@@ -63,10 +63,10 @@ export default function Navbar() {
               />
             </div>
             <div className="flex flex-col flex-shrink-0">
-              <span className="font-heading font-extrabold text-base xl:text-lg text-[#0a1128] tracking-tight group-hover:text-[#c59b27] transition-colors leading-tight whitespace-nowrap">
+              <span className="font-heading font-extrabold text-base xl:text-lg text-[#0a1128] tracking-tight group-hover:text-[#0f172a] transition-colors leading-tight whitespace-nowrap">
                 SRS Computer Institute
               </span>
-              <span className="text-xs font-semibold text-[#8c6a0f] tracking-wide flex items-center gap-1.5 whitespace-nowrap">
+              <span className="text-xs font-semibold text-[#334155] tracking-wide flex items-center gap-1.5 whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a] inline-block flex-shrink-0"></span>
                 Sakpura Mohlla, Sikar
               </span>
@@ -83,8 +83,8 @@ export default function Navbar() {
                   href={item.href}
                   className={`px-3 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
                     isActive
-                      ? "text-[#c59b27] bg-[#fcf9f0]"
-                      : "text-[#334155] hover:text-[#c59b27] hover:bg-[#f8fafc]"
+                      ? "text-[#0f172a] bg-[#f1f5f9]"
+                      : "text-[#334155] hover:text-[#0f172a] hover:bg-[#f8fafc]"
                   }`}
                 >
                   {item.label}
@@ -108,16 +108,16 @@ export default function Navbar() {
           <div className="flex items-center gap-2 lg:hidden">
             <a
               href="tel:+919057683380"
-              className="p-2 text-[#0a1128] hover:text-[#c59b27] rounded-lg border border-[#e2e8f0] sm:hidden"
+              className="p-2 text-[#0a1128] hover:text-[#0f172a] rounded-lg border border-[#e2e8f0] sm:hidden"
               aria-label="Call Institute Helpline"
             >
-              <Phone className="w-5 h-5 text-[#c59b27]" />
+              <Phone className="w-5 h-5 text-[#0f172a]" />
             </a>
 
             <button
               type="button"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="p-2.5 rounded-xl border border-[#cbd5e1] text-[#0f172a] hover:bg-[#f1f5f9] focus:outline-none focus:ring-2 focus:ring-[#c59b27]"
+              className="p-2.5 rounded-xl border border-[#cbd5e1] text-[#0f172a] hover:bg-[#f1f5f9] focus:outline-none focus:ring-2 focus:ring-[#0f172a]"
               aria-expanded={isMenuOpen}
               aria-label="Toggle navigation menu"
             >
@@ -140,8 +140,8 @@ export default function Navbar() {
                   onClick={() => setIsMenuOpen(false)}
                   className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition-colors ${
                     isActive
-                      ? "text-[#c59b27] bg-[#fcf9f0] border-l-4 border-[#c59b27]"
-                      : "text-[#1e293b] hover:bg-[#f8fafc] hover:text-[#c59b27]"
+                      ? "text-[#0f172a] bg-[#f1f5f9] border-l-4 border-[#0f172a]"
+                      : "text-[#1e293b] hover:bg-[#f8fafc] hover:text-[#0f172a]"
                   }`}
                 >
                   <span>{item.label}</span>
@@ -155,9 +155,9 @@ export default function Navbar() {
             <Link
               href="/student/login"
               onClick={() => setIsMenuOpen(false)}
-              className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-[#c59b27]/40 font-bold text-sm text-[#0a1128] bg-[#fcf9f0]"
+              className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-[#cbd5e1] font-bold text-sm text-[#0a1128] bg-[#f1f5f9]"
             >
-              <Smartphone className="w-4 h-4 text-[#c59b27]" />
+              <Smartphone className="w-4 h-4 text-[#0f172a]" />
               Student & Teacher App Login
             </Link>
 
@@ -174,7 +174,7 @@ export default function Navbar() {
               href="tel:+919057683380"
               className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-[#cbd5e1] font-bold text-sm text-[#0f172a] bg-[#f8fafc]"
             >
-              <Phone className="w-4 h-4 text-[#c59b27]" />
+              <Phone className="w-4 h-4 text-[#0f172a]" />
               Call Helpline: +91 9057683380
             </a>
           </div>

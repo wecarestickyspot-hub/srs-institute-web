@@ -14,14 +14,14 @@ export const metadata: Metadata = {
 
 export default function GuidesPage() {
   return (
-    <main className="flex-grow bg-[#faf9f6]">
+    <main className="flex-grow bg-[#f8fafc]">
       <section className="bg-gradient-to-b from-white to-[#faf9f6] py-12 border-b border-[#e2e8f0]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav
             aria-label="Breadcrumb"
             className="flex items-center gap-2 text-xs text-[#64748b] mb-4"
           >
-            <Link href="/" className="hover:text-[#c59b27] transition-colors">
+            <Link href="/" className="hover:text-[#0f172a] transition-colors">
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8]" />
@@ -45,11 +45,11 @@ export default function GuidesPage() {
             <Link
               key={guide.slug}
               href={`/guides/${guide.slug}`}
-              className="group bg-white rounded-3xl border border-[#e2e8f0] hover:border-[#c59b27]/60 p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-sm hover:shadow-md transition"
+              className="group bg-white rounded-3xl border border-[#e2e8f0] hover:border-[#0f172a] p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-sm hover:shadow-md transition"
             >
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                  <span className="font-bold px-2.5 py-0.5 rounded-full bg-[#fcf9f0] text-[#8c6a0f] border border-[#c59b27]/30">
+                  <span className="font-bold px-2.5 py-0.5 rounded-full bg-[#f1f5f9] text-[#334155] border border-[#e2e8f0]">
                     {guide.category}
                   </span>
                   <span className="inline-flex items-center gap-1 text-[#64748b]">
@@ -57,7 +57,7 @@ export default function GuidesPage() {
                     {guide.readTime}
                   </span>
                 </div>
-                <h2 className="font-heading font-extrabold text-lg sm:text-xl text-[#0a1128] group-hover:text-[#8c6a0f] transition-colors leading-snug">
+                <h2 className="font-heading font-extrabold text-lg sm:text-xl text-[#0a1128] group-hover:text-[#0f172a] transition-colors leading-snug">
                   {guide.title}
                 </h2>
                 <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
@@ -65,7 +65,7 @@ export default function GuidesPage() {
                 </p>
               </div>
 
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0a1128] group-hover:text-[#c59b27] transition-colors">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0a1128] group-hover:text-[#0f172a] transition-colors">
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>Read guide</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />

@@ -1991,7 +1991,7 @@ export default function AdminDashboardPage() {
                           <button
                             type="button"
                             onClick={() => void openCertificatePanel(stu)}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#4f46e5] hover:bg-[#b8860b] text-white text-xs font-bold cursor-pointer shadow-sm"
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#4f46e5] hover:bg-[#1e293b] text-white text-xs font-bold cursor-pointer shadow-sm"
                           >
                             <Award className="w-3.5 h-3.5" />
                             <span>Link / Gen Cert</span>

@@ -66,20 +66,20 @@ export default function AdminLoginPage() {
         {/* Back Link */}
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748b] hover:text-[#c59b27] mb-6 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748b] hover:text-[#0f172a] mb-6 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to SRS Institute Homepage</span>
         </Link>
 
         {/* Login Card */}
-        <div className="bg-white rounded-3xl p-8 sm:p-10 border border-[#c59b27]/30 shadow-2xl relative overflow-hidden">
+        <div className="bg-white rounded-3xl p-8 sm:p-10 border border-[#e2e8f0] shadow-2xl relative overflow-hidden">
           {/* Top Gold Accent */}
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#b8860b] via-[#c59b27] to-[#dfb743]" />
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#334155]" />
 
           {/* Logo Header */}
           <div className="text-center mb-8">
-            <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-[#c59b27] shadow-md mx-auto mb-4">
+            <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-[#0f172a] shadow-md mx-auto mb-4">
               <Image
                 src="/logo.jpg"
                 alt="SRS Computer Institute"
@@ -92,7 +92,7 @@ export default function AdminLoginPage() {
             <h1 className="font-heading font-extrabold text-2xl text-[#0a1128]">
               Admin Portal
             </h1>
-            <p className="text-xs font-bold text-[#8c6a0f] uppercase tracking-widest mt-1">
+            <p className="text-xs font-bold text-[#334155] uppercase tracking-widest mt-1">
               Certificate Management
             </p>
           </div>

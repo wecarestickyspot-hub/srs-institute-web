@@ -16,13 +16,13 @@ export const metadata: Metadata = {
 
 export default function CoursesPage() {
   return (
-    <main className="flex-grow bg-[#faf9f6]">
+    <main className="flex-grow bg-[#f8fafc]">
       {/* Page Hero & Breadcrumb */}
       <section className="bg-gradient-to-b from-[#ffffff] to-[#faf9f6] py-12 border-b border-[#e2e8f0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumbs */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#64748b] mb-4">
-            <Link href="/" className="hover:text-[#c59b27] transition-colors">
+            <Link href="/" className="hover:text-[#0f172a] transition-colors">
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8]" />
@@ -47,7 +47,7 @@ export default function CoursesPage() {
               </a>
               <a
                 href="#course-finder"
-                className="px-4 py-2.5 rounded-xl bg-white border border-[#cbd5e1] hover:border-[#c59b27] text-[#0a1128] text-xs font-bold transition whitespace-nowrap"
+                className="px-4 py-2.5 rounded-xl bg-white border border-[#cbd5e1] hover:border-[#0f172a] text-[#0a1128] text-xs font-bold transition whitespace-nowrap"
               >
                 Find My Course
               </a>
@@ -57,7 +57,7 @@ export default function CoursesPage() {
       </section>
 
       {/* Side-by-Side Comparison Up Front (Easy to Find!) */}
-      <section className="py-10 bg-[#faf9f6] border-b border-[#e2e8f0]">
+      <section className="py-10 bg-[#f8fafc] border-b border-[#e2e8f0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <CourseComparison />
         </div>
@@ -67,7 +67,7 @@ export default function CoursesPage() {
       <CoursesSection isFullPage={true} />
 
       {/* Interactive Course Finder */}
-      <section className="py-12 bg-[#faf9f6] border-t border-[#e2e8f0]">
+      <section className="py-12 bg-[#f8fafc] border-t border-[#e2e8f0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <CourseFinder />
         </div>
@@ -77,8 +77,8 @@ export default function CoursesPage() {
       <section className="py-14 bg-white border-t border-[#e2e8f0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="p-6 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0]">
-              <div className="w-10 h-10 rounded-xl bg-[#c59b27]/15 text-[#c59b27] flex items-center justify-center mb-4">
+            <div className="p-6 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0]">
+              <div className="w-10 h-10 rounded-xl bg-[#f1f5f9] text-[#0f172a] flex items-center justify-center mb-4">
                 <Monitor className="w-5 h-5" />
               </div>
               <h3 className="font-heading font-extrabold text-base text-[#0a1128] mb-2">
@@ -89,8 +89,8 @@ export default function CoursesPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0]">
-              <div className="w-10 h-10 rounded-xl bg-[#c59b27]/15 text-[#c59b27] flex items-center justify-center mb-4">
+            <div className="p-6 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0]">
+              <div className="w-10 h-10 rounded-xl bg-[#f1f5f9] text-[#0f172a] flex items-center justify-center mb-4">
                 <Award className="w-5 h-5" />
               </div>
               <h3 className="font-heading font-extrabold text-base text-[#0a1128] mb-2">
@@ -101,8 +101,8 @@ export default function CoursesPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0]">
-              <div className="w-10 h-10 rounded-xl bg-[#c59b27]/15 text-[#c59b27] flex items-center justify-center mb-4">
+            <div className="p-6 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0]">
+              <div className="w-10 h-10 rounded-xl bg-[#f1f5f9] text-[#0f172a] flex items-center justify-center mb-4">
                 <Users className="w-5 h-5" />
               </div>
               <h3 className="font-heading font-extrabold text-base text-[#0a1128] mb-2">

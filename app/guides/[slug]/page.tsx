@@ -38,17 +38,17 @@ export default async function GuideDetailPage(context: {
     .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
   return (
-    <main className="flex-grow bg-[#faf9f6] py-10 sm:py-14">
+    <main className="flex-grow bg-[#f8fafc] py-10 sm:py-14">
       <article className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
         <nav
           aria-label="Breadcrumb"
           className="flex flex-wrap items-center gap-2 text-xs text-[#64748b]"
         >
-          <Link href="/" className="hover:text-[#c59b27]">
+          <Link href="/" className="hover:text-[#0f172a]">
             Home
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8]" />
-          <Link href="/guides" className="hover:text-[#c59b27]">
+          <Link href="/guides" className="hover:text-[#0f172a]">
             Career Guides
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#94a3b8]" />
@@ -59,7 +59,7 @@ export default async function GuideDetailPage(context: {
 
         <header className="space-y-4">
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
-            <span className="font-bold px-3 py-1 rounded-full bg-[#fcf9f0] text-[#8c6a0f] border border-[#c59b27]/30">
+            <span className="font-bold px-3 py-1 rounded-full bg-[#f1f5f9] text-[#334155] border border-[#e2e8f0]">
               {guide.category}
             </span>
             <span className="inline-flex items-center gap-1 text-[#64748b]">
@@ -93,7 +93,7 @@ export default async function GuideDetailPage(context: {
                 <ul className="space-y-2 pt-1 text-sm text-[#334155]">
                   {sec.bullets.map((b, bIdx) => (
                     <li key={bIdx} className="flex items-start gap-2.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#c59b27] mt-2 flex-shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#0f172a] mt-2 flex-shrink-0" />
                       <span>{b}</span>
                     </li>
                   ))}
@@ -113,7 +113,7 @@ export default async function GuideDetailPage(context: {
                 <Link
                   key={course.slug}
                   href={`/courses/${course.slug}`}
-                  className="p-5 rounded-2xl bg-white border border-[#e2e8f0] hover:border-[#c59b27] transition flex items-center justify-between gap-3"
+                  className="p-5 rounded-2xl bg-white border border-[#e2e8f0] hover:border-[#0f172a] transition flex items-center justify-between gap-3"
                 >
                   <div>
                     <p className="font-bold text-sm text-[#0a1128]">
@@ -123,7 +123,7 @@ export default async function GuideDetailPage(context: {
                       {course.duration} · {course.level}
                     </p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[#c59b27] flex-shrink-0" />
+                  <ArrowRight className="w-4 h-4 text-[#0f172a] flex-shrink-0" />
                 </Link>
               ))}
             </div>

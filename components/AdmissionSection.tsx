@@ -119,13 +119,13 @@ export default function AdmissionSection({
   return (
     <section
       id="admission"
-      className={`py-11 lg:py-14 ${standalone ? "bg-[#ffffff]" : "bg-[#faf9f6] border-t border-[#e2e8f0]"}`}
+      className={`py-11 lg:py-14 ${standalone ? "bg-[#ffffff]" : "bg-[#f8fafc] border-t border-[#e2e8f0]"}`}
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-12">
           <div className="badge-gold mb-3.5">
-            <GraduationCap className="w-3.5 h-3.5 text-[#8c6a0f]" />
+            <GraduationCap className="w-3.5 h-3.5 text-[#334155]" />
             <span>Admissions Open</span>
           </div>
           <h2 className="section-title mb-4">
@@ -137,9 +137,9 @@ export default function AdmissionSection({
         </div>
 
         {/* Form Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[#c59b27]/30 shadow-xl relative overflow-hidden">
+        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[#e2e8f0] shadow-xl relative overflow-hidden">
           {/* Top Gold Accent Line */}
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#b8860b] via-[#c59b27] to-[#dfb743]" />
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#334155]" />
 
           {/* Status Alert Banner */}
           {status.type === "success" && (
@@ -171,7 +171,7 @@ export default function AdmissionSection({
           )}
 
           {/* New AI Batch Spotlight */}
-          <div className="mb-6 p-4 rounded-2xl bg-[#fcf9f0] border border-[#c59b27]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="mb-6 p-4 rounded-2xl bg-[#f1f5f9] border border-[#cbd5e1] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="text-xs text-[#0a1128]">
               <span className="inline-block font-extrabold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 mr-2">
                 Batches Start 1st Jan
@@ -189,7 +189,7 @@ export default function AdmissionSection({
                     "Interested in the new AI-Powered Development & Automation batch starting 1st January (Claude, OpenAI, ChatGPT, Antigravity).",
                 }))
               }
-              className="text-xs font-bold text-[#8c6a0f] bg-white border border-[#c59b27]/40 hover:bg-[#c59b27] hover:text-white px-3 py-1.5 rounded-xl transition-colors flex-shrink-0 cursor-pointer"
+              className="text-xs font-bold text-[#334155] bg-white border border-[#cbd5e1] hover:bg-[#0f172a] hover:text-white px-3 py-1.5 rounded-xl transition-colors flex-shrink-0 cursor-pointer"
             >
               Select AI Batch →
             </button>
@@ -317,9 +317,9 @@ export default function AdmissionSection({
               </div>
 
               {/* Campus Location Reminder */}
-              <div className="p-3.5 rounded-xl bg-[#faf9f6] border border-[#e2e8f0] flex flex-col justify-center">
+              <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] flex flex-col justify-center">
                 <div className="text-xs font-bold text-[#0a1128] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#8c6a0f]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#334155]" />
                   <span>Classroom Training Location:</span>
                 </div>
                 <div className="text-xs text-[#475569] mt-0.5 font-medium">

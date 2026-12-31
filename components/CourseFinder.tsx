@@ -80,7 +80,7 @@ export default function CourseFinder() {
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#fcf9f0] border border-[#c59b27]/30 text-[#8c6a0f] flex items-center justify-center flex-shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#f1f5f9] border border-[#e2e8f0] text-[#334155] flex items-center justify-center flex-shrink-0">
             <Compass className="w-5 h-5" />
           </div>
           <div>
@@ -104,10 +104,10 @@ export default function CourseFinder() {
         ) : (
           <Link
             href="/courses#compare-courses"
-            className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#faf9f6] border border-[#cbd5e1] hover:border-[#0a1128] text-xs font-bold text-[#0a1128] transition"
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#f8fafc] border border-[#cbd5e1] hover:border-[#0a1128] text-xs font-bold text-[#0a1128] transition"
           >
             <span>Compare Courses</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#c59b27]" />
+            <ArrowRight className="w-3.5 h-3.5 text-[#0f172a]" />
           </Link>
         )}
       </div>
@@ -119,7 +119,7 @@ export default function CourseFinder() {
             key={n}
             className={`h-1.5 rounded-full transition-all duration-300 ${
               step > n
-                ? "w-10 bg-[#c59b27]"
+                ? "w-10 bg-[#0f172a]"
                 : step === n
                 ? "w-12 bg-[#0a1128]"
                 : "w-6 bg-[#e2e8f0]"
@@ -142,9 +142,9 @@ export default function CourseFinder() {
                   setGoal(g.id);
                   setStep(2);
                 }}
-                className="text-left p-4 rounded-2xl border border-[#e2e8f0] hover:border-[#c59b27] hover:bg-[#fcf9f0] transition cursor-pointer group"
+                className="text-left p-4 rounded-2xl border border-[#e2e8f0] hover:border-[#0f172a] hover:bg-[#f1f5f9] transition cursor-pointer group"
               >
-                <p className="font-bold text-sm text-[#0a1128] group-hover:text-[#8c6a0f]">
+                <p className="font-bold text-sm text-[#0a1128] group-hover:text-[#0f172a]">
                   {g.label}
                 </p>
                 <p className="text-xs text-[#64748b] mt-0.5">{g.hint}</p>
@@ -166,7 +166,7 @@ export default function CourseFinder() {
                 setLevel("beginner");
                 setStep(3);
               }}
-              className="text-left p-4 rounded-2xl border border-[#e2e8f0] hover:border-[#c59b27] hover:bg-[#fcf9f0] transition cursor-pointer"
+              className="text-left p-4 rounded-2xl border border-[#e2e8f0] hover:border-[#0f172a] hover:bg-[#f1f5f9] transition cursor-pointer"
             >
               <p className="font-bold text-sm text-[#0a1128]">Beginner / Student</p>
               <p className="text-xs text-[#64748b] mt-0.5">
@@ -179,7 +179,7 @@ export default function CourseFinder() {
                 setLevel("intermediate");
                 setStep(3);
               }}
-              className="text-left p-4 rounded-2xl border border-[#e2e8f0] hover:border-[#c59b27] hover:bg-[#fcf9f0] transition cursor-pointer"
+              className="text-left p-4 rounded-2xl border border-[#e2e8f0] hover:border-[#0f172a] hover:bg-[#f1f5f9] transition cursor-pointer"
             >
               <p className="font-bold text-sm text-[#0a1128]">Know Basics / Working</p>
               <p className="text-xs text-[#64748b] mt-0.5">
@@ -202,7 +202,7 @@ export default function CourseFinder() {
                 setTime("short");
                 setStep(4);
               }}
-              className="text-left p-4 rounded-2xl border border-[#e2e8f0] hover:border-[#c59b27] hover:bg-[#fcf9f0] transition cursor-pointer"
+              className="text-left p-4 rounded-2xl border border-[#e2e8f0] hover:border-[#0f172a] hover:bg-[#f1f5f9] transition cursor-pointer"
             >
               <p className="font-bold text-sm text-[#0a1128]">Short-Term (1–3 Months)</p>
               <p className="text-xs text-[#64748b] mt-0.5">
@@ -215,7 +215,7 @@ export default function CourseFinder() {
                 setTime("long");
                 setStep(4);
               }}
-              className="text-left p-4 rounded-2xl border border-[#e2e8f0] hover:border-[#c59b27] hover:bg-[#fcf9f0] transition cursor-pointer"
+              className="text-left p-4 rounded-2xl border border-[#e2e8f0] hover:border-[#0f172a] hover:bg-[#f1f5f9] transition cursor-pointer"
             >
               <p className="font-bold text-sm text-[#0a1128]">Career Track (4–12 Months)</p>
               <p className="text-xs text-[#64748b] mt-0.5">
@@ -228,7 +228,7 @@ export default function CourseFinder() {
 
       {step === 4 && (
         <div className="space-y-4">
-          <p className="text-xs font-bold text-[#8c6a0f] flex items-center gap-1.5">
+          <p className="text-xs font-bold text-[#334155] flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Recommended for you:</span>
           </p>
@@ -238,13 +238,13 @@ export default function CourseFinder() {
                 key={course.slug}
                 className={`p-5 rounded-2xl border flex flex-col justify-between gap-4 ${
                   idx === 0
-                    ? "bg-[#fcf9f0] border-[#c59b27]/50"
-                    : "bg-[#faf9f6] border-[#e2e8f0]"
+                    ? "bg-[#f1f5f9] border-[#94a3b8]"
+                    : "bg-[#f8fafc] border-[#e2e8f0]"
                 }`}
               >
                 <div className="space-y-1.5">
                   {idx === 0 && (
-                    <span className="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#c59b27] text-[#0a1128]">
+                    <span className="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#0f172a] text-white">
                       Best Match
                     </span>
                   )}

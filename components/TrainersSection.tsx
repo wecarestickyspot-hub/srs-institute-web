@@ -23,13 +23,13 @@ export default function TrainersSection() {
           {facultyData.map((faculty) => (
             <div
               key={faculty.id}
-              className="bg-[#faf9f6] rounded-2xl border border-[#e2e8f0] overflow-hidden hover:border-[#c59b27]/40 hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
+              className="bg-[#f8fafc] rounded-2xl border border-[#e2e8f0] overflow-hidden hover:border-[#cbd5e1] hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
             >
               {/* Top Section with Image & Badge */}
               <div className="p-6 sm:p-7">
                 <div className="flex items-start justify-between gap-4 mb-5">
                   {/* Photo Container */}
-                  <div className="relative w-20 h-20 rounded-2xl overflow-hidden border-2 border-[#c59b27]/30 shadow-md bg-white flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
+                  <div className="relative w-20 h-20 rounded-2xl overflow-hidden border-2 border-[#e2e8f0] shadow-md bg-white flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
                     <Image
                       src={faculty.avatar}
                       alt={faculty.name}
@@ -40,7 +40,7 @@ export default function TrainersSection() {
                   </div>
 
                   {/* Badge */}
-                  <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#fcf9f0] text-[#8c6a0f] border border-[#c59b27]/30">
+                  <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#f1f5f9] text-[#334155] border border-[#e2e8f0]">
                     {faculty.badge}
                   </span>
                 </div>
@@ -49,7 +49,7 @@ export default function TrainersSection() {
                 <h3 className="font-heading font-extrabold text-xl text-[#0a1128] mb-1">
                   {faculty.name}
                 </h3>
-                <p className="text-xs font-bold text-[#8c6a0f] mb-3">
+                <p className="text-xs font-bold text-[#334155] mb-3">
                   {faculty.role}
                 </p>
 
