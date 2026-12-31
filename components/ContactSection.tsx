@@ -2,7 +2,7 @@ import { MapPin, Phone, Mail, Clock, ExternalLink } from "lucide-react";
 
 export default function ContactSection({ standalone = false }: { standalone?: boolean }) {
   return (
-    <section id="contact" className={`py-16 lg:py-24 ${standalone ? "bg-[#ffffff]" : "bg-[#ffffff] border-t border-[#e2e8f0]"}`}>
+    <section id="contact" className={`py-11 lg:py-14 ${standalone ? "bg-[#ffffff]" : "bg-[#ffffff] border-t border-[#e2e8f0]"}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-14">

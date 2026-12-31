@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { coursesData, courseCategories } from "@/data/courses";
+import CourseThumbnail from "@/components/CourseThumbnail";
 import {
   Globe,
   Code,
@@ -70,10 +71,10 @@ export default function CoursesSection({ isFullPage = false }: { isFullPage?: bo
   }, [selectedCategory, searchQuery]);
 
   return (
-    <section id="courses" className="py-16 lg:py-24 bg-[#ffffff]">
+    <section id="courses" className="py-12 lg:py-16 bg-[#ffffff]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12">
+        <div className="text-center max-w-3xl mx-auto mb-9">
           <div className="badge-gold mb-3.5">
             <span>Industry-Recognized Curriculum</span>
           </div>
@@ -158,84 +159,86 @@ export default function CoursesSection({ isFullPage = false }: { isFullPage?: bo
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredCourses.map((c) => {
               const IconComponent = iconMap[c.icon] || Globe;
               return (
                 <div
                   key={c.slug}
-                  className="card-hover-gold rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative group"
+                  className="card-hover-gold rounded-2xl overflow-hidden flex flex-col justify-between relative group bg-white"
                 >
-                  {/* Card Top: Icon & Badge */}
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="w-12 h-12 rounded-xl bg-[#fcf9f0] border border-[#c59b27]/30 flex items-center justify-center text-[#c59b27] group-hover:bg-[#c59b27] group-hover:text-white transition-all duration-300 shadow-sm">
-                        <IconComponent className="w-6 h-6" />
+                  {/* Crisp 16:9 Vector Course Banner */}
+                  <Link href={`/courses/${c.slug}`} className="block">
+                    <CourseThumbnail
+                      slug={c.slug}
+                      badge={c.badge}
+                      isPopular={c.isPopular}
+                      batchStart={c.batchStart}
+                      category={c.category}
+                    />
+                  </Link>
+
+                  <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between">
+                    {/* Card Content */}
+                    <div>
+                      <div className="flex items-center gap-2.5 mb-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-[#fcf9f0] border border-[#c59b27]/30 flex items-center justify-center text-[#c59b27] flex-shrink-0">
+                          <IconComponent className="w-4 h-4" />
+                        </div>
+                        <h3 className="font-heading font-extrabold text-base sm:text-lg text-[#0a1128] group-hover:text-[#c59b27] transition-colors leading-snug">
+                          <Link href={`/courses/${c.slug}`}>{c.name}</Link>
+                        </h3>
                       </div>
-                      <span
-                        className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border ${
-                          c.batchStart
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                            : "bg-[#f8fafc] text-[#64748b] border-[#e2e8f0]"
-                        }`}
-                      >
-                        {c.batchStart ? "Popular · Starts 1st Jan" : c.badge}
-                      </span>
+
+                      {/* Short Description */}
+                      <p className="text-xs text-[#64748b] leading-relaxed mb-3.5 line-clamp-2">
+                        {c.shortDesc}
+                      </p>
+
+                      {/* Tools Chips */}
+                      <div className="flex flex-wrap gap-1.5 mb-4">
+                        {c.tools.slice(0, 4).map((tool, idx) => (
+                          <span
+                            key={idx}
+                            className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#f1f5f9] text-[#334155]"
+                          >
+                            {tool}
+                          </span>
+                        ))}
+                        {c.tools.length > 4 && (
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[#f1f5f9] text-[#64748b]">
+                            +{c.tools.length - 4}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    {/* Course Title */}
-                    <h3 className="font-heading font-extrabold text-lg text-[#0a1128] group-hover:text-[#c59b27] transition-colors leading-snug mb-2">
-                      <Link href={`/courses/${c.slug}`}>{c.name}</Link>
-                    </h3>
+                    {/* Card Bottom: Duration, Level & CTA Links */}
+                    <div className="pt-3.5 border-t border-[#f1f5f9]">
+                      <div className="flex items-center justify-between text-xs text-[#64748b] mb-3.5">
+                        <span className="flex items-center gap-1.5 font-semibold text-[#0f172a]">
+                          <Clock className="w-3.5 h-3.5 text-[#c59b27]" />
+                          {c.duration}
+                        </span>
+                        <span className="font-medium px-2 py-0.5 rounded bg-[#f8fafc] border border-[#e2e8f0]">
+                          {c.level}
+                        </span>
+                      </div>
 
-                    {/* Short Description */}
-                    <p className="text-xs text-[#64748b] leading-relaxed mb-4 line-clamp-2">
-                      {c.shortDesc}
-                    </p>
-
-                    {/* Tools Chips */}
-                    <div className="flex flex-wrap gap-1.5 mb-5">
-                      {c.tools.slice(0, 4).map((tool, idx) => (
-                        <span
-                          key={idx}
-                          className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#f1f5f9] text-[#334155]"
+                      <div className="grid grid-cols-2 gap-2">
+                        <Link
+                          href={`/courses/${c.slug}`}
+                          className="btn-secondary text-xs font-bold py-2 px-3 text-center justify-center"
                         >
-                          {tool}
-                        </span>
-                      ))}
-                      {c.tools.length > 4 && (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[#f1f5f9] text-[#64748b]">
-                          +{c.tools.length - 4}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Card Bottom: Duration, Level & CTA Links */}
-                  <div className="pt-4 border-t border-[#f1f5f9]">
-                    <div className="flex items-center justify-between text-xs text-[#64748b] mb-4">
-                      <span className="flex items-center gap-1.5 font-semibold text-[#0f172a]">
-                        <Clock className="w-3.5 h-3.5 text-[#c59b27]" />
-                        {c.duration}
-                      </span>
-                      <span className="font-medium px-2 py-0.5 rounded bg-[#f8fafc] border border-[#e2e8f0]">
-                        {c.level}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <Link
-                        href={`/courses/${c.slug}`}
-                        className="btn-secondary text-xs font-bold py-2 px-3 text-center justify-center"
-                      >
-                        Details
-                      </Link>
-                      <Link
-                        href={`/admission?course=${encodeURIComponent(c.name)}`}
-                        className="btn-primary text-xs font-bold py-2 px-3 text-center justify-center"
-                      >
-                        Enquire
-                      </Link>
+                          Details
+                        </Link>
+                        <Link
+                          href={`/admission?course=${encodeURIComponent(c.name)}`}
+                          className="btn-primary text-xs font-bold py-2 px-3 text-center justify-center"
+                        >
+                          Enquire
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </div>

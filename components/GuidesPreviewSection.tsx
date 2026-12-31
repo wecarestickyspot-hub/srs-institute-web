@@ -6,7 +6,7 @@ export default function GuidesPreviewSection() {
   const preview = careerGuides.slice(0, 3);
 
   return (
-    <section className="py-16 bg-white border-t border-[#e2e8f0]">
+    <section className="py-11 lg:py-14 bg-white border-t border-[#e2e8f0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="max-w-xl">

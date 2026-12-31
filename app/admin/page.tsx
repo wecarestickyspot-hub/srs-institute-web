@@ -1324,7 +1324,7 @@ export default function AdminDashboardPage() {
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
               Certificates Issued
             </span>
-            <div className="text-2xl sm:text-3xl font-extrabold text-[#8c6a0f] mt-1">
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#4338ca] mt-1">
               {stats.totalCertificates}
             </div>
           </div>
@@ -1341,7 +1341,7 @@ export default function AdminDashboardPage() {
 
         {/* Certificate Preview Modal/Panel (Works for both Student 1-Click & Registry Print) */}
         {previewCertificate && (
-          <div className="bg-[#fcf9f0] rounded-3xl p-6 sm:p-8 border-2 border-[#c59b27] shadow-2xl space-y-4">
+          <div className="bg-[#eef2ff] rounded-3xl p-6 sm:p-8 border-2 border-[#4f46e5] shadow-2xl space-y-4">
             <div className="flex items-center justify-between print:hidden">
               <h2 className="font-heading font-extrabold text-lg text-[#0a1128]">
                 Generated Official Certificate Preview
@@ -1363,12 +1363,12 @@ export default function AdminDashboardPage() {
         {activeTab === "students" && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start print:hidden">
             {/* Left Panel: Add / Bulk Upload Students */}
-            <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-[#c59b27]/30 shadow-lg relative overflow-hidden space-y-5">
-              <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#b8860b] via-[#c59b27] to-[#dfb743]" />
+            <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-[#c7d2fe] shadow-lg relative overflow-hidden space-y-5">
+              <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#4338ca] via-[#4f46e5] to-[#6366f1]" />
 
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#fcf9f0] border border-[#c59b27]/30 text-[#8c6a0f] flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-[#eef2ff] border border-[#c7d2fe] text-[#4338ca] flex items-center justify-center">
                     <UserPlus className="w-5 h-5" />
                   </div>
                   <div>
@@ -1666,10 +1666,10 @@ export default function AdminDashboardPage() {
               {certTargetStudent && (() => {
                 const exactMatches = unlinkedCerts.filter((c) => c.isExactMatch);
                 return (
-                  <div className="p-5 rounded-2xl bg-[#fcf9f0] border-2 border-[#c59b27] space-y-4 animate-drawer">
+                  <div className="p-5 rounded-2xl bg-[#eef2ff] border-2 border-[#4f46e5] space-y-4 animate-drawer">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#8c6a0f]">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#4338ca]">
                           Link Existing or Generate Certificate
                         </span>
                         <h3 className="font-heading font-extrabold text-base text-[#0a1128]">
@@ -1901,7 +1901,7 @@ export default function AdminDashboardPage() {
               </div>
 
               {students.length === 0 ? (
-                <div className="py-12 text-center bg-[#faf9f6] rounded-2xl border border-dashed border-[#cbd5e1]">
+                <div className="py-12 text-center bg-[#f8fafc] rounded-2xl border border-dashed border-[#cbd5e1]">
                   <Users className="w-10 h-10 text-[#94a3b8] mx-auto mb-2" />
                   <p className="text-sm font-bold text-[#0a1128]">No students uploaded yet</p>
                   <p className="text-xs text-[#64748b] mt-1">
@@ -1913,11 +1913,11 @@ export default function AdminDashboardPage() {
                   {pagedStudents.map((stu) => (
                     <div
                       key={stu.id}
-                      className="p-4 rounded-2xl border border-[#e2e8f0] hover:border-[#c59b27]/40 bg-[#faf9f6] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      className="p-4 rounded-2xl border border-[#e2e8f0] hover:border-[#c7d2fe] bg-[#f8fafc] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-[11px] font-extrabold text-[#8c6a0f] bg-[#fcf9f0] px-2 py-0.5 rounded border border-[#c59b27]/30">
+                          <span className="font-mono text-[11px] font-extrabold text-[#4338ca] bg-[#eef2ff] px-2 py-0.5 rounded border border-[#c7d2fe]">
                             {stu.rollNo}
                           </span>
                           <span className="font-bold text-sm text-[#0a1128]">
@@ -2051,7 +2051,7 @@ export default function AdminDashboardPage() {
         {activeTab === "attendance" && (
           <div className="space-y-6 print:hidden">
             {/* Automatic Campus GPS Banner */}
-            <div className="bg-[#0a1128] text-white rounded-3xl p-6 sm:p-8 border border-[#c59b27]/40 shadow-xl space-y-6">
+            <div className="bg-[#0a1128] text-white rounded-3xl p-6 sm:p-8 border border-[#c7d2fe] shadow-xl space-y-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-widest text-[#dfb743]">
@@ -2292,7 +2292,7 @@ export default function AdminDashboardPage() {
                     ))}
                   </select>
 
-                  <div className="flex items-center gap-1.5 bg-[#faf9f6] border border-[#cbd5e1] rounded-xl px-2 py-1">
+                  <div className="flex items-center gap-1.5 bg-[#f8fafc] border border-[#cbd5e1] rounded-xl px-2 py-1">
                     <input
                       type="month"
                       aria-label="Export month"
@@ -2316,7 +2316,7 @@ export default function AdminDashboardPage() {
               </div>
 
               {filteredRegister.length > 0 && (
-                <div className="mb-4 p-3.5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] flex flex-wrap items-center justify-between gap-3">
+                <div className="mb-4 p-3.5 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] flex flex-wrap items-center justify-between gap-3">
                   <label className="inline-flex items-center gap-2 text-xs font-bold text-[#0a1128] cursor-pointer">
                     <input
                       type="checkbox"
@@ -2385,7 +2385,7 @@ export default function AdminDashboardPage() {
                     </thead>
                     <tbody className="divide-y divide-[#f1f5f9]">
                       {pagedRegister.map((row) => (
-                        <tr key={row.id} className="hover:bg-[#faf9f6]">
+                        <tr key={row.id} className="hover:bg-[#f8fafc]">
                           <td className="py-3 px-2">
                             <input
                               type="checkbox"
@@ -2400,7 +2400,7 @@ export default function AdminDashboardPage() {
                               }
                             />
                           </td>
-                          <td className="py-3 px-2 font-mono font-bold text-[#8c6a0f]">
+                          <td className="py-3 px-2 font-mono font-bold text-[#4338ca]">
                             {row.rollNo}
                           </td>
                           <td className="py-3 px-2 font-bold text-[#0a1128]">
@@ -2480,11 +2480,11 @@ export default function AdminDashboardPage() {
         {/* TAB 3: CERTIFICATES REGISTRY (Existing Manual Issue + Search) */}
         {activeTab === "certificates" && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start print:hidden">
-            <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-[#c59b27]/30 shadow-lg relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#b8860b] via-[#c59b27] to-[#dfb743]" />
+            <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-[#c7d2fe] shadow-lg relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#4338ca] via-[#4f46e5] to-[#6366f1]" />
 
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-xl bg-[#fcf9f0] border border-[#c59b27]/30 text-[#c59b27] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-[#eef2ff] border border-[#c7d2fe] text-[#4f46e5] flex items-center justify-center">
                   <PlusCircle className="w-5 h-5" />
                 </div>
                 <div>
@@ -2660,7 +2660,7 @@ export default function AdminDashboardPage() {
               </div>
 
               {certificates.length === 0 ? (
-                <div className="py-12 text-center bg-[#faf9f6] rounded-2xl border border-dashed border-[#cbd5e1]">
+                <div className="py-12 text-center bg-[#f8fafc] rounded-2xl border border-dashed border-[#cbd5e1]">
                   <Award className="w-10 h-10 text-[#94a3b8] mx-auto mb-2" />
                   <p className="text-sm font-bold text-[#0a1128]">No certificates found</p>
                 </div>
@@ -2678,8 +2678,8 @@ export default function AdminDashboardPage() {
                     </thead>
                     <tbody className="divide-y divide-[#f1f5f9]">
                       {certificates.map((c) => (
-                        <tr key={c.certId} className="hover:bg-[#faf9f6]">
-                          <td className="py-3 px-2 font-mono font-bold text-[#c59b27]">
+                        <tr key={c.certId} className="hover:bg-[#f8fafc]">
+                          <td className="py-3 px-2 font-mono font-bold text-[#4f46e5]">
                             <Link
                               href={`/verify?id=${c.certId}`}
                               target="_blank"
@@ -2695,7 +2695,7 @@ export default function AdminDashboardPage() {
                           </td>
                           <td className="py-3 px-2 text-[#64748b]">
                             {c.issueDate} ·{" "}
-                            <span className="font-bold text-[#8c6a0f]">{c.grade}</span>
+                            <span className="font-bold text-[#4338ca]">{c.grade}</span>
                           </td>
                           <td className="py-3 px-2 text-right">
                             <button
@@ -2745,7 +2745,7 @@ export default function AdminDashboardPage() {
                     >
                       ← Prev
                     </button>
-                    <span className="px-3 py-1.5 rounded-xl bg-[#faf9f6] border border-[#e2e8f0] font-bold text-[#0a1128]">
+                    <span className="px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] font-bold text-[#0a1128]">
                       Page {certPagination.page} / {certPagination.totalPages}
                     </span>
                     <button
@@ -2770,7 +2770,7 @@ export default function AdminDashboardPage() {
         {/* TAB: FACULTY / TEACHERS MANAGEMENT */}
         {activeTab === "teachers" && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start print:hidden">
-            <div className="lg:col-span-5 bg-white rounded-3xl p-6 border border-[#c59b27]/30 shadow-lg space-y-4">
+            <div className="lg:col-span-5 bg-white rounded-3xl p-6 border border-[#c7d2fe] shadow-lg space-y-4">
               <h2 className="font-heading font-extrabold text-lg text-[#0a1128]">
                 Create Faculty / Teacher Login
               </h2>
@@ -2866,7 +2866,7 @@ export default function AdminDashboardPage() {
                   <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1.5">
                     Assigned Courses (Select 1 or more) *
                   </label>
-                  <div className="max-h-44 overflow-y-auto border border-[#e2e8f0] rounded-xl p-2.5 space-y-1.5 bg-[#faf9f6]">
+                  <div className="max-h-44 overflow-y-auto border border-[#e2e8f0] rounded-xl p-2.5 space-y-1.5 bg-[#f8fafc]">
                     {ALL_COURSE_OPTIONS.map((c) => {
                       const checked = teacherForm.assignedCourses.includes(c.slug);
                       return (
@@ -2910,7 +2910,7 @@ export default function AdminDashboardPage() {
                   {teachers.map((t) => (
                     <div
                       key={t.id}
-                      className="p-4 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      className="p-4 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
@@ -2974,7 +2974,7 @@ export default function AdminDashboardPage() {
         {/* TAB: DAILY NOTES & COURSE PROJECTS UPLOAD */}
         {activeTab === "content" && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start print:hidden">
-            <div className="lg:col-span-5 bg-white rounded-3xl p-6 border border-[#c59b27]/30 shadow-lg space-y-4">
+            <div className="lg:col-span-5 bg-white rounded-3xl p-6 border border-[#c7d2fe] shadow-lg space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-heading font-extrabold text-base text-[#0a1128]">
                   Upload Study Material
@@ -3167,7 +3167,7 @@ export default function AdminDashboardPage() {
                             return (
                               <div
                                 key={`${file.name}-${idx}`}
-                                className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#faf9f6] border border-[#e2e8f0]"
+                                className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#f8fafc] border border-[#e2e8f0]"
                               >
                                 <div className="flex items-center gap-2 min-w-0">
                                   <span
@@ -3225,7 +3225,7 @@ export default function AdminDashboardPage() {
             <div className="lg:col-span-7 space-y-6">
               <div className="bg-white rounded-3xl p-6 border border-[#e2e8f0] shadow-sm space-y-3">
                 <h3 className="font-heading font-extrabold text-base text-[#0a1128] flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-[#c59b27]" />
+                  <FileText className="w-4 h-4 text-[#4f46e5]" />
                   <span>Published Daily Notes ({adminNotes.length})</span>
                 </h3>
                 {adminNotes.length === 0 ? (
@@ -3237,12 +3237,12 @@ export default function AdminDashboardPage() {
                     return (
                       <div
                         key={n.id}
-                        className="p-3.5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] space-y-2"
+                        className="p-3.5 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] space-y-2"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="text-xs">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="font-mono font-bold text-[#8c6a0f]">{n.noteDate}</span>
+                              <span className="font-mono font-bold text-[#4338ca]">{n.noteDate}</span>
                               <span>·</span>
                               <strong>{n.courseName}</strong>
                               {cat && (
@@ -3279,7 +3279,7 @@ export default function AdminDashboardPage() {
                                     {badge.ext}
                                   </span>
                                   <span className="max-w-[160px] truncate">{f.fileName}</span>
-                                  <Download className="w-3 h-3 text-[#c59b27]" />
+                                  <Download className="w-3 h-3 text-[#4f46e5]" />
                                 </a>
                               );
                             })}
@@ -3300,7 +3300,7 @@ export default function AdminDashboardPage() {
 
               <div className="bg-white rounded-3xl p-6 border border-[#e2e8f0] shadow-sm space-y-3">
                 <h3 className="font-heading font-extrabold text-base text-[#0a1128] flex items-center gap-2">
-                  <FolderGit2 className="w-4 h-4 text-[#c59b27]" />
+                  <FolderGit2 className="w-4 h-4 text-[#4f46e5]" />
                   <span>Published Course Projects ({adminProjects.length})</span>
                 </h3>
                 {adminProjects.length === 0 ? (
@@ -3309,7 +3309,7 @@ export default function AdminDashboardPage() {
                   pagedAdminProjects.map((p) => (
                     <div
                       key={p.id}
-                      className="p-3.5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] flex items-center justify-between gap-3"
+                      className="p-3.5 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] flex items-center justify-between gap-3"
                     >
                       <div className="text-xs">
                         <strong>{p.courseName}</strong> · By {p.teacherName}
@@ -3345,10 +3345,10 @@ export default function AdminDashboardPage() {
                   {adminNotices.map((a) => (
                     <div
                       key={a.id}
-                      className="p-3 rounded-xl bg-[#faf9f6] border border-[#e2e8f0] flex items-center justify-between gap-2 text-xs"
+                      className="p-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] flex items-center justify-between gap-2 text-xs"
                     >
                       <span>
-                        <strong className="text-[#8c6a0f]">{a.courseName}:</strong> {a.message}
+                        <strong className="text-[#4338ca]">{a.courseName}:</strong> {a.message}
                       </span>
                       <button
                         type="button"
@@ -3416,7 +3416,7 @@ export default function AdminDashboardPage() {
                   return (
                     <div
                       key={enq.id}
-                      className="p-4 sm:p-5 rounded-2xl bg-[#faf9f6] border border-[#e2e8f0] space-y-3"
+                      className="p-4 sm:p-5 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] space-y-3"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-1">
@@ -3424,7 +3424,7 @@ export default function AdminDashboardPage() {
                             <span className="font-bold text-sm text-[#0a1128]">
                               {enq.fullName}
                             </span>
-                            <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#fcf9f0] text-[#8c6a0f] border border-[#c59b27]/30">
+                            <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#eef2ff] text-[#4338ca] border border-[#c7d2fe]">
                               {enq.course}
                             </span>
                             <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
@@ -3436,7 +3436,7 @@ export default function AdminDashboardPage() {
                               href={`tel:${enq.phone}`}
                               className="inline-flex items-center gap-1 font-mono font-bold text-[#0a1128] hover:underline"
                             >
-                              <Phone className="w-3 h-3 text-[#c59b27]" />
+                              <Phone className="w-3 h-3 text-[#4f46e5]" />
                               {enq.phone}
                             </a>
                             <span>•</span>

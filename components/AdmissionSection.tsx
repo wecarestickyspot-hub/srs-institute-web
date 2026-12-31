@@ -119,7 +119,7 @@ export default function AdmissionSection({
   return (
     <section
       id="admission"
-      className={`py-16 lg:py-24 ${standalone ? "bg-[#ffffff]" : "bg-[#faf9f6] border-t border-[#e2e8f0]"}`}
+      className={`py-11 lg:py-14 ${standalone ? "bg-[#ffffff]" : "bg-[#faf9f6] border-t border-[#e2e8f0]"}`}
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}

@@ -3,7 +3,7 @@ import { Star, CheckCircle2 } from "lucide-react";
 
 export default function ReviewsSection() {
   return (
-    <section id="reviews" className="py-16 lg:py-24 bg-[#ffffff]">
+    <section id="reviews" className="py-11 lg:py-14 bg-[#ffffff]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">

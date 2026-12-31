@@ -12,7 +12,7 @@ export default function FAQSection() {
   };
 
   return (
-    <section id="faq" className="py-16 lg:py-24 bg-[#faf9f6] border-t border-[#e2e8f0]">
+    <section id="faq" className="py-11 lg:py-14 bg-[#faf9f6] border-t border-[#e2e8f0]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-12">
